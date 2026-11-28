@@ -1254,7 +1254,7 @@ $('eSave').onclick = async () => {
   if (!id || !name) { $('admMsg').textContent = 'اكتب الرقم والاسم'; return; }
   if (!ex && !pin) { $('admMsg').textContent = 'الموظف الجديد لازم له PIN'; return; }
   if (pin && !/^\d{4,8}$/.test(pin)) { $('admMsg').textContent = 'الـ PIN لازم 4 إلى 8 أرقام'; return; }
-  if (await adm({ action: 'empSave', id, name, pin, active: ex ? ex.active : true }, () => 'اتحفظ ✓')) {
+  if (await adm({ action: 'empSave', id, name, empPin: pin, active: ex ? ex.active : true }, () => 'اتحفظ ✓')) {
     $('eId').value = ''; $('eName').value = ''; $('ePin').value = ''; loadEmps();
   }
 };
