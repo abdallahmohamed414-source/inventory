@@ -204,6 +204,12 @@ html.light .kpi .g b{color:#15803d}html.light .kpi .w b{color:#b45309}html.light
     <p class="note">عجز / زيادة / لم يُجرد حسب التصنيف، مع نسخ جاهز للواتساب.</p>
     <div class="row"><select id="selRepDay" aria-label="يوم التقرير"></select><button class="pri" id="repBtn" style="flex:0 0 auto">عرض التقرير</button></div>
 
+    <h3>🚨 جرد شامل طارئ (الفرع كله)</h3>
+    <p class="note" id="modeNote"></p>
+    <div class="row"><button class="danger" id="fullStart">بدء جرد شامل للفرع</button></div>
+    <div class="row"><button class="pri hide" id="fullEnd">إنهاء الجرد الشامل وحفظه في History</button></div>
+    <div class="row"><button class="hide" id="fullCancel">إلغاء الجرد الشامل (رجوع للأسبوعي من غير حفظ)</button></div>
+
     <h3>1) رفع شيت السيستم اليومي (xlsx)</h3>
     <p class="note" id="stockAt"></p>
     <p class="note">كل يوم ارفع الملف الجديد: بيستبدل القديم، فالمباع من الفرع بيختفي.</p>
@@ -351,7 +357,7 @@ async function loadCatalog() {
 function renderScope() {
   if (!isValidCat(cat)) { $('scopeLbl').textContent = 'مفيش بيانات: اتأكد من النت'; return; }
   const sel = cat.rules.filter(r => myRules.indexOf(ruleKey(r)) >= 0);
-  $('scopeLbl').textContent = 'جرد ' + (DAY_AR[cat.day] || '') + ': ' + (sel.length ? sel : cat.rules).map(ruleLabelB).join('، ');
+  $('scopeLbl').textContent = (cat.mode === 'full' ? 'جرد شامل' : 'جرد ' + (DAY_AR[cat.day] || '')) + ': ' + (sel.length ? sel : cat.rules).map(ruleLabelB).join('، ');
 }
 
 /* ====== resolve ====== */
@@ -778,7 +784,7 @@ function showPick() {
   $('main').classList.add('hide'); $('pick').classList.remove('hide');
   myRules = myRules.filter(k => cat.rules.some(r => ruleKey(r) === k));
   Object.keys(myBrands).forEach(k => { if (!cat.rules.some(r => ruleKey(r) === k)) delete myBrands[k]; });
-  $('pickDay').textContent = cat.day === 'All' ? 'الجرد' : 'جرد يوم ' + (DAY_AR[cat.day] || cat.day);
+  $('pickDay').textContent = cat.mode === 'full' ? '🚨 جرد شامل للفرع' : cat.day === 'All' ? 'الجرد' : 'جرد يوم ' + (DAY_AR[cat.day] || cat.day);
   $('pickNote').textContent = 'آخر استوك: ' + (cat.stockAt || 'غير معروف');
   if (!cat.rules.length) {
     $('pickList').innerHTML = '<p class="note">مفيش جرد متحدد لليوم ده. ادخل الأدمن وحدد الجدول الأسبوعي الأول.</p>';
@@ -871,6 +877,9 @@ function renderAdmin() {
     $('admMsg').textContent = 'تعذر تحميل بيانات الكتالوج. اتأكد من النت ورابط السيرفر.';
     return;
   }
+  const isFull = cat.mode === 'full';
+  $('modeNote').textContent = isFull ? 'الجرد الشامل شغال: كل أصناف الفرع في النطاق، والموظفين بيقسموها حسب الـ Inventory Class. الجدول الأسبوعي متوقف مؤقتًا ومحفوظ زي ما هو.' : 'الوضع الحالي: جرد أسبوعي حسب الجدول. الجرد الشامل بيحط كل الفرع في نطاق واحد ويتقفل في سطر منفصل في History.';
+  $('fullStart').classList.toggle('hide', isFull); $('fullEnd').classList.toggle('hide', !isFull); $('fullCancel').classList.toggle('hide', !isFull);
   $('stockAt').textContent = 'آخر استيراد استوك: ' + (cat.stockAt || 'لسه محصلش');
   $('mapAt').textContent = (cat.hasMap ? 'ملف الـ Class اترفع: ' + cat.mapAt + '. ' : 'الـ Inventory Class مربوط تلقائي من شيت الاستوك. ارفع ملف Stock Items لو عايز التخصيص اليدوي. ') + (cat.unmatched ? 'أصناف من غير Class: ' + cat.unmatched : '');
   const cnt = {}; cat.items.forEach(it => { if (it.y) cnt[it.y] = (cnt[it.y] || 0) + 1; });
@@ -945,6 +954,21 @@ $('wkBtn').onclick = async () => {
   if (!confirm('هتحفظ مقارنة وسكانات الأسبوع في History وتفضّي تاب Scans للأسبوع الجديد. متأكد؟')) return;
   const r = await adm({ action: 'closeWeek', clear: true }, x => 'اتحفظ أسبوع ' + x.summary.week + ' ✓ (تمام ' + x.summary.match + '، ناقص ' + x.summary.missing + '، زيادة ' + x.summary.over + ')');
   if (r) { seenSerials = {}; LS.set('seenSerials', {}); recent = []; renderList(); }
+};
+async function setFullMode(mode, closeFirst, msg) {
+  const r = await adm({ action: 'setMode', mode, closeFirst }, () => msg);
+  if (r) { if (closeFirst) { seenSerials = {}; LS.set('seenSerials', {}); recent = []; renderList(); } await loadCatalog(); if (isValidCat(cat)) renderAdmin(); }
+}
+$('fullStart').onclick = () => {
+  if (!confirm('هتبدأ جرد شامل لكل الفرع. متأكد؟')) return;
+  const closeFirst = confirm('تحفظ الأسبوع الحالي في History وتفضّي السكانات قبل البدء؟ (موافق = نعم، وده الأنسب. إلغاء = كمّل على السكانات الحالية)');
+  setFullMode('full', closeFirst, 'الجرد الشامل بدأ ✓');
+};
+$('fullCancel').onclick = () => { if (confirm('هترجع للجدول الأسبوعي من غير ما تحفظ الجرد الشامل، والسكانات هتفضل في الشيت. متأكد؟')) setFullMode('', false, 'رجعنا للجرد الأسبوعي ✓'); };
+$('fullEnd').onclick = async () => {
+  if (!confirm('هتحفظ نتيجة الجرد الشامل في History وتفضّي السكانات وترجع للجرد الأسبوعي. متأكد؟')) return;
+  const r = await adm({ action: 'closeWeek', clear: true }, x => 'اتحفظ ' + x.summary.week + ' ✓ (تمام ' + x.summary.match + '، ناقص ' + x.summary.missing + '، زيادة ' + x.summary.over + ')');
+  if (r) { seenSerials = {}; LS.set('seenSerials', {}); recent = []; renderList(); await loadCatalog(); if (isValidCat(cat)) renderAdmin(); }
 };
 $('clrBtn').onclick = async () => {
   if (!confirm('هتمسح كل السكانات من الشيت. متأكد؟')) return;
