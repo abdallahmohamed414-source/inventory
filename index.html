@@ -280,9 +280,11 @@ async function apiPost(body) {
   if (r && r.error === 'SESSION') expired();
   return r;
 }
-async function apiGet(q) {
-  const x = (token ? '&t=' + encodeURIComponent(token) : '') + (adminPin ? '&p=' + encodeURIComponent(adminPin) : '');
-  const r = await (await fetch(API_URL + '?' + q + x)).json();
+async function apiRead(body) {
+  // قراءة محمية: التوكن وPIN الأدمن بيتبعتوا في body الـ POST مش في الـ URL
+  if (token) body.token = token;
+  if (adminPin) body.pin = adminPin;
+  const r = await (await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })).json();
   if (r && r.error === 'SESSION') expired();
   return r;
 }
@@ -343,7 +345,7 @@ function saveCat() { const o = Object.assign({}, cat); delete o.byId; delete o.b
 
 async function loadCatalog() {
   try {
-    const c = await apiGet('action=catalog' + (isValidCat(cat) && cat.ver ? '&since=' + encodeURIComponent(cat.ver) : ''));
+    const c = await apiRead({ action: 'catalog', since: isValidCat(cat) && cat.ver ? cat.ver : '' });
     if (c && c.ok && !c.same && isValidCat(c)) { cat = c; LS.set('cat', c); }
   } catch (e) { /* offline: use cached */ }
   if (isValidCat(cat)) {
@@ -429,7 +431,7 @@ function lookupKey(type, value) {
 async function loadProgress() {
   if (!isValidCat(cat)) return;
   try {
-    const p = await apiGet('action=progress');
+    const p = await apiRead({ action: 'progress' });
     if (p && p.ok && Array.isArray(p.keys)) { srvDone = {}; p.keys.forEach(k => { srvDone[k] = 1; }); progAt = p.at || ''; if (p.res) resMap = p.res; }
   } catch (e) { /* offline: keep what we have */ }
   localDone = {};
