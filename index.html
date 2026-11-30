@@ -127,6 +127,7 @@ html.light .kpi .g b{color:#15803d}html.light .kpi .w b{color:#b45309}html.light
     <div class="frame"></div>
     <div id="flash"></div>
   </div>
+  <div class="row"><button class="pri" id="scanBtn" style="flex:2;font-size:20px;padding:18px">📷 مسح</button><button id="undoBtn" class="danger">↩ رجوع</button><button id="againBtn">🔁 تكرار</button></div>
   <div class="row">
     <button id="camBtn">إيقاف الكاميرا</button>
     <button id="torchBtn">كشاف</button>
@@ -147,7 +148,6 @@ html.light .kpi .g b{color:#15803d}html.light .kpi .w b{color:#b45309}html.light
     <input id="manual" type="text" autocomplete="off" placeholder="اكتب الكود/السيريال واضغط Enter">
     <button id="addBtn" style="flex:0 0 auto">+</button>
   </div>
-  <div class="row"><button id="againBtn">+ كرر آخر سكان</button><button id="undoBtn" class="danger">↩ تراجع</button></div>
   <div class="row"><button id="adminBtn">أدمن</button></div>
 
   <div id="list"></div>
@@ -258,8 +258,6 @@ html.light .kpi .g b{color:#15803d}html.light .kpi .w b{color:#b45309}html.light
 <script>
 /* ====== SETTINGS ====== */
 const API_URL = 'https://script.google.com/macros/s/AKfycbzsFf32uhyuCmASc77gbTOO_vVR2MwIUO1IkP_cIZC_P_3R33zr5N7dHTYAyi-nDxmlNA/exec';
-const SAME_CODE_GAP = 600;
-const MIN_GAP = 300;
 
 /* ====== helpers ====== */
 const $ = id => document.getElementById(id);
@@ -701,39 +699,117 @@ async function flush() {
 }
 window.addEventListener('online', flush);
 
-/* ====== camera ====== */
-let reader = null, camOn = false, lastText = '', lastSeen = 0, lastAcc = 0, torch = false;
-function onDetect(text) {
-  const now = Date.now();
-  if (text === lastText) {
-    const wasAway = now - lastSeen > SAME_CODE_GAP;
-    lastSeen = now;
-    if (!wasAway) return;
-  } else if (now - lastAcc < MIN_GAP) { return; }
-  lastText = text; lastSeen = now; lastAcc = now;
-  handleScan(text);
+/* ====== camera + scan-on-button ====== */
+let camOn = false, torch = false, armed = false, loopT = null;
+let detector = null, zxr = null, zxHints = null, scCv = null;
+const SCAN_TIMEOUT = 10000;
+
+async function initDecoder() {
+  if (detector || zxr) return;
+  if ('BarcodeDetector' in window) { // القارئ الأصلي في كروم أندرويد: أسرع وأدق من ZXing
+    try {
+      const sup = await BarcodeDetector.getSupportedFormats();
+      const want = ['code_128', 'ean_13', 'ean_8', 'upc_a', 'code_39', 'qr_code', 'data_matrix'].filter(f => sup.indexOf(f) >= 0);
+      if (want.length) { detector = new BarcodeDetector({ formats: want }); return; }
+    } catch (e) { /* fall back to ZXing */ }
+  }
+  if (typeof ZXing !== 'undefined') {
+    zxHints = new Map();
+    zxHints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS, [
+      ZXing.BarcodeFormat.CODE_128, ZXing.BarcodeFormat.EAN_13, ZXing.BarcodeFormat.EAN_8,
+      ZXing.BarcodeFormat.UPC_A, ZXing.BarcodeFormat.CODE_39, ZXing.BarcodeFormat.QR_CODE, ZXing.BarcodeFormat.DATA_MATRIX
+    ]);
+    zxHints.set(ZXing.DecodeHintType.TRY_HARDER, true);
+    zxr = new ZXing.MultiFormatReader();
+  }
+}
+function scanCanvas() { // يقص منطقة الإطار بس (أسرع، ويتجاهل الباركودات اللي جنب)
+  const v = $('vid'), vw = v.videoWidth, vh = v.videoHeight;
+  if (!vw || !vh) return null;
+  const ca = 4 / 3, va = vw / vh;
+  let sx = 0, sy = 0, sw = vw, sh = vh;
+  if (va > ca) { sw = vh * ca; sx = (vw - sw) / 2; } else { sh = vw / ca; sy = (vh - sh) / 2; }
+  const x = sx + sw * 0.04, y = sy + sh * 0.15, w = sw * 0.92, hh = sh * 0.7;
+  const sc = Math.min(1, 1400 / w), cw = Math.round(w * sc), ch = Math.round(hh * sc);
+  scCv = scCv || document.createElement('canvas');
+  if (scCv.width !== cw || scCv.height !== ch) { scCv.width = cw; scCv.height = ch; }
+  scCv.getContext('2d', { willReadFrequently: true }).drawImage(v, x, y, w, hh, 0, 0, cw, ch);
+  return scCv;
+}
+async function decodeOnce() {
+  const c = scanCanvas(); if (!c) return '';
+  if (detector) {
+    const r = await detector.detect(c);
+    if (!r.length) return '';
+    let best = r[0], bd = Infinity; // الأقرب لنص الإطار
+    r.forEach(b => { const bb = b.boundingBox; if (!bb) return; const d = Math.hypot(bb.x + bb.width / 2 - c.width / 2, bb.y + bb.height / 2 - c.height / 2); if (d < bd) { bd = d; best = b; } });
+    return best.rawValue || '';
+  }
+  try {
+    const bm = new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(new ZXing.HTMLCanvasElementLuminanceSource(c)));
+    return zxr.decode(bm, zxHints).getText();
+  } catch (e) { return ''; }
+}
+function setScanBtn() {
+  const b = $('scanBtn');
+  b.textContent = armed ? '⏳ بيقرأ... (اضغط للإلغاء)' : '📷 مسح';
+  b.classList.toggle('danger', armed); b.classList.toggle('pri', !armed);
+}
+function disarm() { armed = false; clearTimeout(loopT); loopT = null; setScanBtn(); }
+async function armScan() {
+  if (armed) { disarm(); return; }
+  if (!isValidCat(cat)) return;
+  if (!camOn) await startCam();
+  if (!camOn) return;
+  if (!detector && !zxr) await initDecoder();
+  if (!detector && !zxr) { $('res').innerHTML = '<span class="note">أداة قراءة الباركود ماتحمّلتش. اتأكد من النت أو استخدم البحث.</span>'; return; }
+  armed = true; setScanBtn();
+  $('res').innerHTML = '<span class="note">وجّه الباركود جوه الإطار...</span>';
+  const t0 = Date.now();
+  let busy = false;
+  const tick = async () => {
+    if (!armed) return;
+    if (Date.now() - t0 > SCAN_TIMEOUT) {
+      disarm(); feedback('warn');
+      $('res').innerHTML = '<span class="note">ما لقيتش باركود. قرّب الكاميرا أو زوّد الإضاءة وجرّب تاني، أو استخدم البحث / قراءة الرقم المطبوع.</span>';
+      return;
+    }
+    if (!busy) {
+      busy = true;
+      try {
+        const txt = await decodeOnce();
+        if (txt && armed) { disarm(); handleScan(txt); return; }
+      } catch (e) { /* keep trying */ }
+      busy = false;
+    }
+    loopT = setTimeout(tick, 50);
+  };
+  tick();
 }
 async function startCam() {
-  if (camOn || typeof ZXing === 'undefined') return;
-  const hints = new Map();
-  hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS, [
-    ZXing.BarcodeFormat.CODE_128, ZXing.BarcodeFormat.EAN_13, ZXing.BarcodeFormat.EAN_8,
-    ZXing.BarcodeFormat.UPC_A, ZXing.BarcodeFormat.CODE_39, ZXing.BarcodeFormat.QR_CODE, ZXing.BarcodeFormat.DATA_MATRIX
-  ]);
-  reader = new ZXing.BrowserMultiFormatReader(hints, 60);
+  if (camOn) return;
   try {
-    await reader.decodeFromConstraints(
-      { audio: false, video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } } },
-      $('vid'),
-      (result) => { if (result) onDetect(result.getText()); }
-    );
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } } });
+    const v = $('vid'); v.srcObject = stream;
+    try { await v.play(); } catch (e) {}
+    try {
+      const t = stream.getVideoTracks()[0], caps = t.getCapabilities ? t.getCapabilities() : {};
+      if (caps.focusMode && caps.focusMode.indexOf('continuous') >= 0) await t.applyConstraints({ advanced: [{ focusMode: 'continuous' }] });
+    } catch (e) {}
     camOn = true; $('camBtn').textContent = 'إيقاف الكاميرا';
+    initDecoder();
   } catch (e) {
     $('res').innerHTML = '<span class="note">الكاميرا مش شغالة: اسمح بصلاحية الكاميرا، أو اكتب الكود يدوي.</span>';
     camOn = false; $('camBtn').textContent = 'تشغيل الكاميرا';
   }
 }
-function stopCam() { if (reader) { try { reader.reset(); } catch (e) {} } camOn = false; $('camBtn').textContent = 'تشغيل الكاميرا'; }
+function stopCam() {
+  disarm();
+  const v = $('vid'), s = v.srcObject;
+  if (s) { try { s.getTracks().forEach(t => t.stop()); } catch (e) {} }
+  v.srcObject = null; torch = false; $('torchBtn').classList.remove('on');
+  camOn = false; $('camBtn').textContent = 'تشغيل الكاميرا';
+}
 async function toggleTorch() {
   try {
     const t = $('vid').srcObject.getVideoTracks()[0];
@@ -755,6 +831,7 @@ $('qtyChips').addEventListener('click', e => { const q = e.target.dataset.q; if 
 $('qtyCustom').addEventListener('input', e => { const n = Math.floor(Number(e.target.value)); if (n >= 1) { qty = n; renderQty(); } });
 $('keepBtn').onclick = () => { keepQty = !keepQty; renderQty(); };
 $('camBtn').onclick = () => camOn ? stopCam() : startCam();
+$('scanBtn').onclick = armScan;
 $('torchBtn').onclick = toggleTorch;
 $('addBtn').onclick = () => { const v = $('manual').value; $('manual').value = ''; handleScan(v); };
 $('manual').addEventListener('keydown', e => { if (e.key === 'Enter') $('addBtn').click(); });
