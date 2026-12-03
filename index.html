@@ -371,11 +371,14 @@ function indexCat(c) {
 
 function saveCat() { const o = Object.assign({}, cat); delete o.byId; delete o.bySerial; LS.set('cat', o); }
 
+let catErr = '';
 async function loadCatalog() {
+  catErr = '';
   try {
     const c = await apiRead({ action: 'catalog', since: isValidCat(cat) && cat.ver ? cat.ver : '' });
     if (c && c.ok && !c.same && isValidCat(c)) { cat = c; LS.set('cat', c); }
-  } catch (e) { /* offline: use cached */ }
+    else if (c && c.ok === false && c.error && c.error !== 'SESSION') catErr = c.error;
+  } catch (e) { catErr = 'تعذر الاتصال بالسيرفر (' + (e.message || e) + ')'; }
   if (isValidCat(cat)) {
     if (!cat.byId) indexCat(cat);
   } else {
@@ -890,7 +893,7 @@ function enter() {
   $('loginMsg').textContent = 'جاري تحميل البيانات...';
   loadCatalog().then(() => {
     if (!isValidCat(cat)) {
-      $('loginMsg').textContent = 'مفيش بيانات: اتأكد من النت أو من رابط السيرفر API_URL';
+      $('loginMsg').textContent = 'مفيش بيانات: ' + (catErr || 'اتأكد من النت أو من رابط السيرفر API_URL');
       $('login').classList.remove('hide');
       return;
     }
