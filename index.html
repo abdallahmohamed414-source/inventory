@@ -170,11 +170,6 @@ html.light .netBanner{color:#92400e}html.light .netBanner.bad{color:#991b1b}
 
   <div id="res"><span class="note">وجّه الكاميرا على الباركود</span></div>
 
-  <div class="row">
-    <input id="manualIn" type="text" autocomplete="off" placeholder="⌨️ إدخال سريع للباركود أو السيريال يدوياً">
-    <button id="manualBtn" class="pri" style="flex:0 0 auto">إرسال</button>
-  </div>
-
   <div class="note">الكمية للسكان الجاي (ترجع 1 بعد كل سكان)</div>
   <div class="chips" id="qtyChips"></div>
   <div class="row">
@@ -1124,15 +1119,6 @@ $('scanBtn').onclick = armScan;
 $('torchBtn').onclick = toggleTorch;
 $('undoBtn').onclick = undoLast;
 $('againBtn').onclick = () => { if (lastScan) { const m = mode; mode = lastScan.type; handleScan(lastScan.value); mode = m; } };
-
-function submitManual() {
-  const v = $('manualIn').value.trim();
-  if (!v) return;
-  $('manualIn').value = '';
-  handleScan(v);
-}
-$('manualBtn').onclick = submitManual;
-$('manualIn').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); submitManual(); } });
 
 function enter() {
   $('loginMsg').textContent = 'جاري تحميل البيانات...';
