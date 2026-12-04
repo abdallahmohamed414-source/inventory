@@ -174,10 +174,6 @@ html.light .kpi .g b{color:#15803d}html.light .kpi .w b{color:#b45309}html.light
   </div>
 
   <div class="row"><button id="srBtn">🔍 بحث بالاسم / الرقم المطبوع (لو الباركود بايظ)</button></div>
-  <div class="row">
-    <input id="manual" type="text" autocomplete="off" placeholder="اكتب الكود/السيريال واضغط Enter">
-    <button id="addBtn" style="flex:0 0 auto">+</button>
-  </div>
   <div class="row"><button id="adminBtn">أدمن</button></div>
 
   <div id="list"></div>
@@ -482,6 +478,7 @@ function renderPickList() {
       (nBr > 1 ? '<button class="remBtn" data-br="' + esc(ruleKey(r)) + '">🏷 البراند (' + (brandsOfRule(r).length || 'الكل') + ')</button>' : '') +
       (left > 0 ? '<button class="remBtn" data-rem="' + esc(ruleKey(r)) + '">المتبقي (' + left + ')</button>' : '') + '</div>';
   }).join('');
+  updAllBtn();
 }
 function renderProgBox() {
   const rs = selRules();
@@ -884,8 +881,6 @@ $('keepBtn').onclick = () => { keepQty = !keepQty; renderQty(); };
 $('camBtn').onclick = () => camOn ? stopCam() : startCam();
 $('scanBtn').onclick = armScan;
 $('torchBtn').onclick = toggleTorch;
-$('addBtn').onclick = () => { const v = $('manual').value; $('manual').value = ''; handleScan(v); };
-$('manual').addEventListener('keydown', e => { if (e.key === 'Enter') $('addBtn').click(); });
 $('undoBtn').onclick = undoLast;
 $('againBtn').onclick = () => { if (lastScan) { const m = mode; mode = lastScan.type; handleScan(lastScan.value); mode = m; } };
 
@@ -951,9 +946,15 @@ $('pickList').addEventListener('click', e => {
   const el = e.target.closest('.rule'); if (!el) return;
   const k = el.dataset.k, i = myRules.indexOf(k);
   if (i >= 0) myRules.splice(i, 1); else myRules.push(k);
-  el.classList.toggle('on');
+  el.classList.toggle('on'); updAllBtn();
 });
-$('pickAll').onclick = () => { if (isValidCat(cat)) { myRules = cat.rules.map(ruleKey); myBrands = {}; LS.set('myBrands', myBrands); showPick(); } };
+const allSelected = () => isValidCat(cat) && cat.rules.length > 0 && cat.rules.every(r => myRules.indexOf(ruleKey(r)) >= 0);
+function updAllBtn() { $('pickAll').textContent = allSelected() ? 'مسح الكل' : 'الكل'; }
+$('pickAll').onclick = () => {
+  if (!isValidCat(cat)) return;
+  if (allSelected()) myRules = []; else myRules = cat.rules.map(ruleKey);
+  myBrands = {}; LS.set('myBrands', myBrands); LS.set('myRules', myRules); showPick();
+};
 $('pickGo').onclick = () => {
   if (!isValidCat(cat)) return;
   if (!myRules.length) myRules = cat.rules.map(ruleKey);
