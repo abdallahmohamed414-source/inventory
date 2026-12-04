@@ -32,9 +32,8 @@ button.danger{background:linear-gradient(135deg,#ef4444,#b91c1c);border-color:tr
 .row{display:flex;gap:8px;align-items:center;margin:8px 0}
 .row>*{flex:1}
 .bar{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mut);padding:8px 0}
-.netBanner{padding:10px 12px;border-radius:12px;margin:6px 0;font-size:13px;font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:8px}
-.netBanner.off{background:rgba(239,68,68,.18);border:1px solid #ef4444;color:#fca5a5}
-.netBanner.pend{background:rgba(245,158,11,.18);border:1px solid #f59e0b;color:#fcd34d}
+.netBanner{padding:9px 12px;border-radius:12px;margin:6px 0;font-size:13px;font-weight:600;background:rgba(245,158,11,.16);border:1px solid var(--warn);color:#fbbf24;text-align:center}
+.netBanner.bad{background:rgba(239,68,68,.16);border-color:var(--bad);color:#fca5a5}
 .cam{position:relative;background:#000;border-radius:18px;overflow:hidden;aspect-ratio:4/3;border:1px solid var(--line);box-shadow:0 6px 20px rgba(0,0,0,.35)}
 .cam video{width:100%;height:100%;object-fit:cover}
 .frame{position:absolute;inset:25% 8%;border:2px solid rgba(255,255,255,.75);border-radius:14px;pointer-events:none;transition:border-color .2s}
@@ -109,8 +108,7 @@ html.light .it,html.light .kpi div,html.light .ovr{box-shadow:0 1px 3px rgba(0,0
 html.light #chgCat{color:#16789f!important}
 html.light button.shutter{box-shadow:0 0 0 4px var(--bg),0 0 0 7px #111827,0 8px 20px rgba(31,155,204,.3)}
 html.light .kpi .g b{color:#15803d}html.light .kpi .w b{color:#b45309}html.light .kpi .r b{color:#b91c1c}
-html.light .netBanner.off{background:#fee2e2;color:#991b1b}
-html.light .netBanner.pend{background:#fef3c7;color:#92400e}
+html.light .netBanner{color:#92400e}html.light .netBanner.bad{color:#991b1b}
 </style>
 </head>
 <body>
@@ -172,10 +170,9 @@ html.light .netBanner.pend{background:#fef3c7;color:#92400e}
 
   <div id="res"><span class="note">وجّه الكاميرا على الباركود</span></div>
 
-  <!-- Fast Manual Entry -->
   <div class="row">
-    <input id="manIn" type="text" autocomplete="off" placeholder="⌨️ إدخال يدوي سريع (باركود / سيريال)">
-    <button id="manBtn" class="pri" style="flex:0 0 auto;min-width:84px">إرسال</button>
+    <input id="manualIn" type="text" autocomplete="off" placeholder="⌨️ إدخال سريع للباركود أو السيريال يدوياً">
+    <button id="manualBtn" class="pri" style="flex:0 0 auto">إرسال</button>
   </div>
 
   <div class="note">الكمية للسكان الجاي (ترجع 1 بعد كل سكان)</div>
@@ -229,14 +226,12 @@ html.light .netBanner.pend{background:#fef3c7;color:#92400e}
   <p id="repMsg" class="note"></p>
 </section>
 
-<!-- Not in System Review Modal -->
+<!-- Not in system review modal -->
 <section id="nisModal" class="modal hide" style="z-index:12">
-  <h1>⚠️ مراجعة: مش في السيستم</h1>
-  <p class="note">القيم اللي اتسكنت ومش مطابقة لأي كود أو سيريال في شيت السيستم الحالي.</p>
+  <h1>⚠️ أصناف ممسوحة ومش في السيستم</h1>
+  <p class="note" id="nisNote">مراجعة الباركودات أو السيريالات اللي اتسكنت ومش مطابقة لـ System Stock.</p>
   <div id="nisBody"></div>
-  <div class="row"><button class="pri" id="nisCopy">نسخ القائمة للواتساب</button><button id="nisRefresh">تحديث</button></div>
-  <div class="row"><button id="nisClose">رجوع</button></div>
-  <p id="nisMsg" class="note"></p>
+  <div class="row"><button class="pri" id="nisRefresh">تحديث القائمة</button><button id="nisClose">رجوع</button></div>
 </section>
 
 <!-- Admin -->
@@ -248,12 +243,10 @@ html.light .netBanner.pend{background:#fef3c7;color:#92400e}
     <div class="row"><button class="pri" id="pinOk">فتح</button><button id="admClose0">رجوع</button></div>
   </div>
   <div id="admBox" class="hide">
-    <div id="sysStatusBox" class="note" style="padding:8px 12px;border-radius:12px;background:var(--card);border:1px solid var(--line);margin-bottom:8px"></div>
-
-    <h3>📊 تقرير الجرد ومراجعة غير المسجل</h3>
-    <p class="note">عجز / زيادة / لم يُجرد حسب التصنيف، مع مراجعة الأكواد غير الموجودة في السيستم.</p>
+    <h3>📊 تقرير الجرد ومراجعة الفروق</h3>
+    <p class="note">عجز / زيادة / لم يُجرد حسب التصنيف، ومراجعة العناصر غير الموجودة بالسيستم.</p>
     <div class="row"><select id="selRepDay" aria-label="يوم التقرير"></select><button class="pri" id="repBtn" style="flex:0 0 auto">عرض التقرير</button></div>
-    <div class="row"><button id="nisOpenBtn">⚠️ مراجعة "مش في السيستم" (Not in system)</button></div>
+    <div class="row"><button id="nisBtn">🔍 مراجعة "مش في السيستم" (Not in system)</button></div>
 
     <h3>🚨 جرد شامل طارئ (الفرع كله)</h3>
     <p class="note" id="modeNote"></p>
@@ -390,13 +383,14 @@ let myBrands = LS.get('myBrands', {});
 let queue = LS.get('queue', []);
 let undoQ = LS.get('undoQ', []);
 let seenSerials = LS.get('seenSerials', {});
+let seenEpoch = LS.get('seenEpoch', '');
 let recent = [];
 let sending = false, lastScan = null, linkMode = null, lastSug = null;
 let netDown = false;
 
 const STATUS = {
   'OK': ['تمام', ''],
-  'Over system qty': ['⚠️ قطعة زيادة عن رصيد السيستم (اتحسبت)', 'warn'],
+  'Over stock': ['⚠️ زيادة عن رصيد السيستم (اتسجلت كزيادة)', 'warn'],
   'Not in system': ['مش موجود في السيستم', 'bad'],
   'Out of scope': ['خارج الجرد (مش مجدول أو مستلزمات تشغيل)', 'warn'],
   'Other category': ['من كاتيجوري أو براند غير اللي اخترته (اتحسب)', 'warn'],
@@ -420,16 +414,15 @@ function isValidCat(c) {
   return c && Array.isArray(c.rules) && Array.isArray(c.items) && Array.isArray(c.ics) && Array.isArray(c.classes);
 }
 
-function syncCacheState(c) {
-  const epoch = String((c.stockAt || '') + '|' + (c.ver || '').split('|')[0]);
-  const prevEpoch = LS.get('cacheEpoch', '');
-  if (prevEpoch && prevEpoch !== epoch) {
+function syncSeenEpoch(c) {
+  if (!c) return;
+  const epoch = String(c.epoch || '') + '|' + String(c.stockAt || '') + '|' + String(c.day || '') + '|' + String(c.mode || '');
+  if (seenEpoch && seenEpoch !== epoch) {
     seenSerials = {};
     LS.set('seenSerials', {});
-    srvDone = {};
-    localDone = {};
   }
-  LS.set('cacheEpoch', epoch);
+  seenEpoch = epoch;
+  LS.set('seenEpoch', epoch);
 }
 
 function indexCat(c) {
@@ -462,20 +455,11 @@ async function loadCatalog() {
   catErr = '';
   try {
     const c = await apiRead({ action: 'catalog', since: isValidCat(cat) && cat.ver ? cat.ver : '' });
-    if (c && c.ok && !c.same && isValidCat(c)) {
-      cat = c;
-      syncCacheState(cat);
-      LS.set('cat', c);
-    } else if (c && c.ok === false && c.error && c.error !== 'SESSION') {
-      catErr = c.error;
-    }
-    netDown = false;
-  } catch (e) {
-    catErr = 'تعذر الاتصال بالسيرفر (' + (e.message || e) + ')';
-    netDown = true;
-  }
-  updateNetBanner();
+    if (c && c.ok && !c.same && isValidCat(c)) { cat = c; LS.set('cat', c); }
+    else if (c && c.ok === false && c.error && c.error !== 'SESSION') catErr = c.error;
+  } catch (e) { catErr = 'تعذر الاتصال بالسيرفر (' + (e.message || e) + ')'; }
   if (isValidCat(cat)) {
+    syncSeenEpoch(cat);
     indexCat(cat);
   } else {
     cat = null;
@@ -519,6 +503,10 @@ function unitKeyVars(invId, serVal) {
   }));
   return out;
 }
+function countedQtyForItem(invId) {
+  const id = normSerial(invId);
+  return (srvCounts[id] || 0) + (localCounts[id] || 0);
+}
 const isDone = k => {
   if (srvDone[k] || localDone[k]) return true;
   const parts = String(k || '').split('|');
@@ -527,16 +515,11 @@ const isDone = k => {
   }
   return false;
 };
-function currentItemCount(invId) {
-  const id = normSerial(invId);
-  return (srvCounts[id] || 0) + (localCounts[id] || 0);
-}
 
 /* ====== resolve ====== */
-function resolve(type, value, qAttempt) {
+function resolve(type, value, qCheck) {
   const raw = String(value || '').trim();
   const vars = serialVariants(raw);
-  const addQty = Math.max(1, Math.floor(Number(qAttempt) || 1));
   let item = null, ser = null;
   if (type === 'serial') {
     ser = lookupSerialEnt(raw);
@@ -549,22 +532,21 @@ function resolve(type, value, qAttempt) {
   }
   if (ser) item = ser.item;
   if (!item) return { status: 'Not in system' };
-  const r = { item, serial: ser ? ser.s : '', status: 'OK', qty: ser ? 1 : addQty };
+  const r = { item, serial: ser ? ser.s : '', status: 'OK', qty: 1 };
   if (ser) {
     if (isSeenSerial(ser.s)) { r.status = 'Duplicate serial'; r.qty = 0; }
-  } else if (item.s.length) {
-    r.status = 'Needs serial'; r.qty = 0;
-  }
+  } else if (item.s.length) { r.status = 'Needs serial'; r.qty = 0; }
   if (r.status === 'OK') {
     if (!item.y) r.status = 'Out of scope';
     else if (!inRules(cat.rules, item)) r.status = 'Not today';
     else if (!mineOk(item)) r.status = 'Other category';
     else if (!ser && item.o !== undefined) {
-      const prev = currentItemCount(item.i);
-      if (prev + addQty > Number(item.o || 0)) {
-        r.status = 'Over system qty';
+      const prev = countedQtyForItem(item.i);
+      const addQ = qCheck || 1;
+      if (prev + addQ > item.o) {
+        r.status = 'Over stock';
         r.prevCount = prev;
-        r.sysQty = Number(item.o || 0);
+        r.sysQty = item.o;
       }
     }
   }
@@ -601,7 +583,7 @@ function remainingUnits(rules) {
   rules.forEach(r => unitsOf(r).forEach(x => { if (seen[x.k] || isDone(x.k)) return; seen[x.k] = 1; out.push(x); }));
   return out;
 }
-function lookupKey(type, value) {
+function lookupItemAndSerial(type, value) {
   const raw = String(value || '').trim();
   const vars = serialVariants(raw);
   let item = null, ser = null;
@@ -616,24 +598,25 @@ function lookupKey(type, value) {
   }
   if (ser) item = ser.item;
   if (!item || (!ser && item.s.length)) return null;
-  return unitKey(item.i, ser ? ser.s : '');
+  return { item, ser };
 }
-function rebuildLocalCounts() {
+function lookupKey(type, value) {
+  const hit = lookupItemAndSerial(type, value);
+  if (!hit) return null;
+  return unitKey(hit.item.i, hit.ser ? hit.ser.s : '');
+}
+function rebuildLocalTracking() {
   localDone = {};
   localCounts = {};
-  if (!isValidCat(cat)) return;
   queue.forEach(q => {
-    const k = lookupKey(q.type, q.value);
-    if (k) {
-      localDone[k] = 1;
-      const parts = k.split('|');
-      if (parts.length === 2) {
-        unitKeyVars(parts[0], parts[1]).forEach(vk => { localDone[vk] = 1; });
-        const invId = parts[0];
-        const add = parts[1] ? 1 : (Number(q.qty) || 1);
-        localCounts[invId] = (localCounts[invId] || 0) + add;
-      }
-    }
+    const hit = lookupItemAndSerial(q.type, q.value);
+    if (!hit) return;
+    const k = unitKey(hit.item.i, hit.ser ? hit.ser.s : '');
+    localDone[k] = 1;
+    const parts = k.split('|');
+    if (parts.length === 2) unitKeyVars(parts[0], parts[1]).forEach(vk => { localDone[vk] = 1; });
+    const id = normSerial(hit.item.i);
+    localCounts[id] = (localCounts[id] || 0) + (hit.ser ? 1 : (Number(q.qty) || 1));
   });
 }
 async function loadProgress() {
@@ -641,28 +624,26 @@ async function loadProgress() {
   try {
     const p = await apiRead({ action: 'progress' });
     if (p && p.ok && Array.isArray(p.keys)) {
+      if (p.epoch) {
+        const ep = String(p.epoch) + '|' + String(cat.stockAt || '') + '|' + String(cat.day || '') + '|' + String(cat.mode || '');
+        if (seenEpoch && seenEpoch !== ep) { seenSerials = {}; LS.set('seenSerials', {}); }
+        seenEpoch = ep; LS.set('seenEpoch', ep);
+      }
       srvDone = {};
-      srvCounts = {};
       p.keys.forEach(k => {
         srvDone[k] = 1;
         const parts = String(k).split('|');
-        if (parts.length === 2) {
-          unitKeyVars(parts[0], parts[1]).forEach(vk => { srvDone[vk] = 1; });
-          if (parts[1]) markSeenSerial(parts[1]);
-        }
+        if (parts.length === 2) unitKeyVars(parts[0], parts[1]).forEach(vk => { srvDone[vk] = 1; });
       });
+      srvCounts = {};
       if (p.counts && typeof p.counts === 'object') {
         Object.keys(p.counts).forEach(id => { srvCounts[normSerial(id)] = Number(p.counts[id]) || 0; });
       }
       progAt = p.at || '';
       if (p.res) resMap = p.res;
     }
-    netDown = false;
-  } catch (e) {
-    netDown = true;
-  }
-  updateNetBanner();
-  rebuildLocalCounts();
+  } catch (e) { /* offline: keep what we have */ }
+  rebuildLocalTracking();
   renderProgAll();
 }
 function scheduleProg() { clearTimeout(progT); progT = setTimeout(loadProgress, 2500); }
@@ -802,25 +783,30 @@ function renderSnd() {
 $('sndBtn').onclick = () => { soundOn = !soundOn; LS.set('soundOn', soundOn); renderSnd(); if (soundOn) SND[''](); };
 renderSnd();
 
-/* ====== network status banner ====== */
-function updateNetBanner() {
-  const b = $('netBanner');
-  if (!b) return;
-  const offline = !navigator.onLine || netDown;
+/* ====== network status indicator ====== */
+function updateNetUI() {
   const pend = queue.length + undoQ.length;
+  const offline = !navigator.onLine || netDown;
+  const lbl = $('syncLbl');
+  const ban = $('netBanner');
   if (offline) {
-    b.className = 'netBanner off';
-    b.innerHTML = '<span>📡 وضع بدون إنترنت — السكانات محفوظة محلياً (' + pend + ') وستُرسل تلقائياً</span>';
+    lbl.textContent = '📴 أوفلاين' + (pend ? ' · معلق: ' + pend : '');
+    lbl.style.color = '#f87171';
+    ban.className = 'netBanner bad';
+    ban.textContent = '📴 مفيش اتصال بالنت — السكانات محفوظة على الموبايل (' + pend + ' في الطابور) وهتتبعت تلقائي أول ما الشبكة ترجع. ما تكررش المسح.';
+    ban.classList.remove('hide');
   } else if (pend > 0) {
-    b.className = 'netBanner pend';
-    b.innerHTML = '<span>⏳ جاري مزامنة ' + pend + ' عملية مع السيرفر...</span>';
+    lbl.textContent = '⏳ جاري الإرسال (' + pend + ')';
+    lbl.style.color = '#fbbf24';
+    ban.className = 'netBanner';
+    ban.textContent = '⏳ في ' + pend + ' عملية في طابور الإرسال...';
+    ban.classList.remove('hide');
   } else {
-    b.className = 'netBanner hide';
-    b.innerHTML = '';
+    lbl.textContent = 'متزامن ✓';
+    lbl.style.color = '';
+    ban.classList.add('hide');
   }
 }
-window.addEventListener('offline', () => { netDown = true; updateNetBanner(); });
-window.addEventListener('online', () => { netDown = false; updateNetBanner(); flush(); });
 
 /* ====== scanning ====== */
 function handleScan(value, qOverride) {
@@ -839,22 +825,19 @@ function handleScan(value, qOverride) {
   if (r.serial && r.status !== 'Duplicate serial') markSeenSerial(r.serial);
   const kind = STATUS[r.status][1];
   feedback(kind);
-  const row = {
-    id, serial: r.serial || '', value: sendValue, rawValue: value,
-    desc: r.item ? r.item.d : '', qty: finalQty, status: r.status, kind, wait: true, mode,
-    prevCount: r.prevCount, sysQty: r.sysQty
-  };
+  const row = { id, serial: r.serial || '', value: sendValue, rawValue: value, desc: r.item ? r.item.d : '', qty: finalQty, status: r.status, kind, wait: true, mode, prevCount: r.prevCount, sysQty: r.sysQty };
   if (r.item && finalQty > 0) {
     row.key = unitKey(r.item.i, r.serial || '');
     row.invId = normSerial(r.item.i);
-    localDone[row.key] = 1;
-    unitKeyVars(r.item.i, r.serial || '').forEach(vk => { localDone[vk] = 1; });
-    localCounts[row.invId] = (localCounts[row.invId] || 0) + finalQty;
   }
+  rebuildLocalTracking();
   renderProgAll();
   recent.unshift(row); if (recent.length > 40) recent.pop();
   lastScan = { value: sendValue, type };
   showRes(row, r);
+  if (r.status === 'Over stock') {
+    toast('⚠️ زيادة! رصيد السيستم ' + r.sysQty + ' واتعد قبل كده ' + r.prevCount);
+  }
   if (r.status === 'Not in system') showLinkOptions(row, value);
   renderList();
   if (!keepQty) { qty = 1; renderQty(); }
@@ -863,14 +846,11 @@ function handleScan(value, qOverride) {
 function showRes(row, r) {
   const col = row.kind === 'bad' ? '#dc2626' : row.kind === 'warn' ? '#d97706' : '#16a34a';
   const revNote = (row.rawValue && normSerial(row.rawValue) !== normSerial(row.value) && revText(normSerial(row.rawValue)) === normSerial(row.value)) ? ' (مقروء معكوس)' : '';
-  const overInfo = row.status === 'Over system qty'
-    ? '<small style="color:#fbbf24;font-weight:bold">رصيد السيستم: ' + row.sysQty + ' · اتعد قبل كده: ' + row.prevCount + ' · الإجمالي الآن: ' + (row.prevCount + row.qty) + '</small>'
-    : '';
+  const overExtra = row.status === 'Over stock' ? ' (رصيد السيستم: ' + row.sysQty + ' · اتعد قبل كده: ' + row.prevCount + ')' : '';
   $('res').style.borderInlineStart = '6px solid ' + col;
   $('res').innerHTML = '<b>' + esc(row.value) + '</b> × ' + row.qty + esc(revNote) +
     '<small>' + esc(row.desc || '') + (r.serial ? ' · ' + esc(r.serial) : '') + '</small>' +
-    overInfo +
-    '<small style="color:' + col + ';font-weight:bold">' + STATUS[row.status][0] + '</small>';
+    '<small style="color:' + col + '">' + STATUS[row.status][0] + esc(overExtra) + '</small>';
 }
 function suggestSerial(v) {
   v = normSerial(v);
@@ -930,51 +910,40 @@ function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<':
 function renderList() {
   $('list').innerHTML = recent.map(r =>
     '<div class="it ' + r.kind + (r.wait ? ' wait' : '') + '"><div class="v">' + esc(r.value) + ' × ' + r.qty + '</div>' +
-    '<div class="m">' + esc(r.desc) + '</div><div class="m">' + (STATUS[r.status] ? STATUS[r.status][0] : r.status) + (r.wait ? ' · في انتظار الإرسال' : ' · اتبعت ✓') + '</div></div>').join('');
-  const pend = queue.length + undoQ.length;
-  $('syncLbl').textContent = pend ? 'في الانتظار: ' + pend : 'متزامن ✓';
-  updateNetBanner();
+    '<div class="m">' + esc(r.desc) + '</div><div class="m">' + STATUS[r.status][0] + (r.wait ? ' · في انتظار الإرسال' : ' · اتبعت ✓') + '</div></div>').join('');
+  updateNetUI();
 }
-
-/* ====== fast manual input ====== */
-function submitManual() {
-  const v = $('manIn').value.trim();
-  if (!v) return;
-  $('manIn').value = '';
-  handleScan(v);
-}
-$('manBtn').onclick = submitManual;
-$('manIn').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); submitManual(); } });
 
 /* ====== sending ====== */
 function undoLast() {
   const row = recent.find(x => !x.undone);
   if (!row) return;
   row.undone = true;
-  if (row.qty > 0) {
-    addCount(-row.qty);
-    if (row.invId) localCounts[row.invId] = Math.max(0, (localCounts[row.invId] || 0) - row.qty);
-  }
+  if (row.qty > 0) addCount(-row.qty);
   if (row.key && !recent.some(x => x !== row && x.key === row.key)) {
     delete localDone[row.key]; delete srvDone[row.key];
     const parts = row.key.split('|');
     if (parts.length === 2) unitKeyVars(parts[0], parts[1]).forEach(vk => { delete localDone[vk]; delete srvDone[vk]; });
-    renderProgAll();
+  }
+  if (row.invId && row.qty > 0 && !row.serial) {
+    srvCounts[row.invId] = Math.max(0, (srvCounts[row.invId] || 0) - row.qty);
   }
   recent = recent.filter(x => x !== row);
   if (row.serial) unmarkSeenSerial(row.serial);
   const inQ = queue.some(q => q.id === row.id);
   if (inQ && !sending) { queue = queue.filter(q => q.id !== row.id); LS.set('queue', queue); }
   else { undoQ.push(row.id); LS.set('undoQ', undoQ); }
+  rebuildLocalTracking();
+  renderProgAll();
   $('res').innerHTML = '<span class="note">اتلغى آخر سكان: ' + esc(row.value) + '</span>';
   if (navigator.vibrate) navigator.vibrate(40);
   renderList(); flush();
 }
 async function flush() {
   const mine = queue.filter(q => (q.emp || emp) === emp);
+  updateNetUI();
   if (sending || !emp || (!mine.length && !undoQ.length)) return;
   sending = true;
-  updateNetBanner();
   const batch = mine.slice(0, 40);
   try {
     if (batch.length) {
@@ -988,11 +957,12 @@ async function flush() {
         const x = done[row.id];
         if (x) {
           row.wait = false;
-          if (x.status !== row.status && !(row.status === 'Other category' && x.status === 'OK') && !(row.status === 'Over system qty' && x.status === 'OK')) {
+          if (x.status !== row.status && !(row.status === 'Other category' && x.status === 'OK')) {
             row.status = x.status;
             row.kind = STATUS[x.status] ? STATUS[x.status][1] : 'warn';
             addCount(x.qty - row.qty);
             row.qty = x.qty;
+            if (x.status === 'Over stock') toast('⚠️ زيادة مسجلة: ' + (row.desc || row.value));
           }
         }
       });
@@ -1005,7 +975,7 @@ async function flush() {
     }
     netDown = false;
     sending = false;
-    rebuildLocalCounts();
+    rebuildLocalTracking();
     renderList();
     if (queue.some(q => (q.emp || emp) === emp) || undoQ.length) flush(); else scheduleProg();
   } catch (e) {
@@ -1015,6 +985,8 @@ async function flush() {
     setTimeout(flush, 4000);
   }
 }
+window.addEventListener('online', () => { netDown = false; updateNetUI(); flush(); });
+window.addEventListener('offline', () => { netDown = true; updateNetUI(); });
 
 /* ====== camera + scan-on-button ====== */
 let camOn = false, torch = false, armed = false, loopT = null;
@@ -1079,7 +1051,7 @@ async function armScan() {
   if (!camOn) await startCam();
   if (!camOn) return;
   if (!detector && !zxr) await initDecoder();
-  if (!detector && !zxr) { $('res').innerHTML = '<span class="note">أداة قراءة الباركود ماتحمّلتش. اتأكد من النت أو استخدم البحث.</span>'; return; }
+  if (!detector && !zxr) { $('res').innerHTML = '<span class="note">أداة قراءة الباركود ماتحمّلتش. استخدم الإدخال اليدوي بالأسفل أو البحث.</span>'; return; }
   armed = true; setScanBtn();
   $('res').innerHTML = '<span class="note">وجّه الباركود جوه الإطار...</span>';
   const t0 = Date.now();
@@ -1088,7 +1060,7 @@ async function armScan() {
     if (!armed) return;
     if (Date.now() - t0 > SCAN_TIMEOUT) {
       disarm(); feedback('warn');
-      $('res').innerHTML = '<span class="note">ما لقيتش باركود. قرّب الكاميرا أو زوّد الإضاءة وجرّب تاني، أو استخدم الإدخال اليدوي / قراءة الرقم المطبوع.</span>';
+      $('res').innerHTML = '<span class="note">ما لقيتش باركود. قرّب الكاميرا أو زوّد الإضاءة وجرّب تاني، أو اكتب الكود في خانة الإدخال اليدوي بالأسفل.</span>';
       return;
     }
     if (!busy) {
@@ -1116,7 +1088,7 @@ async function startCam() {
     camOn = true; $('camBtn').textContent = 'إيقاف الكاميرا';
     initDecoder();
   } catch (e) {
-    $('res').innerHTML = '<span class="note">الكاميرا مش شغالة: اسمح بصلاحية الكاميرا، أو اكتب الكود في خانة الإدخال اليدوي تحت.</span>';
+    $('res').innerHTML = '<span class="note">الكاميرا مش شغالة: اسمح بصلاحية الكاميرا، أو اكتب الكود في خانة الإدخال اليدوي بالأسفل.</span>';
     camOn = false; $('camBtn').textContent = 'تشغيل الكاميرا';
   }
 }
@@ -1152,6 +1124,15 @@ $('scanBtn').onclick = armScan;
 $('torchBtn').onclick = toggleTorch;
 $('undoBtn').onclick = undoLast;
 $('againBtn').onclick = () => { if (lastScan) { const m = mode; mode = lastScan.type; handleScan(lastScan.value); mode = m; } };
+
+function submitManual() {
+  const v = $('manualIn').value.trim();
+  if (!v) return;
+  $('manualIn').value = '';
+  handleScan(v);
+}
+$('manualBtn').onclick = submitManual;
+$('manualIn').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); submitManual(); } });
 
 function enter() {
   $('loginMsg').textContent = 'جاري تحميل البيانات...';
@@ -1230,7 +1211,7 @@ $('pickGo').onclick = () => {
   LS.set('myRules', myRules); LS.set('myBrands', myBrands);
   $('pick').classList.add('hide'); $('main').classList.remove('hide');
   announced = null;
-  renderMode(); renderQty(); renderList(); renderScope(); renderProgAll(); updateNetBanner(); startCam();
+  renderMode(); renderQty(); renderList(); renderScope(); renderProgAll(); startCam();
 };
 $('pickOut').onclick = () => { $('pick').classList.add('hide'); $('login').classList.remove('hide'); };
 $('chgCat').onclick = e => { e.preventDefault(); showPick(); };
@@ -1275,17 +1256,14 @@ function renderAdmin() {
     $('admMsg').textContent = 'تعذر تحميل بيانات الكتالوج. اتأكد من النت ورابط السيرفر.';
     return;
   }
-  const st = cat.stats || {};
-  $('sysStatusBox').innerHTML =
-    '<b>حالة النظام:</b> إجمالي السكانات الحالية: <b>' + (st.scansCount || 0) + '</b> · ' +
-    'مش في السيستم: <b>' + (st.nisCount || 0) + '</b> · ' +
-    'آخر إغلاق أسبوعي: <b>' + (st.lastClosed || 'لا يوجد') + '</b>' +
-    (st.driveOk === false ? '<br><span style="color:#f87171">⚠️ تنبيه: خدمة Drive غير مفعّلة في Apps Script لرفع ملفات Excel.</span>' : '');
-
   const isFull = cat.mode === 'full';
   $('modeNote').textContent = isFull ? 'الجرد الشامل شغال: كل أصناف الفرع في النطاق، والموظفين بيقسموها حسب الـ Inventory Class. الجدول الأسبوعي متوقف مؤقتًا ومحفوظ زي ما هو.' : 'الوضع الحالي: جرد أسبوعي حسب الجدول. الجرد الشامل بيحط كل الفرع في نطاق واحد ويتقفل في سطر منفصل في History.';
   $('fullStart').classList.toggle('hide', isFull); $('fullEnd').classList.toggle('hide', !isFull); $('fullCancel').classList.toggle('hide', !isFull);
-  $('stockAt').textContent = 'آخر استيراد استوك: ' + (cat.stockAt || 'لسه محصلش');
+  const meta = cat.meta || {};
+  $('stockAt').textContent = 'آخر استيراد استوك: ' + (cat.stockAt || 'لسه محصلش') +
+    (meta.scanCount !== undefined ? ' · السكانات الحالية بالشيت: ' + meta.scanCount : '') +
+    (meta.lastDaily ? ' · آخر إغلاق يومي: ' + meta.lastDaily : '') +
+    (meta.lastWeek ? ' · آخر إغلاق أسبوعي: ' + meta.lastWeek : '');
   $('mapAt').textContent = (cat.hasMap ? 'ملف الـ Class اترفع: ' + cat.mapAt + '. ' : 'الـ Inventory Class مربوط تلقائي من شيت الاستوك. ارفع ملف Stock Items لو عايز التخصيص اليدوي. ') + (cat.unmatched ? 'أصناف من غير Class: ' + cat.unmatched : '');
   const cnt = {}; cat.items.forEach(it => { if (it.y) cnt[it.y] = (cnt[it.y] || 0) + 1; });
   $('dayChips').innerHTML = ADM_DAYS.map(d => '<span class="chip' + (d === selDay ? ' on' : '') + '" data-d="' + d + '">' + DAY_AR[d] + ' (' + (cnt[d] || 0) + ')</span>').join('');
@@ -1348,83 +1326,77 @@ function sendFile(inputId, action, okMsg) {
   fr.readAsDataURL(f);
 }
 
-$('upBtn').onclick = () => sendFile('file', 'import', s => 'تم ✓ ' + s.items + ' صنف، منهم ' + s.serialItems + ' بسيريال، ' + s.categories + ' كاتيجوري');
+function confirmSummaryText(title) {
+  const m = (cat && cat.meta) || {};
+  return title + '\n\n• اليوم الحالي: ' + (DAY_AR[cat && cat.day] || (cat && cat.day) || '—') +
+    '\n• السكانات المسجلة حالياً: ' + (m.scanCount !== undefined ? m.scanCount : 'غير معروف') +
+    '\n• آخر استيراد استوك: ' + ((cat && cat.stockAt) || '—') +
+    '\n• آخر إغلاق يومي: ' + (m.lastDaily || 'لم يتم بعد') +
+    '\n• آخر إغلاق أسبوعي: ' + (m.lastWeek || 'لم يتم بعد') +
+    '\n\nمتأكد من المتابعة؟';
+}
+
+$('upBtn').onclick = () => sendFile('file', 'import', s => 'تم ✓ ' + s.items + ' صنف، منهم ' + s.serialItems + ' بسيريال، ' + s.categories + ' كاتيجوري' + (s.secs ? ' (' + s.secs + ' ث' + (s.secs > 200 ? ' ⚠️ قريب من حد الوقت، فكّر تقسم الملف' : '') + ')' : ''));
 $('mapBtn').onclick = () => sendFile('mapFile', 'importMap', s => 'تم ربط ' + s.mapped + ' صنف بالـ Inventory Class ✓');
-$('dayBtn').onclick = async () => { if (await adm({ action: 'setDay', day: $('selDay').value }, () => 'اتحفظ ✓ (بيسري على السكان الجاي)')) loadCatalog(); };
-$('refBtn').onclick = () => adm({ action: 'refresh' }, () => 'المقارنة اتحدثت ✓');
-
-$('dcBtn').onclick = () => {
-  const st = (cat && cat.stats) || {};
-  const msg = 'ملخص قبل الإغلاق اليومي:\n' +
-    '• آخر استوك: ' + ((cat && cat.stockAt) || 'غير معروف') + '\n' +
-    '• إجمالي السكانات الحالية في الشيت: ' + (st.scansCount || 0) + '\n' +
-    '• أصناف غير مسجلة في السيستم: ' + (st.nisCount || 0) + '\n\n' +
-    'هتحفظ تقرير جرد اليوم (العجز والزيادة والموظفين). متأكد؟';
-  if (confirm(msg))
-    adm({ action: 'closeDay' }, r => 'اتحفظ تقرير ' + DAY_AR[r.summary.day] + ' ✓ تمام ' + r.summary.match + '، عجز ' + r.summary.missing + '، زيادة ' + r.summary.over);
+$('dayBtn').onclick = async () => {
+  const v = $('selDay').value;
+  const label = v ? DAY_AR[v] : 'تلقائي (النهارده)';
+  if (!confirm(confirmSummaryText('تغيير يوم الجرد إلى: ' + label))) return;
+  if (await adm({ action: 'setDay', day: v }, () => 'اتحفظ ✓ (بيسري على السكان الجاي)')) {
+    seenSerials = {}; LS.set('seenSerials', {});
+    await loadCatalog(); renderAdmin();
+  }
 };
-
+$('refBtn').onclick = () => adm({ action: 'refresh' }, () => 'المقارنة اتحدثت ✓');
+$('dcBtn').onclick = async () => {
+  if (!confirm(confirmSummaryText('إنهاء جرد اليوم وحفظ التقرير في Daily Reports'))) return;
+  const r = await adm({ action: 'closeDay' }, x => 'اتحفظ تقرير ' + DAY_AR[x.summary.day] + ' ✓ تمام ' + x.summary.match + '، عجز ' + x.summary.missing + '، زيادة ' + x.summary.over);
+  if (r) { await loadCatalog(); renderAdmin(); }
+};
 $('wkBtn').onclick = async () => {
-  const st = (cat && cat.stats) || {};
-  const msg = 'ملخص قبل إغلاق الأسبوع:\n' +
-    '• عدد السكانات اللي هتتنقل للـ History: ' + (st.scansCount || 0) + '\n' +
-    '• آخر إغلاق سابق: ' + (st.lastClosed || 'لا يوجد') + '\n\n' +
-    'هتحفظ مقارنة وسكانات الأسبوع في History وتفضّي تاب Scans للأسبوع الجديد. متأكد؟';
-  if (!confirm(msg)) return;
+  if (!confirm(confirmSummaryText('إغلاق الأسبوع وحفظ النتائج في History وتصفير تاب Scans'))) return;
   const r = await adm({ action: 'closeWeek', clear: true }, x => 'اتحفظ أسبوع ' + x.summary.week + ' ✓ (تمام ' + x.summary.match + '، ناقص ' + x.summary.missing + '، زيادة ' + x.summary.over + ')');
   if (r) { seenSerials = {}; LS.set('seenSerials', {}); recent = []; renderList(); await loadCatalog(); renderAdmin(); }
 };
-
 async function setFullMode(mode, closeFirst, msg) {
   const r = await adm({ action: 'setMode', mode, closeFirst }, () => msg);
   if (r) { if (closeFirst) { seenSerials = {}; LS.set('seenSerials', {}); recent = []; renderList(); } await loadCatalog(); if (isValidCat(cat)) renderAdmin(); }
 }
 $('fullStart').onclick = () => {
-  if (!confirm('هتبدأ جرد شامل لكل الفرع. متأكد؟')) return;
+  if (!confirm(confirmSummaryText('بدء جرد شامل لكل الفرع'))) return;
   const closeFirst = confirm('تحفظ الأسبوع الحالي في History وتفضّي السكانات قبل البدء؟ (موافق = نعم، وده الأنسب. إلغاء = كمّل على السكانات الحالية)');
   setFullMode('full', closeFirst, 'الجرد الشامل بدأ ✓');
 };
 $('fullCancel').onclick = () => { if (confirm('هترجع للجدول الأسبوعي من غير ما تحفظ الجرد الشامل، والسكانات هتفضل في الشيت. متأكد؟')) setFullMode('', false, 'رجعنا للجرد الأسبوعي ✓'); };
 $('fullEnd').onclick = async () => {
-  if (!confirm('هتحفظ نتيجة الجرد الشامل في History وتفضّي السكانات وترجع للجرد الأسبوعي. متأكد؟')) return;
+  if (!confirm(confirmSummaryText('إنهاء الجرد الشامل وحفظه في History وتصفير السكانات'))) return;
   const r = await adm({ action: 'closeWeek', clear: true }, x => 'اتحفظ ' + x.summary.week + ' ✓ (تمام ' + x.summary.match + '، ناقص ' + x.summary.missing + '، زيادة ' + x.summary.over + ')');
   if (r) { seenSerials = {}; LS.set('seenSerials', {}); recent = []; renderList(); await loadCatalog(); if (isValidCat(cat)) renderAdmin(); }
 };
 $('clrBtn').onclick = async () => {
-  const st = (cat && cat.stats) || {};
-  const msg = 'تحذير مسح نهائي:\n' +
-    '• عدد السكانات اللي هتتمسح بدون حفظ: ' + (st.scansCount || 0) + '\n\n' +
-    'هتمسح كل السكانات من الشيت نهائياً. متأكد؟';
-  if (!confirm(msg)) return;
+  if (!confirm(confirmSummaryText('⚠️ تحذير: مسح كل السكانات من الشيت نهائياً'))) return;
   const r = await adm({ action: 'clearScans' }, () => 'اتمسحت ✓');
   if (r) { seenSerials = {}; LS.set('seenSerials', {}); recent = []; renderList(); await loadCatalog(); renderAdmin(); }
 };
 
-/* ====== Not in System Review ====== */
-let lastNisList = [];
-async function loadNisReview() {
-  $('nisMsg').textContent = 'جاري التحميل...';
-  const r = await adm({ action: 'nisList' }, () => '');
-  if (!r || !r.list) { $('nisMsg').textContent = 'تعذر تحميل القائمة'; return; }
-  lastNisList = r.list;
-  $('nisMsg').textContent = '';
-  if (!lastNisList.length) {
-    $('nisBody').innerHTML = '<p class="note">مفيش أي أصناف غير مسجلة في السيستم حالياً ✅</p>';
+/* ====== Not in system review modal ====== */
+async function openNisReview() {
+  $('nisModal').classList.remove('hide');
+  $('nisBody').innerHTML = '<p class="note">جاري تحميل القائمة...</p>';
+  const r = await adm({ action: 'report', day: 'Week' }, () => '');
+  if (!r || !r.report) {
+    $('nisBody').innerHTML = '<p class="note">تعذر تحميل البيانات.</p>';
     return;
   }
-  $('nisBody').innerHTML = lastNisList.map(x =>
-    '<div class="it bad"><div class="v">' + esc(x.v) + ' · الكمية: ' + x.q + '</div>' +
-    '<div class="m">الموظفين: ' + esc(x.emps) + ' · آخر مسح: ' + esc(x.lastAt) + '</div></div>'
-  ).join('');
+  const list = r.report.notInSystem || [];
+  $('nisNote').textContent = 'إجمالي القيم غير الموجودة في السيستم: ' + list.length + ' · آخر تحديث: ' + r.report.at;
+  $('nisBody').innerHTML = list.length
+    ? list.map(x => '<div class="it bad"><div class="v">' + esc(x.v) + ' × ' + x.q + '</div><div class="m">لم يُطابق أي كود أو سيريال في System Stock</div></div>').join('')
+    : '<p class="note">✅ ممتاز! لا توجد أي سكانات غير موجودة في السيستم.</p>';
 }
-$('nisOpenBtn').onclick = () => { $('nisModal').classList.remove('hide'); loadNisReview(); };
-$('nisRefresh').onclick = loadNisReview;
+$('nisBtn').onclick = openNisReview;
+$('nisRefresh').onclick = openNisReview;
 $('nisClose').onclick = () => $('nisModal').classList.add('hide');
-$('nisCopy').onclick = async () => {
-  if (!lastNisList.length) return;
-  const txt = '⚠️ أصناف اتسكنت ومش في السيستم:\n' + lastNisList.map(x => '• ' + x.v + ' (الكمية: ' + x.q + ' - موظف: ' + x.emps + ')').join('\n');
-  $('nisMsg').textContent = (await copyText(txt)) ? 'اتنسخ للواتساب ✓' : 'فشل النسخ';
-};
 
 /* ====== search by name (damaged barcode) ====== */
 let srSel = null, srQty = 1, srT = null, srIdx = null, srFor = null, srWasCam = false;
@@ -1448,7 +1420,9 @@ function itemBadge(it) {
 function itemProg(it) {
   const id = it.i.toUpperCase();
   if (it.s.length) { let d = 0; it.s.forEach(s => { if (isDone(unitKey(id, s))) d++; }); return { txt: d + '/' + it.s.length, ok: d >= it.s.length }; }
-  return isDone(unitKey(id, '')) ? { txt: '✅ اتعد', ok: true } : { txt: it.o !== undefined ? 'مطلوب ' + it.o : '', ok: false };
+  const cnt = countedQtyForItem(id);
+  if (it.o !== undefined && cnt > it.o) return { txt: '⚠️ زيادة (' + cnt + '/' + it.o + ')', ok: true };
+  return isDone(unitKey(id, '')) ? { txt: '✅ اتعد (' + cnt + ')', ok: true } : { txt: it.o !== undefined ? 'مطلوب ' + it.o : '', ok: false };
 }
 function srTokens() { return normQ($('srQ').value).split(/\s+/).filter(Boolean); }
 function openSearch() {
@@ -1501,7 +1475,7 @@ function renderSerList() {
 }
 function srAfter() {
   const r = recent[0];
-  if (r) { $('srMsg').textContent = (r.desc ? r.desc.slice(0, 40) + ' × ' : '') + r.qty + ' · ' + (STATUS[r.status] ? STATUS[r.status][0] : r.status); $('srMsg').style.color = r.kind === 'bad' ? '#f87171' : r.kind === 'warn' ? '#fbbf24' : '#4ade80'; }
+  if (r) { $('srMsg').textContent = (r.desc ? r.desc.slice(0, 40) + ' × ' : '') + r.qty + ' · ' + STATUS[r.status][0]; $('srMsg').style.color = r.kind === 'bad' ? '#f87171' : r.kind === 'warn' ? '#fbbf24' : '#4ade80'; }
 }
 $('srBtn').onclick = openSearch;
 $('srClose').onclick = closeSearch;
@@ -1592,7 +1566,7 @@ async function readPrinted() {
     const r = await ocrWorker.recognize(cv);
     const cands = ocrCandidates(r.data && r.data.text);
     if (!cands.length) { feedback('warn'); $('res').innerHTML = '<span class="note">مقدرتش أقرا رقم. قرّب الكاميرا من الرقم وخليه جوه الإطار، أو استخدم البحث.</span>'; return; }
-    const hit = cands.find(t => resolve(mode, t, qty).item);
+    const hit = cands.find(t => resolve(mode, t).item);
     if (hit) { handleScan(hit); return; }
     feedback('warn');
     $('res').innerHTML = '<b>' + esc(cands[0]) + '</b><small>اتقرا لكن مش مطابق لأي صنف. هفتحلك البحث بيه.</small>';
@@ -1751,6 +1725,7 @@ $('admPinBtn').onclick = async () => {
   if (await adm({ action: 'setAdminPin', newPin: n }, () => 'اتغير ✓')) { adminPin = n; $('newAdm').value = ''; }
 };
 $('resClrBtn').onclick = async () => { if (await adm({ action: 'releaseAllRes' }, () => 'الحجوزات اتفكت ✓')) loadCatalog(); };
+
 
 /* ====== PWA: install + service worker ====== */
 let deferredInstall = null;
