@@ -861,6 +861,7 @@ function showLinkOptions(row, value) {
   window.lastNF = { id: row.id, value };
   let h = '';
   if (lastSug) h += '<div class="row lnkrow"><button class="pri" data-lnk="sug">هو IMEI تاني لـ ' + esc(lastSug.item.d.slice(0, 30)) + '؟ اربطه</button></div>';
+  h += '<div class="row lnkrow"><button class="pri" data-lnk="pick">🔎 اختار السيريال الصح من سيريالات الكود</button></div>';
   h += '<div class="row lnkrow"><button data-lnk="man">سيريال تاني لجهاز موجود (ربط)</button></div>' +
        '<div class="row lnkrow"><button data-lnk="no">قطعة زيادة / سيريال غلط (سيبه)</button></div>';
   $('res').insertAdjacentHTML('beforeend', h);
@@ -897,6 +898,11 @@ $('res').addEventListener('click', e => {
   const a = b.dataset.lnk;
   if (a === 'sug') { linkMode = window.lastNF; doLink(lastSug.s); }
   else if (a === 'man') { linkMode = window.lastNF; $('res').innerHTML = '<b>اسكان السيريال المسجّل على السيستم لنفس الجهاز</b><div class="row lnkrow"><button data-lnk="cancel">إلغاء الربط</button></div>'; }
+  else if (a === 'pick') {
+    const nf = window.lastNF; openSearch(); srLink = true;
+    $('srMsg').style.color = '';
+    $('srMsg').textContent = 'سيريال مسكن مش على السيستم: ' + nf.value + ' ← ابحث بكود الصنف أو اسمه، افتحه، واختار السيريال الصح اللي على السيستم.';
+  }
   else if (a === 'cancel') { linkMode = null; $('res').innerHTML = '<span class="note">اتلغى الربط</span>'; }
   else if (a === 'no') { $('res').querySelectorAll('.lnkrow').forEach(x => x.remove()); }
 });
@@ -1385,7 +1391,7 @@ $('nisRefresh').onclick = openNisReview;
 $('nisClose').onclick = () => $('nisModal').classList.add('hide');
 
 /* ====== search by name (damaged barcode) ====== */
-let srSel = null, srQty = 1, srT = null, srIdx = null, srFor = null, srWasCam = false;
+let srLink = false, srSel = null, srQty = 1, srT = null, srIdx = null, srFor = null, srWasCam = false;
 function normQ(s) { return String(s || '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).toUpperCase().trim(); }
 function srBuild() {
   if (srFor !== cat) {
@@ -1417,7 +1423,7 @@ function openSearch() {
   srSel = null; $('srMsg').textContent = ''; $('srch').classList.remove('hide');
   renderSr(); setTimeout(() => $('srQ').focus(), 50);
 }
-function closeSearch() { $('srch').classList.add('hide'); if (srWasCam) startCam(); }
+function closeSearch() { srLink = false; $('srch').classList.add('hide'); if (srWasCam) startCam(); }
 function renderSr() {
   if (!isValidCat(cat)) return;
   const body = $('srBody');
@@ -1439,7 +1445,7 @@ function renderSr() {
   if (toks.join('').length < 2) { body.innerHTML = '<p class="note">اكتب حرفين على الأقل.</p>'; return; }
   srBuild();
   const res = [];
-  for (let i = 0; i < srIdx.length && res.length < 40; i++) { const e = srIdx[i]; if (toks.every(t => e.h.indexOf(t) >= 0)) res.push(e.it); }
+  for (let i = 0; i < srIdx.length && res.length < 40; i++) { const e = srIdx[i]; if ((!srLink || e.it.s.length) && toks.every(t => e.h.indexOf(t) >= 0)) res.push(e.it); }
   if (!res.length) { body.innerHTML = '<p class="note">مفيش نتايج.</p>'; return; }
   body.innerHTML = res.map(it => {
     const b = itemBadge(it), p = itemProg(it);
@@ -1479,6 +1485,10 @@ $('srBody').addEventListener('click', e => {
     return;
   }
   const ser = t.closest('[data-ser]');
+  if (ser && srSel && srLink) {
+    const s = ser.dataset.ser, nf = window.lastNF;
+    closeSearch(); linkMode = nf; doLink(s); return;
+  }
   if (ser && srSel) { scanAs('serial', ser.dataset.ser, 1); srAfter(); renderSerList(); return; }
   const row = t.closest('[data-id]');
   if (row) { const it = cat.byId[normSerial(row.dataset.id)]; if (it) { srSel = it; srQty = 1; renderSr(); } }
