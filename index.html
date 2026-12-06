@@ -197,7 +197,6 @@ html.light #drawer{background:rgba(255,255,255,.88)}
   <div id="pickList"></div>
   <div class="row"><button id="pickAll">الكل</button><button class="pri" id="pickGo">ابدأ الجرد</button></div>
   <div class="row"><button class="pri" id="tdBtn">📊 تارجت السيوف (أدائي)</button></div>
-  <div class="row"><button id="tgtBtn">🔑 بيانات دخول داشبورد الإدارة</button></div>
   <div class="row"><button id="pickOut">رجوع</button></div>
 </section>
 
@@ -283,14 +282,6 @@ html.light #drawer{background:rgba(255,255,255,.88)}
   <div class="row"><button id="tdRefresh">تحديث</button><button class="pri" id="tdClose">رجوع</button></div>
 </section>
 
-<!-- Target login -->
-<section id="tgt" class="modal hide" style="z-index:12">
-  <h1>🎯 التارجت</h1>
-  <p class="note">دي بيانات دخولك للداشبورد. انسخها وافتح الداشبورد وسجّل بيها.</p>
-  <div id="tgtBody"></div>
-  <div class="row"><button class="pri" id="tgtOpen">فتح الداشبورد</button><button id="tgtClose">رجوع</button></div>
-</section>
-
 <!-- Admin report -->
 <section id="rep" class="modal hide" style="z-index:12">
   <h1 id="repTitle"></h1>
@@ -358,12 +349,6 @@ html.light #drawer{background:rgba(255,255,255,.88)}
 
     <h3>7) تغيير PIN الأدمن</h3>
     <div class="row"><input id="newAdm" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN جديد (6 أرقام على الأقل)"><button id="admPinBtn" style="flex:0 0 auto">تغيير</button></div>
-    <h3>8) دخول داشبورد التارجت (لكل موظف)</h3>
-    <p class="note">اضغط على موظف من القايمة، اكتب اليوزر والباسورد بتوعه على الداشبورد واحفظ. كل موظف بيشوف بياناته هو بس. سيب الباسورد فاضي لو مش عايز تغيّره. "مسح" بيشيل بياناته.</p>
-    <div id="tgtList"></div>
-    <div class="row"><input id="tId" type="text" autocomplete="off" placeholder="رقم الموظف"></div>
-    <div class="row"><input id="tUser" type="text" autocomplete="off" placeholder="يوزر الداشبورد"><input id="tPass" type="text" autocomplete="off" placeholder="باسورد الداشبورد"></div>
-    <div class="row"><button class="pri" id="tSave">حفظ بيانات التارجت</button></div>
     <div class="row"><button id="admClose">رجوع</button></div>
   </div>
   <p id="admMsg" class="note"></p>
@@ -387,7 +372,6 @@ html.light #drawer{background:rgba(255,255,255,.88)}
   <div class="dsec">SETTINGS</div>
   <div class="ditem" data-go="snd" role="button"><span>🔊</span>الصوت<i class="sw" id="swSnd"></i></div>
   <div class="ditem" data-go="thm" role="button"><span>🌗</span>الوضع الفاتح<i class="sw" id="swThm"></i></div>
-  <button class="ditem" data-go="tg"><span>🔑</span>بيانات دخول داشبورد الإدارة</button>
   <button class="ditem" data-go="adm"><span>🛠</span>الأدمن</button>
   <div class="dfoot"><div class="av" id="dAv"></div><div><b id="dName"></b><small>متصل</small></div><button class="danger" data-go="out">خروج</button></div>
 </aside>
@@ -395,7 +379,6 @@ html.light #drawer{background:rgba(255,255,255,.88)}
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script>
 /* ====== SETTINGS ====== */
-const TARGET_URL = 'https://dream2000-targets.pages.dev/dashboard?m=12';
 const API_URL = 'https://script.google.com/macros/s/AKfycbzsFf32uhyuCmASc77gbTOO_vVR2MwIUO1IkP_cIZC_P_3R33zr5N7dHTYAyi-nDxmlNA/exec';
 
 /* ====== helpers ====== */
@@ -1075,7 +1058,6 @@ $('pickGo').onclick = () => {
   announced = null;
   renderMode(); renderQty(); renderList(); renderScope(); renderProgAll(); startCam();
 };
-$('tgtBtn').onclick = openTarget;
 $('pickOut').onclick = () => { $('pick').classList.add('hide'); $('login').classList.remove('hide'); };
 $('chgCat').onclick = e => { e.preventDefault(); showPick(); };
 setInterval(() => { if (emp && navigator.onLine) loadCatalog(); }, 15 * 60 * 1000);
@@ -1165,7 +1147,7 @@ $('pinOk').onclick = async () => {
     await loadCatalog();
     if (!isValidCat(cat)) throw new Error('فشل تحميل البيانات من الشيت');
     $('pinBox').classList.add('hide'); $('admBox').classList.remove('hide'); $('admMsg').textContent = '';
-    sched = (cat.schedule || []).slice(); renderAdmin(); loadEmps(); loadTgts();
+    sched = (cat.schedule || []).slice(); renderAdmin(); loadEmps();
   } catch (e) { $('admMsg').textContent = 'PIN غلط أو مفيش اتصال: ' + e.message; }
 };
 
@@ -1597,100 +1579,6 @@ $('tdBtn').onclick = openTD;
 $('tdRefresh').onclick = openTD;
 $('tdClose').onclick = () => $('tdash').classList.add('hide');
 $('tdChips').addEventListener('click', e => { const c = e.target.closest('[data-tb]'); if (c) { tdSel = c.dataset.tb; renderTD(); } });
-
-/* ====== targets dashboard: per-employee login ====== */
-let tgtCred = null, tgtShow = false;
-function renderTgt() {
-  if (!tgtCred) return;
-  const box = (label, val, extra, cp) => '<div class="ovr"><div class="t"><span>' + label + '</span><span>' + extra + '<button class="remBtn" data-cp="' + cp + '">نسخ</button></span></div><b style="display:block;direction:ltr;text-align:left;word-break:break-all;font-size:18px">' + val + '</b></div>';
-  $('tgtBody').innerHTML = box('اليوزر', esc(tgtCred.user), '', 'u') +
-    box('الباسورد', tgtShow ? esc(tgtCred.pass) : '••••••••', '<button class="remBtn" data-sh="1">' + (tgtShow ? 'إخفاء' : 'إظهار') + '</button> ', 'p');
-}
-async function openTarget() {
-  tgtCred = null; tgtShow = false;
-  $('tgt').classList.remove('hide');
-  $('tgtBody').innerHTML = '<p class="note">جاري التحميل...</p>';
-  try {
-    const r = await apiPost({ action: 'tgtGet', emp });
-    if (!r.ok) throw new Error(r.error);
-    tgtCred = r.result; renderTgt();
-  } catch (e) { $('tgtBody').innerHTML = '<p class="note">' + esc(e.message) + '</p>'; }
-}
-$('tgtBody').addEventListener('click', async e => {
-  if (!tgtCred) return;
-  if (e.target.closest('[data-sh]')) { tgtShow = !tgtShow; renderTgt(); return; }
-  const c = e.target.closest('[data-cp]');
-  if (c) toast((await copyText(c.dataset.cp === 'u' ? tgtCred.user : tgtCred.pass)) ? 'اتنسخ ✓' : 'النسخ فشل');
-});
-$('tgtOpen').onclick = () => { window.open(TARGET_URL, '_blank', 'noopener'); };
-$('tgtClose').onclick = () => { tgtCred = null; $('tgtBody').innerHTML = ''; $('tgt').classList.add('hide'); };
-
-/* admin: manage target logins */
-let tgts = [];
-async function loadTgts() { const r = await adm({ action: 'tgtList' }, () => ''); if (r) { tgts = r.list; renderTgts(); } }
-function renderTgts() {
-  $('tgtList').innerHTML = tgts.length ? tgts.map((x, i) =>
-    '<div class="rule" data-ti="' + i + '"><span>' + (x.has ? '✅ ' : '➖ ') + esc(x.id) + ' · ' + esc(x.name) + (x.has ? ' · ' + esc(x.user) : ' · مفيش بيانات') + '</span>' +
-    (x.has ? '<button class="danger remBtn" data-tdel="' + i + '">مسح</button>' : '') + '</div>').join('')
-    : '<p class="note">مفيش موظفين. ضيفهم الأول من قسم الموظفين.</p>';
-}
-$('tgtList').addEventListener('click', async e => {
-  const d = e.target.closest('[data-tdel]'), row = e.target.closest('[data-ti]');
-  if (d) { const x = tgts[Number(d.dataset.tdel)]; if (confirm('مسح بيانات التارجت للموظف ' + x.id + '؟') && await adm({ action: 'tgtDelete', id: x.id }, () => 'اتمسح ✓')) loadTgts(); return; }
-  if (row) { const x = tgts[Number(row.dataset.ti)]; $('tId').value = x.id; $('tUser').value = x.user; $('tPass').value = ''; }
-});
-$('tSave').onclick = async () => {
-  const id = $('tId').value.trim(), user = $('tUser').value.trim(), pass = $('tPass').value.trim();
-  if (!id || !user) { $('admMsg').textContent = 'اكتب رقم الموظف واليوزر'; return; }
-  const ex = tgts.find(x => x.id === id);
-  if (!pass && !(ex && ex.has)) { $('admMsg').textContent = 'اكتب الباسورد'; return; }
-  if (await adm({ action: 'tgtSave', id, user, tpass: pass }, () => 'اتحفظ ✓')) { $('tId').value = ''; $('tUser').value = ''; $('tPass').value = ''; loadTgts(); }
-};
-
-/* ====== bottom nav + drawer ====== */
-function syncNav() {
-  const onPick = !$('pick').classList.contains('hide'), onMain = !$('main').classList.contains('hide'), on = !!emp && (onPick || onMain);
-  $('bnav').classList.toggle('hide', !on);
-  document.body.classList.toggle('hasnav', on);
-  $('bnav').querySelector('[data-n=pick]').classList.toggle('on', onPick);
-  $('bnav').querySelector('[data-n=scan]').classList.toggle('on', onMain);
-  if (!on) closeDrawer();
-}
-const mo = new MutationObserver(syncNav);
-['pick', 'main'].forEach(i => mo.observe($(i), { attributes: true, attributeFilter: ['class'] }));
-function renderDrawer() {
-  $('swSnd').classList.toggle('on', soundOn);
-  $('swThm').classList.toggle('on', LS.get('light', false));
-  $('dName').textContent = 'موظف ' + emp;
-  $('dAv').textContent = String(emp || '?').charAt(0).toUpperCase();
-  let n = 0; try { if (isValidCat(cat)) n = remainingUnits(selRules()).length; } catch (e) {}
-  $('dRem').textContent = n; $('dRem').classList.toggle('hide', !n);
-}
-function openDrawer() { renderDrawer(); $('scrim').classList.remove('hide'); $('drawer').setAttribute('aria-hidden', 'false'); requestAnimationFrame(() => { $('scrim').classList.add('open'); $('drawer').classList.add('open'); }); }
-function closeDrawer() { $('scrim').classList.remove('open'); $('drawer').classList.remove('open'); $('drawer').setAttribute('aria-hidden', 'true'); setTimeout(() => { if (!$('drawer').classList.contains('open')) $('scrim').classList.add('hide'); }, 220); }
-$('scrim').onclick = closeDrawer;
-$('bnav').addEventListener('click', e => {
-  const b = e.target.closest('[data-n]'); if (!b) return;
-  const n = b.dataset.n;
-  if (n === 'pick') showPick();
-  else if (n === 'scan') { if (!$('main').classList.contains('hide')) { window.scrollTo({ top: 0, behavior: 'smooth' }); armScan(); } else $('pickGo').click(); }
-  else if (n === 'td') openTD();
-  else if (n === 'more') openDrawer();
-});
-$('drawer').addEventListener('click', e => {
-  const b = e.target.closest('[data-go]'); if (!b) return;
-  const g = b.dataset.go;
-  if (g === 'snd') { $('sndBtn').click(); renderDrawer(); return; }
-  if (g === 'thm') { flipTheme(); renderDrawer(); return; }
-  closeDrawer();
-  if (g === 'td') openTD();
-  else if (g === 'rem') { if (isValidCat(cat)) openRem(selRules().map(ruleKey)); }
-  else if (g === 'sr') openSearch();
-  else if (g === 'tg') $('tgtBtn').click();
-  else if (g === 'adm') openAdmin();
-  else if (g === 'out') $('outBtn').click();
-});
-syncNav();
 
 /* ====== PWA: install + service worker ====== */
 let deferredInstall = null;
