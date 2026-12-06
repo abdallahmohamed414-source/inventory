@@ -1542,11 +1542,22 @@ function tdBar(p, pace) { return '<div class="tbar"><i style="width:' + Math.min
 const tdFind = (b, re) => b.items.find(x => re.test(x.l));
 function tdOv(b) { const v = tn(b.i); return v != null ? v / 100 : tdTotalPct(b); }
 function tdTotalPct(b) { const t = tdFind(b, /total\s*sales/i); return t && t.t > 0 ? t.a / t.t : 0; }
+function tdDetail(b, label) {
+  const g = re => { const x = tdFind(b, re); return x ? (x.a || 0) : 0; };
+  const mob = g(/mobile/i), iph = g(/iphone/i), tab = g(/tablet/i), dev = mob + iph + tab, ins = b.ins ? (b.ins.a || 0) : 0, L = String(label).toLowerCase();
+  const devTxt = '(موبايل ' + mob + ' + تابلت ' + tab + ' + آيفون ' + iph + ' = ' + dev + ' جهاز)';
+  if (/insu/.test(L)) return 'تأمين ' + ins + ' ÷ ' + devTxt;
+  if (/acc/.test(L)) return 'إكسسوار ' + nf(g(/^acc$/i)) + ' ÷ إجمالي المبيعات ' + nf(g(/total\s*sales/i));
+  if (/cover/.test(L)) return 'كفر ' + g(/cover/i) + ' ÷ ' + devTxt;
+  if (/screen/.test(L)) return 'سكرين ' + g(/screen/i) + ' ÷ ' + devTxt;
+  return '';
+}
 function tdRatios(b) {
-  if (b.ratios && b.ratios.length) return b.ratios.map(x => [x.l, x.v, x.th]);
-  const tot = tdFind(b, /total\s*sales/i), acc = tdFind(b, /^acc$/i), mob = tdFind(b, /mobile/i), cov = tdFind(b, /cover/i), scr = tdFind(b, /screen/i);
-  const r = (a, d) => d > 0 ? Math.round(a * 100 / d) + '%' : '0%';
-  return [['ACC / Total', r(acc ? acc.a : 0, tot ? tot.a : 0)], ['Insu / Mob', r(b.ins ? b.ins.a : 0, mob ? mob.a : 0)], ['Cover / Mob', r(cov ? cov.a : 0, mob ? mob.a : 0)], ['Screen / Mob', r(scr ? scr.a : 0, mob ? mob.a : 0)]];
+  if (b.ratios && b.ratios.length) return b.ratios.map(x => [x.l, x.v, x.th, tdDetail(b, x.l)]);
+  // لو النسب مش جاية من الشيت: نفس معادلة شيتك (المقام = موبايل + أيفون + تابلت)
+  const g = re => { const x = tdFind(b, re); return x ? (x.a || 0) : 0; };
+  const dev = g(/mobile/i) + g(/iphone/i) + g(/tablet/i), r = (a, d) => d > 0 ? Math.round(a * 100 / d) + '%' : '0%';
+  return [['ACC / Total', r(g(/^acc$/i), g(/total\s*sales/i)), '< 5%'], ['Insu / Mob', r(b.ins ? b.ins.a : 0, dev), '< 20%'], ['Cover / mob', r(g(/cover/i), dev), '< 50%'], ['Screen /Mob', r(g(/screen/i), dev), '< 100%']].map(x => [x[0], x[1], x[2], tdDetail(b, x[0])]);
 }
 function tdOrder() {
   const me = TD.blocks.filter(b => b.code && b.code === emp), br = TD.blocks.filter(b => !b.code), rest = TD.blocks.filter(b => b.code && b.code !== emp);
@@ -1566,7 +1577,7 @@ function renderTD() {
     '<div><span>الإجمالي من التارجت</span><b>' + esc(b.i || '—') + '</b></div><div><span>بعد التأمين</span><b>' + esc(b.j || '—') + '</b></div>' +
     '<div><span>المتوقع آخر الشهر</span><b>' + esc(b.k || '—') + '</b></div><div><span>المعدل لحد النهارده</span><b>' + Math.round(pace * 100) + '%</b></div></div></div>';
   if (b.ins && b.ins.rate && b.j) h += '<div class="crow"><div class="m" style="line-height:1.9">طريقة الحساب: الإجمالي <b>' + esc(b.i) + '</b> × نسبة التأمين <b>' + esc(b.ins.rate) + '</b> = بعد التأمين <b>' + esc(b.j) + '</b> ÷ المعدل <b>' + Math.round(pace * 100) + '%</b> = المتوقع <b>' + esc(b.k) + '</b></div></div>';
-  h += '<div class="sub">النسب</div><div class="kpi c2">' + tdRatios(b).map(x => { const v = tn(x[1]), th = x[2] ? tn(x[2]) : null, col = th != null && v != null ? (v >= th ? 'var(--ok)' : 'var(--bad)') : 'inherit'; return '<div data-cmp="r:' + esc(x[0]) + '" style="cursor:pointer"><b style="color:' + col + '">' + esc(x[1]) + '</b><span>' + esc(x[0]) + (x[2] ? ' · الحد ' + esc(String(x[2]).replace(/^[<>=\s]+/, '')) : '') + '</span></div>'; }).join('') + '</div>' + (b.add ? '<div class="note">إضافي المبيعات: <span class="tag ' + (/^no/i.test(b.add) ? 'warn' : 'ok') + '">' + esc(b.add) + '</span></div>' : '');
+  h += '<div class="sub">النسب</div><div class="kpi c2">' + tdRatios(b).map(x => { const v = tn(x[1]), th = x[2] ? tn(x[2]) : null, col = th != null && v != null ? (v >= th ? 'var(--ok)' : 'var(--bad)') : 'inherit'; return '<div data-cmp="r:' + esc(x[0]) + '" style="cursor:pointer"><b style="color:' + col + '">' + esc(x[1]) + '</b><span>' + esc(x[0]) + (x[2] ? ' · الحد ' + esc(String(x[2]).replace(/^[<>=\s]+/, '')) : '') + '</span>' + (x[3] ? '<span style="display:block;margin-top:6px;font-size:11px;line-height:1.6">' + esc(x[3]) + '</span>' : '') + '</div>'; }).join('') + '</div>' + (b.add ? '<div class="note">إضافي المبيعات: <span class="tag ' + (/^no/i.test(b.add) ? 'warn' : 'ok') + '">' + esc(b.add) + '</span></div>' : '');
   if (b.ins) {
     const ip = b.ins.t > 0 ? b.ins.a / b.ins.t : 0;
     h += '<div class="sub">التأمين</div><div class="crow" data-cmp="c:INCURANSE" style="cursor:pointer"><div class="t"><span><b>INCURANCE</b>' + (b.ins.bonus ? ' <span class="tag warn">' + esc(b.ins.bonus) + '</span>' : '') + '</span><span style="color:' + tdCol(ip, pace) + '">' + Math.round(ip * 100) + '%</span></div>' + tdBar(ip, pace) +
@@ -1607,7 +1618,7 @@ function openCmp(kind, label) {
     const v = r ? tn(r[1]) : null; if (v == null) return null;
     const th = r[2] ? tn(r[2]) : null;
     return { b, v: v / 100, txt: r[1], col: th != null ? (v >= th ? 'var(--ok)' : 'var(--bad)') : 'var(--brand)', mark: th != null ? th / 100 : null,
-      sub: th != null ? 'الحد ' + String(r[2]).replace(/^[<>=\s]+/, '') : '', pts: null };
+      sub: (th != null ? 'الحد ' + String(r[2]).replace(/^[<>=\s]+/, '') + ' · ' : '') + (r[3] || ''), pts: null };
   }).filter(Boolean);
   $('tcTitle').textContent = label;
   const br = rows.find(x => !x.b.code), emps = rows.filter(x => x.b.code).sort((a, z) => z.v - a.v);
