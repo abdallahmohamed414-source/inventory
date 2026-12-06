@@ -32,8 +32,6 @@ button.danger{background:linear-gradient(135deg,#ef4444,#b91c1c);border-color:tr
 .row{display:flex;gap:8px;align-items:center;margin:8px 0}
 .row>*{flex:1}
 .bar{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--mut);padding:8px 0}
-.netBanner{padding:9px 12px;border-radius:12px;margin:6px 0;font-size:13px;font-weight:600;background:rgba(245,158,11,.16);border:1px solid var(--warn);color:#fbbf24;text-align:center}
-.netBanner.bad{background:rgba(239,68,68,.16);border-color:var(--bad);color:#fca5a5}
 .cam{position:relative;background:#000;border-radius:18px;overflow:hidden;aspect-ratio:4/3;border:1px solid var(--line);box-shadow:0 6px 20px rgba(0,0,0,.35)}
 .cam video{width:100%;height:100%;object-fit:cover}
 .frame{position:absolute;inset:25% 8%;border:2px solid rgba(255,255,255,.75);border-radius:14px;pointer-events:none;transition:border-color .2s}
@@ -100,6 +98,24 @@ button.shutter:active{transform:scale(.92)}
 button.shutter.danger{animation:pulse 1s infinite}
 @keyframes pulse{0%,100%{box-shadow:0 0 0 4px var(--bg),0 0 0 7px #fff}50%{box-shadow:0 0 0 4px var(--bg),0 0 0 11px rgba(255,255,255,.5)}}
 .tools{display:flex;gap:8px;margin:8px 0}.tools>*{flex:1}
+/* targets dashboard */
+.kpi.c2{grid-template-columns:repeat(2,1fr)}
+.hero{display:flex;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin:10px 0}
+.hero .hs{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hero .hs span{font-size:12px;color:var(--mut);display:block}.hero .hs b{display:block;font-size:16px}
+.ring{--p:0;--c:var(--ok);width:104px;height:104px;border-radius:50%;background:conic-gradient(var(--c) calc(var(--p)*1%),var(--line) 0);display:flex;align-items:center;justify-content:center;position:relative;flex:0 0 auto}
+.ring::before{content:"";position:absolute;inset:10px;border-radius:50%;background:var(--card)}
+.ring b{position:relative;font-size:22px}
+.tbar{position:relative;height:10px;background:var(--line);border-radius:6px;margin:8px 0}
+.tbar i{display:block;height:100%;border-radius:6px}
+.tbar u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--tx);opacity:.75;text-decoration:none}
+.crow{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:6px 0}
+.crow .t{display:flex;justify-content:space-between;gap:8px;font-size:14px}
+.crow .m{color:var(--mut);font-size:12px}
+.pace{font-size:12px;color:var(--mut);margin:4px 0 8px;line-height:1.7}
+.lbrow{display:flex;gap:8px;align-items:center;font-size:14px;margin:8px 0}
+.lbrow .n{flex:0 0 76px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lbrow .tbar{flex:1;margin:0}.lbrow .p{flex:0 0 40px;text-align:end;font-weight:bold}
 /* admin sections */
 #admBox h3{margin:24px 0 8px;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-inline-start:4px solid var(--pri);border-radius:12px;font-size:16px}
 /* light theme */
@@ -108,7 +124,48 @@ html.light .it,html.light .kpi div,html.light .ovr{box-shadow:0 1px 3px rgba(0,0
 html.light #chgCat{color:#16789f!important}
 html.light button.shutter{box-shadow:0 0 0 4px var(--bg),0 0 0 7px #111827,0 8px 20px rgba(31,155,204,.3)}
 html.light .kpi .g b{color:#15803d}html.light .kpi .w b{color:#b45309}html.light .kpi .r b{color:#b91c1c}
-html.light .netBanner{color:#92400e}html.light .netBanner.bad{color:#991b1b}
+
+/* ===== glass theme (Dream colors) ===== */
+:root{--glass:rgba(21,32,43,.55);--gline:rgba(255,255,255,.13);--bgimg:radial-gradient(520px 340px at 92% -4%,rgba(41,168,217,.24),transparent 70%),radial-gradient(520px 380px at -12% 104%,rgba(139,197,63,.18),transparent 70%)}
+html.light{--glass:rgba(255,255,255,.66);--gline:rgba(15,23,42,.10);--bgimg:radial-gradient(520px 340px at 92% -4%,rgba(41,168,217,.18),transparent 70%),radial-gradient(520px 380px at -12% 104%,rgba(139,197,63,.16),transparent 70%)}
+html{background:var(--bgimg),var(--bg);background-attachment:fixed}
+body{background:transparent}
+.modal{background:var(--bgimg),var(--bg);background-attachment:fixed}
+.it,.ovr,.kpi div,.crow,.rule:not(.on),details.grp,#res,.hero{background:var(--glass)}
+.ovr,.kpi div,.crow,.rule:not(.on),details.grp,#res,.hero{border-color:var(--gline)}
+.ovr,.kpi div,.hero{-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.it,.crow,.ovr,.kpi div,.hero,details.grp,#res,.rule{border-radius:16px}
+input[type=text],input[type=password],input[type=number],select{background:var(--glass);border-color:var(--gline)}
+body.hasnav{padding-bottom:calc(env(safe-area-inset-bottom) + 96px)}
+/* bottom nav */
+#bnav{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 10px);max-width:536px;margin:0 auto;z-index:8;display:flex;gap:4px;padding:7px;border-radius:26px;background:rgba(21,32,43,.74);border:1px solid var(--gline);-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%);box-shadow:0 10px 30px rgba(0,0,0,.45)}
+html.light #bnav{background:rgba(255,255,255,.82);box-shadow:0 8px 24px rgba(15,23,42,.18)}
+#bnav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border:0;border-radius:18px;background:transparent;color:var(--mut);font-size:11px;box-shadow:none;position:relative}
+#bnav button span{font-size:22px;line-height:1}
+#bnav button.on{background:linear-gradient(135deg,rgba(41,168,217,.38),rgba(139,197,63,.28));color:var(--tx)}
+.nb{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--brand2);color:#14230a;font-size:11px;font-weight:800;font-style:normal}
+/* drawer */
+#scrim{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:40;opacity:0;transition:opacity .2s}
+#scrim.open{opacity:1}
+#drawer{position:fixed;top:0;bottom:0;right:0;width:min(84vw,330px);z-index:41;padding:calc(env(safe-area-inset-top) + 14px) 14px calc(env(safe-area-inset-bottom) + 14px);display:flex;flex-direction:column;gap:6px;overflow:auto;background:rgba(18,28,38,.82);-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%);border-inline-start:1px solid var(--gline);border-radius:26px 0 0 26px;transform:translateX(108%);transition:transform .25s ease;visibility:hidden}
+html.light #drawer{background:rgba(255,255,255,.88)}
+#drawer.open{transform:none;visibility:visible}
+.dhead{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.dhead .brand{margin:0;flex:0 0 96px}
+.dhead b{display:block;font-size:17px}.dhead small{color:var(--mut)}
+.dsec{margin:12px 6px 2px;font-size:11px;letter-spacing:2px;color:var(--mut);font-weight:700}
+.ditem{display:flex;align-items:center;gap:12px;width:100%;padding:13px 14px;border-radius:16px;border:1px solid transparent;background:transparent;color:var(--tx);font-size:15px;font-weight:600;text-align:start;cursor:pointer}
+.ditem:active{background:var(--glass)}
+.ditem>span{font-size:20px;width:26px;text-align:center}
+.ditem .nb,.ditem .sw{margin-inline-start:auto}
+.sw{position:relative;width:44px;height:26px;border-radius:13px;background:var(--line);flex:0 0 auto;transition:background .2s}
+.sw::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:inset-inline-start .2s}
+.sw.on{background:var(--brand2)}.sw.on::after{inset-inline-start:21px}
+.dfoot{margin-top:auto;border-top:1px solid var(--gline);padding-top:12px;display:flex;align-items:center;gap:12px}
+.av{position:relative;width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--brand),var(--brand2));color:#0b1620;font-weight:900;font-size:19px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.av::after{content:"";position:absolute;bottom:0;inset-inline-end:0;width:12px;height:12px;border-radius:50%;background:#22c55e;border:2px solid var(--bg)}
+.dfoot b{display:block;font-size:15px}.dfoot small{color:var(--mut)}
+.dfoot button{margin-inline-start:auto;padding:9px 12px;font-size:13px}
 </style>
 </head>
 <body>
@@ -135,9 +192,12 @@ html.light .netBanner{color:#92400e}html.light .netBanner.bad{color:#991b1b}
   <div class="brand sm"><img class="logoImg" alt="Dream 2000"></div>
   <h1 id="pickDay"></h1>
   <p class="note" id="pickNote"></p>
+  <div id="pickHero"></div>
   <p class="note">اختار اللي هتجرده (واحد أو أكتر):</p>
   <div id="pickList"></div>
   <div class="row"><button id="pickAll">الكل</button><button class="pri" id="pickGo">ابدأ الجرد</button></div>
+  <div class="row"><button class="pri" id="tdBtn">📊 تارجت السيوف (أدائي)</button></div>
+  <div class="row"><button id="tgtBtn">🔑 بيانات دخول داشبورد الإدارة</button></div>
   <div class="row"><button id="pickOut">رجوع</button></div>
 </section>
 
@@ -147,7 +207,6 @@ html.light .netBanner{color:#92400e}html.light .netBanner.bad{color:#991b1b}
     <span>الموظف: <b id="empLbl"></b> · <a href="#" id="outBtn" style="color:var(--mut)">خروج</a> · <a href="#" id="themeBtn" style="color:var(--mut)">☀️ وضع فاتح</a></span>
     <span id="syncLbl"></span>
   </div>
-  <div id="netBanner" class="netBanner hide"></div>
   <div class="note"><span id="scopeLbl"></span> · <a href="#" id="chgCat" style="color:#6cc7ec">غيّر</a></div>
   <div class="chips" style="margin:6px 0 10px"><span class="chip" id="sndBtn"></span></div>
   <div id="progBox" class="progBox"></div>
@@ -178,6 +237,10 @@ html.light .netBanner{color:#92400e}html.light .netBanner.bad{color:#991b1b}
   </div>
 
   <div class="row"><button id="srBtn">🔍 بحث بالاسم / الرقم المطبوع (لو الباركود بايظ)</button></div>
+  <div class="row">
+    <input id="manual" type="text" autocomplete="off" placeholder="اكتب الكود/السيريال واضغط Enter">
+    <button id="addBtn" style="flex:0 0 auto">+</button>
+  </div>
   <div class="row"><button id="adminBtn">أدمن</button></div>
 
   <div id="list"></div>
@@ -211,6 +274,23 @@ html.light .netBanner{color:#92400e}html.light .netBanner.bad{color:#991b1b}
   <div id="remList"></div>
 </section>
 
+<!-- Seyouf targets dashboard -->
+<section id="tdash" class="modal hide" style="z-index:12">
+  <h1>📊 تارجت السيوف</h1>
+  <div id="tdHead" class="pace"></div>
+  <div class="chips" id="tdChips" style="margin:6px 0 10px"></div>
+  <div id="tdBody"><p class="note">جاري التحميل...</p></div>
+  <div class="row"><button id="tdRefresh">تحديث</button><button class="pri" id="tdClose">رجوع</button></div>
+</section>
+
+<!-- Target login -->
+<section id="tgt" class="modal hide" style="z-index:12">
+  <h1>🎯 التارجت</h1>
+  <p class="note">دي بيانات دخولك للداشبورد. انسخها وافتح الداشبورد وسجّل بيها.</p>
+  <div id="tgtBody"></div>
+  <div class="row"><button class="pri" id="tgtOpen">فتح الداشبورد</button><button id="tgtClose">رجوع</button></div>
+</section>
+
 <!-- Admin report -->
 <section id="rep" class="modal hide" style="z-index:12">
   <h1 id="repTitle"></h1>
@@ -219,14 +299,6 @@ html.light .netBanner{color:#92400e}html.light .netBanner.bad{color:#991b1b}
   <div class="row"><button class="pri" id="repCopy">نسخ ملخص (واتساب)</button><button id="repCopyFull">نسخ تفصيلي</button></div>
   <div class="row"><button id="repWa">فتح في واتساب</button><button id="repClose">رجوع</button></div>
   <p id="repMsg" class="note"></p>
-</section>
-
-<!-- Not in system review modal -->
-<section id="nisModal" class="modal hide" style="z-index:12">
-  <h1>⚠️ أصناف ممسوحة ومش في السيستم</h1>
-  <p class="note" id="nisNote">مراجعة الباركودات أو السيريالات اللي اتسكنت ومش مطابقة لـ System Stock.</p>
-  <div id="nisBody"></div>
-  <div class="row"><button class="pri" id="nisRefresh">تحديث القائمة</button><button id="nisClose">رجوع</button></div>
 </section>
 
 <!-- Admin -->
@@ -238,10 +310,9 @@ html.light .netBanner{color:#92400e}html.light .netBanner.bad{color:#991b1b}
     <div class="row"><button class="pri" id="pinOk">فتح</button><button id="admClose0">رجوع</button></div>
   </div>
   <div id="admBox" class="hide">
-    <h3>📊 تقرير الجرد ومراجعة الفروق</h3>
-    <p class="note">عجز / زيادة / لم يُجرد حسب التصنيف، ومراجعة العناصر غير الموجودة بالسيستم.</p>
+    <h3>📊 تقرير الجرد</h3>
+    <p class="note">عجز / زيادة / لم يُجرد حسب التصنيف، مع نسخ جاهز للواتساب.</p>
     <div class="row"><select id="selRepDay" aria-label="يوم التقرير"></select><button class="pri" id="repBtn" style="flex:0 0 auto">عرض التقرير</button></div>
-    <div class="row"><button id="nisBtn">🔍 مراجعة "مش في السيستم" (Not in system)</button></div>
 
     <h3>🚨 جرد شامل طارئ (الفرع كله)</h3>
     <p class="note" id="modeNote"></p>
@@ -287,15 +358,44 @@ html.light .netBanner{color:#92400e}html.light .netBanner.bad{color:#991b1b}
 
     <h3>7) تغيير PIN الأدمن</h3>
     <div class="row"><input id="newAdm" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN جديد (6 أرقام على الأقل)"><button id="admPinBtn" style="flex:0 0 auto">تغيير</button></div>
+    <h3>8) دخول داشبورد التارجت (لكل موظف)</h3>
+    <p class="note">اضغط على موظف من القايمة، اكتب اليوزر والباسورد بتوعه على الداشبورد واحفظ. كل موظف بيشوف بياناته هو بس. سيب الباسورد فاضي لو مش عايز تغيّره. "مسح" بيشيل بياناته.</p>
+    <div id="tgtList"></div>
+    <div class="row"><input id="tId" type="text" autocomplete="off" placeholder="رقم الموظف"></div>
+    <div class="row"><input id="tUser" type="text" autocomplete="off" placeholder="يوزر الداشبورد"><input id="tPass" type="text" autocomplete="off" placeholder="باسورد الداشبورد"></div>
+    <div class="row"><button class="pri" id="tSave">حفظ بيانات التارجت</button></div>
     <div class="row"><button id="admClose">رجوع</button></div>
   </div>
   <p id="admMsg" class="note"></p>
   <div class="credit">نظام جرد المخزون · Dream 2000<br>تصميم وتطوير: <b>Abdallah Mohamed</b></div>
 </section>
 
+<!-- bottom nav + drawer -->
+<nav id="bnav" class="hide">
+  <button data-n="pick"><span>🗂</span>التصنيفات</button>
+  <button data-n="scan"><span>📷</span>المسح</button>
+  <button data-n="td"><span>📊</span>التارجت</button>
+  <button data-n="more"><span>☰</span>المزيد</button>
+</nav>
+<div id="scrim" class="hide"></div>
+<aside id="drawer" aria-hidden="true">
+  <div class="dhead"><div class="brand sm"><img class="logoImg" alt="Dream 2000"></div><div><b>Dream 2000</b><small>Seyouf Branch</small></div></div>
+  <div class="dsec">MAIN</div>
+  <button class="ditem" data-go="td"><span>📊</span>تارجت السيوف</button>
+  <button class="ditem" data-go="rem"><span>📋</span>المتبقي<em class="nb hide" id="dRem"></em></button>
+  <button class="ditem" data-go="sr"><span>🔍</span>بحث بالاسم / السيريال</button>
+  <div class="dsec">SETTINGS</div>
+  <div class="ditem" data-go="snd" role="button"><span>🔊</span>الصوت<i class="sw" id="swSnd"></i></div>
+  <div class="ditem" data-go="thm" role="button"><span>🌗</span>الوضع الفاتح<i class="sw" id="swThm"></i></div>
+  <button class="ditem" data-go="tg"><span>🔑</span>بيانات دخول داشبورد الإدارة</button>
+  <button class="ditem" data-go="adm"><span>🛠</span>الأدمن</button>
+  <div class="dfoot"><div class="av" id="dAv"></div><div><b id="dName"></b><small>متصل</small></div><button class="danger" data-go="out">خروج</button></div>
+</aside>
+
 <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
 <script>
 /* ====== SETTINGS ====== */
+const TARGET_URL = 'https://dream2000-targets.pages.dev/dashboard?m=12';
 const API_URL = 'https://script.google.com/macros/s/AKfycbzsFf32uhyuCmASc77gbTOO_vVR2MwIUO1IkP_cIZC_P_3R33zr5N7dHTYAyi-nDxmlNA/exec';
 
 /* ====== helpers ====== */
@@ -304,53 +404,10 @@ const LS = {
   get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 };
-function normSerial(v) {
-  return String(v || '').trim().toUpperCase().replace(/\\/g, '/').replace(/\s+/g, '');
-}
-function revText(s) {
-  return String(s || '').split('').reverse().join('');
-}
-function serialVariants(v) {
-  const clean = normSerial(v);
-  if (!clean) return [];
-  const rawUp = String(v || '').trim().toUpperCase().replace(/\s+/g, '');
-  const list = [clean, rawUp, revText(clean), revText(rawUp)];
-  return list.filter((x, idx) => x && list.indexOf(x) === idx);
-}
-function canonicalSerial(v) {
-  const clean = normSerial(v);
-  if (!clean) return '';
-  if (cat && cat.bySerial) {
-    const vars = serialVariants(clean);
-    for (let i = 0; i < vars.length; i++) {
-      if (cat.bySerial[vars[i]]) return normSerial(cat.bySerial[vars[i]].s);
-    }
-  }
-  return clean;
-}
-function lookupSerialEnt(rawVal) {
-  if (!cat || !cat.bySerial) return null;
-  const vars = serialVariants(rawVal);
-  for (let i = 0; i < vars.length; i++) {
-    if (cat.bySerial[vars[i]]) return cat.bySerial[vars[i]];
-  }
-  if (cat.links) {
-    for (let i = 0; i < vars.length; i++) {
-      const target = cat.links[vars[i]];
-      if (target) {
-        const tVars = serialVariants(target);
-        for (let j = 0; j < tVars.length; j++) {
-          if (cat.bySerial[tVars[j]]) return cat.bySerial[tVars[j]];
-        }
-      }
-    }
-  }
-  return null;
-}
 function expired() {
   token = ''; emp = ''; stopCam();
   cat = null; LS.set('cat', null); resMap = {};
-  ['main', 'pick', 'rem', 'nisModal'].forEach(i => $(i).classList.add('hide'));
+  ['main', 'pick', 'rem'].forEach(i => $(i).classList.add('hide'));
   $('login').classList.remove('hide');
   $('loginMsg').textContent = 'الجلسة انتهت. سجّل دخول تاني';
 }
@@ -361,6 +418,7 @@ async function apiPost(body) {
   return r;
 }
 async function apiRead(body) {
+  // قراءة محمية: التوكن وPIN الأدمن بيتبعتوا في body الـ POST مش في الـ URL
   if (token) body.token = token;
   if (adminPin) body.pin = adminPin;
   const r = await (await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })).json();
@@ -370,7 +428,7 @@ async function apiRead(body) {
 
 /* ====== state ====== */
 let emp = '', token = '', resMap = {};
-let mode = 'code';
+let mode = 'code'; // auto: the app detects code vs serial by itself
 let qty = 1, keepQty = false;
 let cat = LS.get('cat', null);
 let myRules = LS.get('myRules', []);
@@ -378,14 +436,11 @@ let myBrands = LS.get('myBrands', {});
 let queue = LS.get('queue', []);
 let undoQ = LS.get('undoQ', []);
 let seenSerials = LS.get('seenSerials', {});
-let seenEpoch = LS.get('seenEpoch', '');
 let recent = [];
 let sending = false, lastScan = null, linkMode = null, lastSug = null;
-let netDown = false;
 
 const STATUS = {
   'OK': ['تمام', ''],
-  'Over stock': ['⚠️ زيادة عن رصيد السيستم (اتسجلت كزيادة)', 'warn'],
   'Not in system': ['مش موجود في السيستم', 'bad'],
   'Out of scope': ['خارج الجرد (مش مجدول أو مستلزمات تشغيل)', 'warn'],
   'Other category': ['من كاتيجوري أو براند غير اللي اخترته (اتحسب)', 'warn'],
@@ -409,35 +464,15 @@ function isValidCat(c) {
   return c && Array.isArray(c.rules) && Array.isArray(c.items) && Array.isArray(c.ics) && Array.isArray(c.classes);
 }
 
-function syncSeenEpoch(c) {
-  if (!c) return;
-  const epoch = String(c.epoch || '') + '|' + String(c.stockAt || '') + '|' + String(c.day || '') + '|' + String(c.mode || '');
-  if (seenEpoch && seenEpoch !== epoch) {
-    seenSerials = {};
-    LS.set('seenSerials', {});
-  }
-  seenEpoch = epoch;
-  LS.set('seenEpoch', epoch);
-}
-
 function indexCat(c) {
   if (!isValidCat(c)) return null;
   c.byId = {}; c.bySerial = {};
-  const regSerial = (tokenStr, ent) => {
-    serialVariants(tokenStr).forEach(v => {
-      if (v && !c.bySerial[v]) c.bySerial[v] = ent;
-    });
-  };
   c.items.forEach(it => {
-    const idVars = serialVariants(it.i);
-    idVars.forEach(iv => { if (iv && !c.byId[iv]) c.byId[iv] = it; });
+    c.byId[it.i.toUpperCase()] = it;
     it.s.forEach(s => {
       const ent = { item: it, s: s };
-      regSerial(s, ent);
-      s.split(' - ').forEach(p => {
-        const part = p.trim();
-        if (part) regSerial(part, ent);
-      });
+      c.bySerial[s.toUpperCase()] = ent;
+      s.split(' - ').forEach(p => { p = p.trim().toUpperCase(); if (p && !c.bySerial[p]) c.bySerial[p] = ent; });
     });
   });
   return c;
@@ -445,17 +480,13 @@ function indexCat(c) {
 
 function saveCat() { const o = Object.assign({}, cat); delete o.byId; delete o.bySerial; LS.set('cat', o); }
 
-let catErr = '';
 async function loadCatalog() {
-  catErr = '';
   try {
     const c = await apiRead({ action: 'catalog', since: isValidCat(cat) && cat.ver ? cat.ver : '' });
     if (c && c.ok && !c.same && isValidCat(c)) { cat = c; LS.set('cat', c); }
-    else if (c && c.ok === false && c.error && c.error !== 'SESSION') catErr = c.error;
-  } catch (e) { catErr = 'تعذر الاتصال بالسيرفر (' + (e.message || e) + ')'; }
+  } catch (e) { /* offline: use cached */ }
   if (isValidCat(cat)) {
-    syncSeenEpoch(cat);
-    indexCat(cat);
+    if (!cat.byId) indexCat(cat);
   } else {
     cat = null;
   }
@@ -468,86 +499,32 @@ function renderScope() {
   $('scopeLbl').textContent = (cat.mode === 'full' ? 'جرد شامل' : 'جرد ' + (DAY_AR[cat.day] || '')) + ': ' + (sel.length ? sel : cat.rules).map(ruleLabelB).join('، ');
 }
 
-function isSeenSerial(serVal) {
-  return serialVariants(serVal).some(v => !!seenSerials[v]);
-}
-function markSeenSerial(serVal) {
-  serialVariants(serVal).forEach(v => { seenSerials[v] = 1; });
-  LS.set('seenSerials', seenSerials);
-}
-function unmarkSeenSerial(serVal) {
-  serialVariants(serVal).forEach(v => { delete seenSerials[v]; });
-  LS.set('seenSerials', seenSerials);
-}
-
-/* ====== progress & counts ====== */
-let srvDone = {}, localDone = {}, srvCounts = {}, localCounts = {}, progAt = '', progT = null, remKeys = [];
-function unitKey(invId, serVal) {
-  const id = normSerial(invId);
-  const sn = serVal ? canonicalSerial(serVal) : '';
-  return id + '|' + sn;
-}
-function unitKeyVars(invId, serVal) {
-  const idVars = serialVariants(invId);
-  if (!serVal) return idVars.map(iv => iv + '|');
-  const sVars = serialVariants(serVal);
-  const out = [];
-  idVars.forEach(iv => sVars.forEach(sv => {
-    const k = iv + '|' + sv;
-    if (out.indexOf(k) < 0) out.push(k);
-  }));
-  return out;
-}
-function countedQtyForItem(invId) {
-  const id = normSerial(invId);
-  return (srvCounts[id] || 0) + (localCounts[id] || 0);
-}
-const isDone = k => {
-  if (srvDone[k] || localDone[k]) return true;
-  const parts = String(k || '').split('|');
-  if (parts.length === 2) {
-    return unitKeyVars(parts[0], parts[1]).some(x => !!(srvDone[x] || localDone[x]));
-  }
-  return false;
-};
-
 /* ====== resolve ====== */
-function resolve(type, value, qCheck) {
-  const raw = String(value || '').trim();
-  const vars = serialVariants(raw);
+function resolve(type, value) {
+  const key = value.trim().toUpperCase();
   let item = null, ser = null;
-  if (type === 'serial') {
-    ser = lookupSerialEnt(raw);
-    if (!ser) {
-      for (let i = 0; i < vars.length && !item; i++) item = cat.byId[vars[i]];
-    }
-  } else {
-    for (let i = 0; i < vars.length && !item; i++) item = cat.byId[vars[i]];
-    if (!item) ser = lookupSerialEnt(raw);
-  }
+  if (type === 'serial') { ser = cat.bySerial[key]; if (!ser) item = cat.byId[key]; }
+  else { item = cat.byId[key]; if (!item) ser = cat.bySerial[key]; }
+  if (!ser && !item && cat.links && cat.links[key]) ser = cat.bySerial[cat.links[key]];
   if (ser) item = ser.item;
   if (!item) return { status: 'Not in system' };
   const r = { item, serial: ser ? ser.s : '', status: 'OK', qty: 1 };
   if (ser) {
-    if (isSeenSerial(ser.s)) { r.status = 'Duplicate serial'; r.qty = 0; }
+    if (seenSerials[ser.s.toUpperCase()]) { r.status = 'Duplicate serial'; r.qty = 0; }
   } else if (item.s.length) { r.status = 'Needs serial'; r.qty = 0; }
   if (r.status === 'OK') {
     if (!item.y) r.status = 'Out of scope';
     else if (!inRules(cat.rules, item)) r.status = 'Not today';
-    else if (!mineOk(item)) r.status = 'Other category';
-    else if (!ser && item.o !== undefined) {
-      const prev = countedQtyForItem(item.i);
-      const addQ = qCheck || 1;
-      if (prev + addQ > item.o) {
-        r.status = 'Over stock';
-        r.prevCount = prev;
-        r.sysQty = item.o;
-      }
+    else {
+      if (!mineOk(item)) r.status = 'Other category';
     }
   }
   return r;
 }
 
+/* ====== progress (per category) ====== */
+let srvDone = {}, localDone = {}, progAt = '', progT = null, remKeys = [];
+const isDone = k => !!(srvDone[k] || localDone[k]);
 const selRules = () => { const s = cat.rules.filter(r => myRules.indexOf(ruleKey(r)) >= 0); return s.length ? s : cat.rules; };
 let unitCache = {}, unitCacheFor = null;
 function unitsFull(r) {
@@ -567,8 +544,8 @@ function unitsCompute(r) {
   const out = [];
   cat.items.forEach(it => {
     if (!it.y || !inRules([r], it)) return;
-    if (it.s.length) it.s.forEach(s => out.push({ it, s, k: unitKey(it.i, s) }));
-    else if (it.o === undefined || it.o > 0) out.push({ it, s: '', k: unitKey(it.i, '') });
+    if (it.s.length) it.s.forEach(s => out.push({ it, s, k: it.i.toUpperCase() + '|' + s.toUpperCase() }));
+    else if (it.o === undefined || it.o > 0) out.push({ it, s: '', k: it.i.toUpperCase() + '|' });
   });
   return out;
 }
@@ -578,71 +555,33 @@ function remainingUnits(rules) {
   rules.forEach(r => unitsOf(r).forEach(x => { if (seen[x.k] || isDone(x.k)) return; seen[x.k] = 1; out.push(x); }));
   return out;
 }
-function lookupItemAndSerial(type, value) {
-  const raw = String(value || '').trim();
-  const vars = serialVariants(raw);
+function lookupKey(type, value) {
+  const key = value.trim().toUpperCase();
   let item = null, ser = null;
-  if (type === 'serial') {
-    ser = lookupSerialEnt(raw);
-    if (!ser) {
-      for (let i = 0; i < vars.length && !item; i++) item = cat.byId[vars[i]];
-    }
-  } else {
-    for (let i = 0; i < vars.length && !item; i++) item = cat.byId[vars[i]];
-    if (!item) ser = lookupSerialEnt(raw);
-  }
+  if (type === 'serial') { ser = cat.bySerial[key]; if (!ser) item = cat.byId[key]; }
+  else { item = cat.byId[key]; if (!item) ser = cat.bySerial[key]; }
+  if (!ser && !item && cat.links && cat.links[key]) ser = cat.bySerial[cat.links[key]];
   if (ser) item = ser.item;
   if (!item || (!ser && item.s.length)) return null;
-  return { item, ser };
-}
-function lookupKey(type, value) {
-  const hit = lookupItemAndSerial(type, value);
-  if (!hit) return null;
-  return unitKey(hit.item.i, hit.ser ? hit.ser.s : '');
-}
-function rebuildLocalTracking() {
-  localDone = {};
-  localCounts = {};
-  queue.forEach(q => {
-    const hit = lookupItemAndSerial(q.type, q.value);
-    if (!hit) return;
-    const k = unitKey(hit.item.i, hit.ser ? hit.ser.s : '');
-    localDone[k] = 1;
-    const parts = k.split('|');
-    if (parts.length === 2) unitKeyVars(parts[0], parts[1]).forEach(vk => { localDone[vk] = 1; });
-    const id = normSerial(hit.item.i);
-    localCounts[id] = (localCounts[id] || 0) + (hit.ser ? 1 : (Number(q.qty) || 1));
-  });
+  return item.i.toUpperCase() + '|' + (ser ? ser.s.toUpperCase() : '');
 }
 async function loadProgress() {
   if (!isValidCat(cat)) return;
   try {
     const p = await apiRead({ action: 'progress' });
-    if (p && p.ok && Array.isArray(p.keys)) {
-      if (p.epoch) {
-        const ep = String(p.epoch) + '|' + String(cat.stockAt || '') + '|' + String(cat.day || '') + '|' + String(cat.mode || '');
-        if (seenEpoch && seenEpoch !== ep) { seenSerials = {}; LS.set('seenSerials', {}); }
-        seenEpoch = ep; LS.set('seenEpoch', ep);
-      }
-      srvDone = {};
-      p.keys.forEach(k => {
-        srvDone[k] = 1;
-        const parts = String(k).split('|');
-        if (parts.length === 2) unitKeyVars(parts[0], parts[1]).forEach(vk => { srvDone[vk] = 1; });
-      });
-      srvCounts = {};
-      if (p.counts && typeof p.counts === 'object') {
-        Object.keys(p.counts).forEach(id => { srvCounts[normSerial(id)] = Number(p.counts[id]) || 0; });
-      }
-      progAt = p.at || '';
-      if (p.res) resMap = p.res;
-    }
+    if (p && p.ok && Array.isArray(p.keys)) { srvDone = {}; p.keys.forEach(k => { srvDone[k] = 1; }); progAt = p.at || ''; if (p.res) resMap = p.res; }
   } catch (e) { /* offline: keep what we have */ }
-  rebuildLocalTracking();
+  localDone = {};
+  queue.forEach(q => { const k = lookupKey(q.type, q.value); if (k) localDone[k] = 1; });
   renderProgAll();
 }
 function scheduleProg() { clearTimeout(progT); progT = setTimeout(loadProgress, 2500); }
+function renderPickHero() {
+  const o = overall(), p = o.t ? Math.round(o.d * 100 / o.t) : 0;
+  $('pickHero').innerHTML = '<div class="hero"><div class="ring" style="--p:' + p + ';--c:var(--brand2)"><b>' + p + '%</b></div><div class="hs"><div><span>اتعد</span><b>' + o.d + '</b></div><div><span>المتبقي</span><b>' + (o.t - o.d) + '</b></div><div><span>الإجمالي</span><b>' + o.t + '</b></div><div><span>عدّيت النهارده</span><b>' + myCount() + '</b></div></div></div>';
+}
 function renderPickList() {
+  renderPickHero();
   $('pickList').innerHTML = cat.rules.map(r => {
     const p = progOf(r), fin = p.total > 0 && p.done >= p.total, left = p.total - p.done;
     const nBr = brandCount(r), key = ruleKey(r), own = resMap[key];
@@ -654,7 +593,6 @@ function renderPickList() {
       (nBr > 1 ? '<button class="remBtn" data-br="' + esc(ruleKey(r)) + '">🏷 البراند (' + (brandsOfRule(r).length || 'الكل') + ')</button>' : '') +
       (left > 0 ? '<button class="remBtn" data-rem="' + esc(ruleKey(r)) + '">المتبقي (' + left + ')</button>' : '') + '</div>';
   }).join('');
-  updAllBtn();
 }
 function renderProgBox() {
   const rs = selRules();
@@ -759,9 +697,9 @@ function tone(f, st, d, type, vol) {
 }
 function beep(freq, ms) { if (soundOn) tone(freq, 0, ms / 1000, 'sine', 0.5); }
 const SND = {
-  '': () => { tone(988, 0, 0.08, 'sine', 0.55); tone(1319, 0.09, 0.16, 'sine', 0.55); },
-  warn: () => { tone(600, 0, 0.15, 'triangle', 0.7); tone(600, 0.22, 0.15, 'triangle', 0.7); },
-  bad: () => { tone(170, 0, 0.55, 'sawtooth', 0.4); }
+  '': () => { tone(988, 0, 0.08, 'sine', 0.55); tone(1319, 0.09, 0.16, 'sine', 0.55); },          // صح: دينج صاعد
+  warn: () => { tone(600, 0, 0.15, 'triangle', 0.7); tone(600, 0.22, 0.15, 'triangle', 0.7); },   // تنبيه: بيبين متوسطين
+  bad: () => { tone(170, 0, 0.55, 'sawtooth', 0.4); }                                              // غلط: صوت خشن واطي
 };
 function feedback(kind) {
   const f = $('flash');
@@ -778,61 +716,28 @@ function renderSnd() {
 $('sndBtn').onclick = () => { soundOn = !soundOn; LS.set('soundOn', soundOn); renderSnd(); if (soundOn) SND[''](); };
 renderSnd();
 
-/* ====== network status indicator ====== */
-function updateNetUI() {
-  const pend = queue.length + undoQ.length;
-  const offline = !navigator.onLine || netDown;
-  const lbl = $('syncLbl');
-  const ban = $('netBanner');
-  if (offline) {
-    lbl.textContent = '📴 أوفلاين' + (pend ? ' · معلق: ' + pend : '');
-    lbl.style.color = '#f87171';
-    ban.className = 'netBanner bad';
-    ban.textContent = '📴 مفيش اتصال بالنت — السكانات محفوظة على الموبايل (' + pend + ' في الطابور) وهتتبعت تلقائي أول ما الشبكة ترجع. ما تكررش المسح.';
-    ban.classList.remove('hide');
-  } else if (pend > 0) {
-    lbl.textContent = '⏳ جاري الإرسال (' + pend + ')';
-    lbl.style.color = '#fbbf24';
-    ban.className = 'netBanner';
-    ban.textContent = '⏳ في ' + pend + ' عملية في طابور الإرسال...';
-    ban.classList.remove('hide');
-  } else {
-    lbl.textContent = 'متزامن ✓';
-    lbl.style.color = '';
-    ban.classList.add('hide');
-  }
-}
-
 /* ====== scanning ====== */
 function handleScan(value, qOverride) {
   value = String(value || '').trim();
   if (!value || !isValidCat(cat)) return;
   if (linkMode) { doLink(value); return; }
   const q = qOverride || qty;
-  const r = resolve(mode, value, q);
+  const r = resolve(mode, value);
   const id = Date.now() + '-' + Math.random().toString(36).slice(2, 7);
   const finalQty = r.status === 'Duplicate serial' || r.status === 'Needs serial' ? 0 : (r.serial ? 1 : q);
   addCount(finalQty);
   const type = r.serial ? 'serial' : mode;
-  const sendValue = r.serial ? r.serial : value;
-  const entry = { id, ts: Date.now(), type, value: sendValue, rawValue: value, qty: q, emp };
+  const entry = { id, ts: Date.now(), type, value, qty: q, emp };
   queue.push(entry); LS.set('queue', queue);
-  if (r.serial && r.status !== 'Duplicate serial') markSeenSerial(r.serial);
+  if (r.serial && r.status !== 'Duplicate serial') { seenSerials[r.serial.toUpperCase()] = 1; LS.set('seenSerials', seenSerials); }
   const kind = STATUS[r.status][1];
   feedback(kind);
-  const row = { id, serial: r.serial || '', value: sendValue, rawValue: value, desc: r.item ? r.item.d : '', qty: finalQty, status: r.status, kind, wait: true, mode, prevCount: r.prevCount, sysQty: r.sysQty };
-  if (r.item && finalQty > 0) {
-    row.key = unitKey(r.item.i, r.serial || '');
-    row.invId = normSerial(r.item.i);
-  }
-  rebuildLocalTracking();
+  const row = { id, serial: r.serial || '', value, desc: r.item ? r.item.d : '', qty: finalQty, status: r.status, kind, wait: true, mode };
+  if (r.item && finalQty > 0) { row.key = r.item.i.toUpperCase() + '|' + (r.serial ? r.serial.toUpperCase() : ''); localDone[row.key] = 1; }
   renderProgAll();
   recent.unshift(row); if (recent.length > 40) recent.pop();
-  lastScan = { value: sendValue, type };
+  lastScan = { value, type };
   showRes(row, r);
-  if (r.status === 'Over stock') {
-    toast('⚠️ زيادة! رصيد السيستم ' + r.sysQty + ' واتعد قبل كده ' + r.prevCount);
-  }
   if (r.status === 'Not in system') showLinkOptions(row, value);
   renderList();
   if (!keepQty) { qty = 1; renderQty(); }
@@ -840,15 +745,13 @@ function handleScan(value, qOverride) {
 }
 function showRes(row, r) {
   const col = row.kind === 'bad' ? '#dc2626' : row.kind === 'warn' ? '#d97706' : '#16a34a';
-  const revNote = (row.rawValue && normSerial(row.rawValue) !== normSerial(row.value) && revText(normSerial(row.rawValue)) === normSerial(row.value)) ? ' (مقروء معكوس)' : '';
-  const overExtra = row.status === 'Over stock' ? ' (رصيد السيستم: ' + row.sysQty + ' · اتعد قبل كده: ' + row.prevCount + ')' : '';
   $('res').style.borderInlineStart = '6px solid ' + col;
-  $('res').innerHTML = '<b>' + esc(row.value) + '</b> × ' + row.qty + esc(revNote) +
+  $('res').innerHTML = '<b>' + esc(row.value) + '</b> × ' + row.qty +
     '<small>' + esc(row.desc || '') + (r.serial ? ' · ' + esc(r.serial) : '') + '</small>' +
-    '<small style="color:' + col + '">' + STATUS[row.status][0] + esc(overExtra) + '</small>';
+    '<small style="color:' + col + '">' + STATUS[row.status][0] + '</small>';
 }
 function suggestSerial(v) {
-  v = normSerial(v);
+  v = v.trim();
   if (!/^\d{15}$/.test(v)) return null;
   const b = Number(v.slice(0, 14));
   for (const k in cat.bySerial) {
@@ -861,13 +764,12 @@ function showLinkOptions(row, value) {
   window.lastNF = { id: row.id, value };
   let h = '';
   if (lastSug) h += '<div class="row lnkrow"><button class="pri" data-lnk="sug">هو IMEI تاني لـ ' + esc(lastSug.item.d.slice(0, 30)) + '؟ اربطه</button></div>';
-  h += '<div class="row lnkrow"><button class="pri" data-lnk="pick">🔎 اختار السيريال الصح من سيريالات الكود</button></div>';
   h += '<div class="row lnkrow"><button data-lnk="man">سيريال تاني لجهاز موجود (ربط)</button></div>' +
        '<div class="row lnkrow"><button data-lnk="no">قطعة زيادة / سيريال غلط (سيبه)</button></div>';
   $('res').insertAdjacentHTML('beforeend', h);
 }
 async function doLink(target) {
-  const t = lookupSerialEnt(target);
+  const t = cat.bySerial[target.trim().toUpperCase()];
   if (!t) {
     feedback('bad');
     $('res').innerHTML = '<b>السيريال ده مش مسجل على السيستم</b><small>اسكان السيريال المسجّل للجهاز</small><div class="row lnkrow"><button data-lnk="cancel">إلغاء الربط</button></div>';
@@ -879,14 +781,10 @@ async function doLink(target) {
   try {
     const r = await apiPost({ action: 'link', emp, alias: m.value, serial: t.s });
     if (!r.ok) throw new Error(r.error);
-    cat.links = cat.links || {};
-    serialVariants(m.value).forEach(v => { cat.links[v] = normSerial(t.s); });
-    saveCat();
-    const dup = isSeenSerial(t.s);
-    markSeenSerial(t.s);
-    localDone[unitKey(t.item.i, t.s)] = 1;
-    unitKeyVars(t.item.i, t.s).forEach(vk => { localDone[vk] = 1; });
-    renderProgAll();
+    cat.links = cat.links || {}; cat.links[m.value.toUpperCase()] = t.s.toUpperCase(); saveCat();
+    const dup = !!seenSerials[t.s.toUpperCase()];
+    seenSerials[t.s.toUpperCase()] = 1; LS.set('seenSerials', seenSerials);
+    localDone[t.item.i.toUpperCase() + '|' + t.s.toUpperCase()] = 1; renderProgAll();
     const row = recent.find(x => x.id === m.id);
     if (row) { row.status = dup ? 'Duplicate serial' : 'OK'; row.kind = dup ? 'warn' : ''; addCount((dup ? 0 : 1) - row.qty); row.qty = dup ? 0 : 1; row.desc = t.item.d; renderList(); }
     feedback(dup ? 'warn' : '');
@@ -898,11 +796,6 @@ $('res').addEventListener('click', e => {
   const a = b.dataset.lnk;
   if (a === 'sug') { linkMode = window.lastNF; doLink(lastSug.s); }
   else if (a === 'man') { linkMode = window.lastNF; $('res').innerHTML = '<b>اسكان السيريال المسجّل على السيستم لنفس الجهاز</b><div class="row lnkrow"><button data-lnk="cancel">إلغاء الربط</button></div>'; }
-  else if (a === 'pick') {
-    const nf = window.lastNF; openSearch(); srLink = true;
-    $('srMsg').style.color = '';
-    $('srMsg').textContent = 'سيريال مسكن مش على السيستم: ' + nf.value + ' ← ابحث بكود الصنف أو اسمه، افتحه، واختار السيريال الصح اللي على السيستم.';
-  }
   else if (a === 'cancel') { linkMode = null; $('res').innerHTML = '<span class="note">اتلغى الربط</span>'; }
   else if (a === 'no') { $('res').querySelectorAll('.lnkrow').forEach(x => x.remove()); }
 });
@@ -912,7 +805,8 @@ function renderList() {
   $('list').innerHTML = recent.map(r =>
     '<div class="it ' + r.kind + (r.wait ? ' wait' : '') + '"><div class="v">' + esc(r.value) + ' × ' + r.qty + '</div>' +
     '<div class="m">' + esc(r.desc) + '</div><div class="m">' + STATUS[r.status][0] + (r.wait ? ' · في انتظار الإرسال' : ' · اتبعت ✓') + '</div></div>').join('');
-  updateNetUI();
+  const pend = queue.length + undoQ.length;
+  $('syncLbl').textContent = pend ? 'في الانتظار: ' + pend : 'متزامن ✓';
 }
 
 /* ====== sending ====== */
@@ -921,28 +815,18 @@ function undoLast() {
   if (!row) return;
   row.undone = true;
   if (row.qty > 0) addCount(-row.qty);
-  if (row.key && !recent.some(x => x !== row && x.key === row.key)) {
-    delete localDone[row.key]; delete srvDone[row.key];
-    const parts = row.key.split('|');
-    if (parts.length === 2) unitKeyVars(parts[0], parts[1]).forEach(vk => { delete localDone[vk]; delete srvDone[vk]; });
-  }
-  if (row.invId && row.qty > 0 && !row.serial) {
-    srvCounts[row.invId] = Math.max(0, (srvCounts[row.invId] || 0) - row.qty);
-  }
+  if (row.key && !recent.some(x => x !== row && x.key === row.key)) { delete localDone[row.key]; delete srvDone[row.key]; renderProgAll(); }
   recent = recent.filter(x => x !== row);
-  if (row.serial) unmarkSeenSerial(row.serial);
+  if (row.serial) { delete seenSerials[row.serial.toUpperCase()]; LS.set('seenSerials', seenSerials); }
   const inQ = queue.some(q => q.id === row.id);
   if (inQ && !sending) { queue = queue.filter(q => q.id !== row.id); LS.set('queue', queue); }
   else { undoQ.push(row.id); LS.set('undoQ', undoQ); }
-  rebuildLocalTracking();
-  renderProgAll();
   $('res').innerHTML = '<span class="note">اتلغى آخر سكان: ' + esc(row.value) + '</span>';
   if (navigator.vibrate) navigator.vibrate(40);
   renderList(); flush();
 }
 async function flush() {
   const mine = queue.filter(q => (q.emp || emp) === emp);
-  updateNetUI();
   if (sending || !emp || (!mine.length && !undoQ.length)) return;
   sending = true;
   const batch = mine.slice(0, 40);
@@ -958,13 +842,7 @@ async function flush() {
         const x = done[row.id];
         if (x) {
           row.wait = false;
-          if (x.status !== row.status && !(row.status === 'Other category' && x.status === 'OK')) {
-            row.status = x.status;
-            row.kind = STATUS[x.status] ? STATUS[x.status][1] : 'warn';
-            addCount(x.qty - row.qty);
-            row.qty = x.qty;
-            if (x.status === 'Over stock') toast('⚠️ زيادة مسجلة: ' + (row.desc || row.value));
-          }
+          if (x.status !== row.status && !(row.status === 'Other category' && x.status === 'OK')) { row.status = x.status; row.kind = STATUS[x.status] ? STATUS[x.status][1] : 'warn'; addCount(x.qty - row.qty); row.qty = x.qty; }
         }
       });
     }
@@ -974,20 +852,14 @@ async function flush() {
       if (!u.ok) throw new Error(u.error || 'error');
       undoQ = undoQ.filter(i => ids.indexOf(i) < 0); LS.set('undoQ', undoQ);
     }
-    netDown = false;
-    sending = false;
-    rebuildLocalTracking();
-    renderList();
+    sending = false; renderList();
     if (queue.some(q => (q.emp || emp) === emp) || undoQ.length) flush(); else scheduleProg();
   } catch (e) {
-    netDown = true;
-    sending = false;
-    renderList();
+    sending = false; renderList();
     setTimeout(flush, 4000);
   }
 }
-window.addEventListener('online', () => { netDown = false; updateNetUI(); flush(); });
-window.addEventListener('offline', () => { netDown = true; updateNetUI(); });
+window.addEventListener('online', flush);
 
 /* ====== camera + scan-on-button ====== */
 let camOn = false, torch = false, armed = false, loopT = null;
@@ -996,7 +868,7 @@ const SCAN_TIMEOUT = 10000;
 
 async function initDecoder() {
   if (detector || zxr) return;
-  if ('BarcodeDetector' in window) {
+  if ('BarcodeDetector' in window) { // القارئ الأصلي في كروم أندرويد: أسرع وأدق من ZXing
     try {
       const sup = await BarcodeDetector.getSupportedFormats();
       const want = ['code_128', 'ean_13', 'ean_8', 'upc_a', 'code_39', 'qr_code', 'data_matrix'].filter(f => sup.indexOf(f) >= 0);
@@ -1013,7 +885,7 @@ async function initDecoder() {
     zxr = new ZXing.MultiFormatReader();
   }
 }
-function scanCanvas() {
+function scanCanvas() { // يقص منطقة الإطار بس (أسرع، ويتجاهل الباركودات اللي جنب)
   const v = $('vid'), vw = v.videoWidth, vh = v.videoHeight;
   if (!vw || !vh) return null;
   const ca = 4 / 3, va = vw / vh;
@@ -1031,7 +903,7 @@ async function decodeOnce() {
   if (detector) {
     const r = await detector.detect(c);
     if (!r.length) return '';
-    let best = r[0], bd = Infinity;
+    let best = r[0], bd = Infinity; // الأقرب لنص الإطار
     r.forEach(b => { const bb = b.boundingBox; if (!bb) return; const d = Math.hypot(bb.x + bb.width / 2 - c.width / 2, bb.y + bb.height / 2 - c.height / 2); if (d < bd) { bd = d; best = b; } });
     return best.rawValue || '';
   }
@@ -1052,7 +924,7 @@ async function armScan() {
   if (!camOn) await startCam();
   if (!camOn) return;
   if (!detector && !zxr) await initDecoder();
-  if (!detector && !zxr) { $('res').innerHTML = '<span class="note">أداة قراءة الباركود ماتحمّلتش. استخدم الإدخال اليدوي بالأسفل أو البحث.</span>'; return; }
+  if (!detector && !zxr) { $('res').innerHTML = '<span class="note">أداة قراءة الباركود ماتحمّلتش. اتأكد من النت أو استخدم البحث.</span>'; return; }
   armed = true; setScanBtn();
   $('res').innerHTML = '<span class="note">وجّه الباركود جوه الإطار...</span>';
   const t0 = Date.now();
@@ -1061,7 +933,7 @@ async function armScan() {
     if (!armed) return;
     if (Date.now() - t0 > SCAN_TIMEOUT) {
       disarm(); feedback('warn');
-      $('res').innerHTML = '<span class="note">ما لقيتش باركود. قرّب الكاميرا أو زوّد الإضاءة وجرّب تاني، أو اكتب الكود في خانة الإدخال اليدوي بالأسفل.</span>';
+      $('res').innerHTML = '<span class="note">ما لقيتش باركود. قرّب الكاميرا أو زوّد الإضاءة وجرّب تاني، أو استخدم البحث / قراءة الرقم المطبوع.</span>';
       return;
     }
     if (!busy) {
@@ -1089,7 +961,7 @@ async function startCam() {
     camOn = true; $('camBtn').textContent = 'إيقاف الكاميرا';
     initDecoder();
   } catch (e) {
-    $('res').innerHTML = '<span class="note">الكاميرا مش شغالة: اسمح بصلاحية الكاميرا، أو اكتب الكود في خانة الإدخال اليدوي بالأسفل.</span>';
+    $('res').innerHTML = '<span class="note">الكاميرا مش شغالة: اسمح بصلاحية الكاميرا، أو اكتب الكود يدوي.</span>';
     camOn = false; $('camBtn').textContent = 'تشغيل الكاميرا';
   }
 }
@@ -1123,6 +995,8 @@ $('keepBtn').onclick = () => { keepQty = !keepQty; renderQty(); };
 $('camBtn').onclick = () => camOn ? stopCam() : startCam();
 $('scanBtn').onclick = armScan;
 $('torchBtn').onclick = toggleTorch;
+$('addBtn').onclick = () => { const v = $('manual').value; $('manual').value = ''; handleScan(v); };
+$('manual').addEventListener('keydown', e => { if (e.key === 'Enter') $('addBtn').click(); });
 $('undoBtn').onclick = undoLast;
 $('againBtn').onclick = () => { if (lastScan) { const m = mode; mode = lastScan.type; handleScan(lastScan.value); mode = m; } };
 
@@ -1130,7 +1004,7 @@ function enter() {
   $('loginMsg').textContent = 'جاري تحميل البيانات...';
   loadCatalog().then(() => {
     if (!isValidCat(cat)) {
-      $('loginMsg').textContent = 'مفيش بيانات: ' + (catErr || 'اتأكد من النت أو من رابط السيرفر API_URL');
+      $('loginMsg').textContent = 'مفيش بيانات: اتأكد من النت أو من رابط السيرفر API_URL';
       $('login').classList.remove('hide');
       return;
     }
@@ -1142,6 +1016,8 @@ function enter() {
     flush();
   });
 }
+
+const countIn = r => isValidCat(cat) ? cat.items.filter(it => inRules([r], it)).length : 0;
 
 function showPick() {
   stopCam();
@@ -1186,15 +1062,9 @@ $('pickList').addEventListener('click', e => {
   const el = e.target.closest('.rule'); if (!el) return;
   const k = el.dataset.k, i = myRules.indexOf(k);
   if (i >= 0) myRules.splice(i, 1); else myRules.push(k);
-  el.classList.toggle('on'); updAllBtn();
+  el.classList.toggle('on');
 });
-const allSelected = () => isValidCat(cat) && cat.rules.length > 0 && cat.rules.every(r => myRules.indexOf(ruleKey(r)) >= 0);
-function updAllBtn() { $('pickAll').textContent = allSelected() ? 'مسح الكل' : 'الكل'; }
-$('pickAll').onclick = () => {
-  if (!isValidCat(cat)) return;
-  if (allSelected()) myRules = []; else myRules = cat.rules.map(ruleKey);
-  myBrands = {}; LS.set('myBrands', myBrands); LS.set('myRules', myRules); showPick();
-};
+$('pickAll').onclick = () => { if (isValidCat(cat)) { myRules = cat.rules.map(ruleKey); myBrands = {}; LS.set('myBrands', myBrands); showPick(); } };
 $('pickGo').onclick = () => {
   if (!isValidCat(cat)) return;
   if (!myRules.length) myRules = cat.rules.map(ruleKey);
@@ -1205,6 +1075,7 @@ $('pickGo').onclick = () => {
   announced = null;
   renderMode(); renderQty(); renderList(); renderScope(); renderProgAll(); startCam();
 };
+$('tgtBtn').onclick = openTarget;
 $('pickOut').onclick = () => { $('pick').classList.add('hide'); $('login').classList.remove('hide'); };
 $('chgCat').onclick = e => { e.preventDefault(); showPick(); };
 setInterval(() => { if (emp && navigator.onLine) loadCatalog(); }, 15 * 60 * 1000);
@@ -1251,11 +1122,7 @@ function renderAdmin() {
   const isFull = cat.mode === 'full';
   $('modeNote').textContent = isFull ? 'الجرد الشامل شغال: كل أصناف الفرع في النطاق، والموظفين بيقسموها حسب الـ Inventory Class. الجدول الأسبوعي متوقف مؤقتًا ومحفوظ زي ما هو.' : 'الوضع الحالي: جرد أسبوعي حسب الجدول. الجرد الشامل بيحط كل الفرع في نطاق واحد ويتقفل في سطر منفصل في History.';
   $('fullStart').classList.toggle('hide', isFull); $('fullEnd').classList.toggle('hide', !isFull); $('fullCancel').classList.toggle('hide', !isFull);
-  const meta = cat.meta || {};
-  $('stockAt').textContent = 'آخر استيراد استوك: ' + (cat.stockAt || 'لسه محصلش') +
-    (meta.scanCount !== undefined ? ' · السكانات الحالية بالشيت: ' + meta.scanCount : '') +
-    (meta.lastDaily ? ' · آخر إغلاق يومي: ' + meta.lastDaily : '') +
-    (meta.lastWeek ? ' · آخر إغلاق أسبوعي: ' + meta.lastWeek : '');
+  $('stockAt').textContent = 'آخر استيراد استوك: ' + (cat.stockAt || 'لسه محصلش');
   $('mapAt').textContent = (cat.hasMap ? 'ملف الـ Class اترفع: ' + cat.mapAt + '. ' : 'الـ Inventory Class مربوط تلقائي من شيت الاستوك. ارفع ملف Stock Items لو عايز التخصيص اليدوي. ') + (cat.unmatched ? 'أصناف من غير Class: ' + cat.unmatched : '');
   const cnt = {}; cat.items.forEach(it => { if (it.y) cnt[it.y] = (cnt[it.y] || 0) + 1; });
   $('dayChips').innerHTML = ADM_DAYS.map(d => '<span class="chip' + (d === selDay ? ' on' : '') + '" data-d="' + d + '">' + DAY_AR[d] + ' (' + (cnt[d] || 0) + ')</span>').join('');
@@ -1298,7 +1165,7 @@ $('pinOk').onclick = async () => {
     await loadCatalog();
     if (!isValidCat(cat)) throw new Error('فشل تحميل البيانات من الشيت');
     $('pinBox').classList.add('hide'); $('admBox').classList.remove('hide'); $('admMsg').textContent = '';
-    sched = (cat.schedule || []).slice(); renderAdmin(); loadEmps();
+    sched = (cat.schedule || []).slice(); renderAdmin(); loadEmps(); loadTgts();
   } catch (e) { $('admMsg').textContent = 'PIN غلط أو مفيش اتصال: ' + e.message; }
 };
 
@@ -1310,7 +1177,6 @@ function sendFile(inputId, action, okMsg) {
   fr.onload = async () => {
     const r = await adm({ action, name: f.name, b64: String(fr.result).split(',')[1] }, x => okMsg(x.summary));
     if (r) {
-      seenSerials = {}; LS.set('seenSerials', {});
       await loadCatalog();
       if (isValidCat(cat)) { sched = (cat.schedule || []).slice(); renderAdmin(); }
     }
@@ -1318,89 +1184,45 @@ function sendFile(inputId, action, okMsg) {
   fr.readAsDataURL(f);
 }
 
-function confirmSummaryText(title) {
-  const m = (cat && cat.meta) || {};
-  return title + '\n\n• اليوم الحالي: ' + (DAY_AR[cat && cat.day] || (cat && cat.day) || '—') +
-    '\n• السكانات المسجلة حالياً: ' + (m.scanCount !== undefined ? m.scanCount : 'غير معروف') +
-    '\n• آخر استيراد استوك: ' + ((cat && cat.stockAt) || '—') +
-    '\n• آخر إغلاق يومي: ' + (m.lastDaily || 'لم يتم بعد') +
-    '\n• آخر إغلاق أسبوعي: ' + (m.lastWeek || 'لم يتم بعد') +
-    '\n\nمتأكد من المتابعة؟';
-}
-
-$('upBtn').onclick = () => sendFile('file', 'import', s => 'تم ✓ ' + s.items + ' صنف، منهم ' + s.serialItems + ' بسيريال، ' + s.categories + ' كاتيجوري' + (s.secs ? ' (' + s.secs + ' ث' + (s.secs > 200 ? ' ⚠️ قريب من حد الوقت، فكّر تقسم الملف' : '') + ')' : ''));
+$('upBtn').onclick = () => sendFile('file', 'import', s => 'تم ✓ ' + s.items + ' صنف، منهم ' + s.serialItems + ' بسيريال، ' + s.categories + ' كاتيجوري');
 $('mapBtn').onclick = () => sendFile('mapFile', 'importMap', s => 'تم ربط ' + s.mapped + ' صنف بالـ Inventory Class ✓');
-$('dayBtn').onclick = async () => {
-  const v = $('selDay').value;
-  const label = v ? DAY_AR[v] : 'تلقائي (النهارده)';
-  if (!confirm(confirmSummaryText('تغيير يوم الجرد إلى: ' + label))) return;
-  if (await adm({ action: 'setDay', day: v }, () => 'اتحفظ ✓ (بيسري على السكان الجاي)')) {
-    seenSerials = {}; LS.set('seenSerials', {});
-    await loadCatalog(); renderAdmin();
-  }
-};
+$('dayBtn').onclick = async () => { if (await adm({ action: 'setDay', day: $('selDay').value }, () => 'اتحفظ ✓ (بيسري على السكان الجاي)')) loadCatalog(); };
 $('refBtn').onclick = () => adm({ action: 'refresh' }, () => 'المقارنة اتحدثت ✓');
-$('dcBtn').onclick = async () => {
-  if (!confirm(confirmSummaryText('إنهاء جرد اليوم وحفظ التقرير في Daily Reports'))) return;
-  const r = await adm({ action: 'closeDay' }, x => 'اتحفظ تقرير ' + DAY_AR[x.summary.day] + ' ✓ تمام ' + x.summary.match + '، عجز ' + x.summary.missing + '، زيادة ' + x.summary.over);
-  if (r) { await loadCatalog(); renderAdmin(); }
+$('dcBtn').onclick = () => {
+  if (confirm('هتحفظ تقرير جرد اليوم (العجز والزيادة والموظفين). متأكد؟'))
+    adm({ action: 'closeDay' }, r => 'اتحفظ تقرير ' + DAY_AR[r.summary.day] + ' ✓ تمام ' + r.summary.match + '، عجز ' + r.summary.missing + '، زيادة ' + r.summary.over);
 };
 $('wkBtn').onclick = async () => {
-  if (!confirm(confirmSummaryText('إغلاق الأسبوع وحفظ النتائج في History وتصفير تاب Scans'))) return;
+  if (!confirm('هتحفظ مقارنة وسكانات الأسبوع في History وتفضّي تاب Scans للأسبوع الجديد. متأكد؟')) return;
   const r = await adm({ action: 'closeWeek', clear: true }, x => 'اتحفظ أسبوع ' + x.summary.week + ' ✓ (تمام ' + x.summary.match + '، ناقص ' + x.summary.missing + '، زيادة ' + x.summary.over + ')');
-  if (r) { seenSerials = {}; LS.set('seenSerials', {}); recent = []; renderList(); await loadCatalog(); renderAdmin(); }
+  if (r) { seenSerials = {}; LS.set('seenSerials', {}); recent = []; renderList(); }
 };
 async function setFullMode(mode, closeFirst, msg) {
   const r = await adm({ action: 'setMode', mode, closeFirst }, () => msg);
   if (r) { if (closeFirst) { seenSerials = {}; LS.set('seenSerials', {}); recent = []; renderList(); } await loadCatalog(); if (isValidCat(cat)) renderAdmin(); }
 }
 $('fullStart').onclick = () => {
-  if (!confirm(confirmSummaryText('بدء جرد شامل لكل الفرع'))) return;
+  if (!confirm('هتبدأ جرد شامل لكل الفرع. متأكد؟')) return;
   const closeFirst = confirm('تحفظ الأسبوع الحالي في History وتفضّي السكانات قبل البدء؟ (موافق = نعم، وده الأنسب. إلغاء = كمّل على السكانات الحالية)');
   setFullMode('full', closeFirst, 'الجرد الشامل بدأ ✓');
 };
 $('fullCancel').onclick = () => { if (confirm('هترجع للجدول الأسبوعي من غير ما تحفظ الجرد الشامل، والسكانات هتفضل في الشيت. متأكد؟')) setFullMode('', false, 'رجعنا للجرد الأسبوعي ✓'); };
 $('fullEnd').onclick = async () => {
-  if (!confirm(confirmSummaryText('إنهاء الجرد الشامل وحفظه في History وتصفير السكانات'))) return;
+  if (!confirm('هتحفظ نتيجة الجرد الشامل في History وتفضّي السكانات وترجع للجرد الأسبوعي. متأكد؟')) return;
   const r = await adm({ action: 'closeWeek', clear: true }, x => 'اتحفظ ' + x.summary.week + ' ✓ (تمام ' + x.summary.match + '، ناقص ' + x.summary.missing + '، زيادة ' + x.summary.over + ')');
   if (r) { seenSerials = {}; LS.set('seenSerials', {}); recent = []; renderList(); await loadCatalog(); if (isValidCat(cat)) renderAdmin(); }
 };
 $('clrBtn').onclick = async () => {
-  if (!confirm(confirmSummaryText('⚠️ تحذير: مسح كل السكانات من الشيت نهائياً'))) return;
+  if (!confirm('هتمسح كل السكانات من الشيت. متأكد؟')) return;
   const r = await adm({ action: 'clearScans' }, () => 'اتمسحت ✓');
-  if (r) { seenSerials = {}; LS.set('seenSerials', {}); recent = []; renderList(); await loadCatalog(); renderAdmin(); }
+  if (r) { seenSerials = {}; LS.set('seenSerials', {}); recent = []; renderList(); }
 };
 
-/* ====== Not in system review modal ====== */
-async function openNisReview() {
-  $('nisModal').classList.remove('hide');
-  $('nisBody').innerHTML = '<p class="note">جاري تحميل القائمة...</p>';
-  const r = await adm({ action: 'report', day: 'Week' }, () => '');
-  if (!r || !r.report) {
-    $('nisBody').innerHTML = '<p class="note">تعذر تحميل البيانات.</p>';
-    return;
-  }
-  const list = r.report.notInSystem || [];
-  $('nisNote').textContent = 'إجمالي القيم غير الموجودة في السيستم: ' + list.length + ' · آخر تحديث: ' + r.report.at;
-  $('nisBody').innerHTML = list.length
-    ? list.map(x => '<div class="it bad"><div class="v">' + esc(x.v) + ' × ' + x.q + '</div><div class="m">لم يُطابق أي كود أو سيريال في System Stock</div></div>').join('')
-    : '<p class="note">✅ ممتاز! لا توجد أي سكانات غير موجودة في السيستم.</p>';
-}
-$('nisBtn').onclick = openNisReview;
-$('nisRefresh').onclick = openNisReview;
-$('nisClose').onclick = () => $('nisModal').classList.add('hide');
-
 /* ====== search by name (damaged barcode) ====== */
-let srLink = false, srSel = null, srQty = 1, srT = null, srIdx = null, srFor = null, srWasCam = false;
+let srSel = null, srQty = 1, srT = null, srIdx = null, srFor = null, srWasCam = false;
 function normQ(s) { return String(s || '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).toUpperCase().trim(); }
 function srBuild() {
-  if (srFor !== cat) {
-    srIdx = cat.items.map(it => {
-      const serAll = it.s.map(x => serialVariants(x).join(' ')).join(' ');
-      return { it, h: (it.d + ' ' + it.i + ' ' + it.s.join(' ') + ' ' + serAll).toUpperCase() };
-    });
-    srFor = cat;
-  }
+  if (srFor !== cat) { srIdx = cat.items.map(it => ({ it, h: (it.d + ' ' + it.i + ' ' + it.s.join(' ')).toUpperCase() })); srFor = cat; }
 }
 function scanAs(type, value, q) { const m = mode; mode = type; try { handleScan(value, q); } finally { mode = m; } }
 function itemBadge(it) {
@@ -1411,10 +1233,8 @@ function itemBadge(it) {
 }
 function itemProg(it) {
   const id = it.i.toUpperCase();
-  if (it.s.length) { let d = 0; it.s.forEach(s => { if (isDone(unitKey(id, s))) d++; }); return { txt: d + '/' + it.s.length, ok: d >= it.s.length }; }
-  const cnt = countedQtyForItem(id);
-  if (it.o !== undefined && cnt > it.o) return { txt: '⚠️ زيادة (' + cnt + '/' + it.o + ')', ok: true };
-  return isDone(unitKey(id, '')) ? { txt: '✅ اتعد (' + cnt + ')', ok: true } : { txt: it.o !== undefined ? 'مطلوب ' + it.o : '', ok: false };
+  if (it.s.length) { let d = 0; it.s.forEach(s => { if (isDone(id + '|' + s.toUpperCase())) d++; }); return { txt: d + '/' + it.s.length, ok: d >= it.s.length }; }
+  return isDone(id + '|') ? { txt: '✅ اتعد', ok: true } : { txt: it.o !== undefined ? 'مطلوب ' + it.o : '', ok: false };
 }
 function srTokens() { return normQ($('srQ').value).split(/\s+/).filter(Boolean); }
 function openSearch() {
@@ -1423,7 +1243,7 @@ function openSearch() {
   srSel = null; $('srMsg').textContent = ''; $('srch').classList.remove('hide');
   renderSr(); setTimeout(() => $('srQ').focus(), 50);
 }
-function closeSearch() { srLink = false; $('srch').classList.add('hide'); if (srWasCam) startCam(); }
+function closeSearch() { $('srch').classList.add('hide'); if (srWasCam) startCam(); }
 function renderSr() {
   if (!isValidCat(cat)) return;
   const body = $('srBody');
@@ -1445,23 +1265,23 @@ function renderSr() {
   if (toks.join('').length < 2) { body.innerHTML = '<p class="note">اكتب حرفين على الأقل.</p>'; return; }
   srBuild();
   const res = [];
-  for (let i = 0; i < srIdx.length && res.length < 40; i++) { const e = srIdx[i]; if ((!srLink || e.it.s.length) && toks.every(t => e.h.indexOf(t) >= 0)) res.push(e.it); }
+  for (let i = 0; i < srIdx.length && res.length < 40; i++) { const e = srIdx[i]; if (toks.every(t => e.h.indexOf(t) >= 0)) res.push(e.it); }
   if (!res.length) { body.innerHTML = '<p class="note">مفيش نتايج.</p>'; return; }
   body.innerHTML = res.map(it => {
     const b = itemBadge(it), p = itemProg(it);
-    const ms = it.s.length ? it.s.filter(s => toks.some(t => serialVariants(s).some(sv => sv.indexOf(t) >= 0))).slice(0, 2) : [];
+    const ms = it.s.length ? it.s.filter(s => toks.some(t => s.toUpperCase().indexOf(t) >= 0)).slice(0, 2) : [];
     return '<div class="it ' + (p.ok ? '' : 'warn') + '" data-id="' + esc(it.i) + '"><div class="v">' + esc(it.d) + '</div><div class="m">' + esc(it.i) + (b[0] ? '<span class="tag warn">' + b[0] + '</span>' : '') + (p.ok ? '<span class="tag ok">' + p.txt + '</span>' : '') + '</div>' +
       '<div class="m">' + (p.ok ? '' : p.txt) + (ms.length ? ' · سيريال: ' + ms.map(esc).join(' , ') : '') + '</div></div>';
   }).join('') + (res.length >= 40 ? '<p class="note">ظاهر أول 40 نتيجة، زوّد كلمات البحث.</p>' : '');
 }
 function srSerials() {
   const t = normQ($('srSerQ') ? $('srSerQ').value : '').split(/\s+/).filter(Boolean);
-  return srSel.s.filter(s => t.every(x => serialVariants(s).some(sv => sv.indexOf(x) >= 0)));
+  return srSel.s.filter(s => t.every(x => s.toUpperCase().indexOf(x) >= 0));
 }
 function renderSerList() {
   const l = srSerials(), id = srSel.i.toUpperCase(), MAX = 100;
   $('srSerList').innerHTML = l.length
-    ? l.slice(0, MAX).map(s => { const d = isDone(unitKey(id, s)); return '<div class="it ' + (d ? 'dim' : 'warn') + '" data-ser="' + esc(s) + '"><div class="v">' + esc(s) + '</div><div class="m">' + (d ? '✅ اتعد' : 'اضغط للعد') + '</div></div>'; }).join('') +
+    ? l.slice(0, MAX).map(s => { const d = isDone(id + '|' + s.toUpperCase()); return '<div class="it ' + (d ? 'dim' : 'warn') + '" data-ser="' + esc(s) + '"><div class="v">' + esc(s) + '</div><div class="m">' + (d ? '✅ اتعد' : 'اضغط للعد') + '</div></div>'; }).join('') +
       (l.length > MAX ? '<p class="note">ظاهر أول ' + MAX + ' من ' + l.length + '، اكتب آخر أرقام السيريال.</p>' : '')
     : '<p class="note">مفيش سيريال بالشكل ده.</p>';
 }
@@ -1485,19 +1305,15 @@ $('srBody').addEventListener('click', e => {
     return;
   }
   const ser = t.closest('[data-ser]');
-  if (ser && srSel && srLink) {
-    const s = ser.dataset.ser, nf = window.lastNF;
-    closeSearch(); linkMode = nf; doLink(s); return;
-  }
   if (ser && srSel) { scanAs('serial', ser.dataset.ser, 1); srAfter(); renderSerList(); return; }
   const row = t.closest('[data-id]');
-  if (row) { const it = cat.byId[normSerial(row.dataset.id)]; if (it) { srSel = it; srQty = 1; renderSr(); } }
+  if (row) { const it = cat.byId[row.dataset.id.toUpperCase()]; if (it) { srSel = it; srQty = 1; renderSr(); } }
 });
 $('srBody').addEventListener('input', e => { if (e.target.id === 'srSerQ') renderSerList(); });
 $('srBody').addEventListener('keydown', e => {
   if (e.key === 'Enter' && e.target.id === 'srSerQ' && srSel) {
     const l = srSerials(), id = srSel.i.toUpperCase();
-    if (l.length === 1 && !isDone(unitKey(id, l[0]))) { scanAs('serial', l[0], 1); srAfter(); $('srSerQ').value = ''; renderSerList(); }
+    if (l.length === 1 && !isDone(id + '|' + l[0].toUpperCase())) { scanAs('serial', l[0], 1); srAfter(); $('srSerQ').value = ''; renderSerList(); }
   }
 });
 
@@ -1530,20 +1346,13 @@ function frameCanvas() {
 }
 function ocrCandidates(text) {
   const out = [], seen = {};
-  const add = t => {
-    t = t.replace(/[^A-Z0-9\-\/\\.]/g, '');
-    if (t.length >= 5) {
-      serialVariants(t).forEach(v => {
-        if (!seen[v]) { seen[v] = 1; out.push(v); }
-      });
-    }
-  };
+  const add = t => { t = t.replace(/[^A-Z0-9\-\/]/g, ''); if (t.length >= 5 && !seen[t]) { seen[t] = 1; out.push(t); } };
   String(text || '').toUpperCase().split(/\n+/).forEach(line => {
     add(line.replace(/\s+/g, ''));
     line.split(/\s+/).forEach(add);
   });
   const extra = [];
-  out.forEach(t => { const n = t.replace(/O/g, '0').replace(/[IL]/g, '1').replace(/S/g, '5').replace(/B/g, '8'); if (n !== t && /^[0-9\-\/\\.]+$/.test(n) && !seen[n]) { seen[n] = 1; extra.push(n); } });
+  out.forEach(t => { const n = t.replace(/O/g, '0').replace(/[IL]/g, '1').replace(/S/g, '5').replace(/B/g, '8'); if (n !== t && /^[0-9\-\/]+$/.test(n) && !seen[n]) { seen[n] = 1; extra.push(n); } });
   return out.concat(extra).sort((a, b) => b.length - a.length);
 }
 async function readPrinted() {
@@ -1557,7 +1366,7 @@ async function readPrinted() {
     await loadTess();
     if (!ocrWorker) {
       ocrWorker = await Tesseract.createWorker('eng');
-      await ocrWorker.setParameters({ tessedit_char_whitelist: '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ-/.\\', tessedit_pageseg_mode: '6' });
+      await ocrWorker.setParameters({ tessedit_char_whitelist: '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ-/', tessedit_pageseg_mode: '6' });
     }
     const r = await ocrWorker.recognize(cv);
     const cands = ocrCandidates(r.data && r.data.text);
@@ -1614,6 +1423,7 @@ const pct = (a, b) => b ? Math.round(a * 100 / b) : 0;
 const cut = (s, n) => { s = String(s || ''); return s.length > n ? s.slice(0, n - 1) + '…' : s; };
 function repDayName(R) { return DAY_AR[R.day] || R.day; }
 function missLine(x) {
+  const d = x.sys - x.act;
   return cut(x.d, 45) + ' · ' + x.i + (x.s ? ' · ' + x.s : '') + (x.sys > 1 || x.act > 0 ? ' · مطلوب ' + x.sys + ' اتعد ' + x.act : ' · لم يُجرد');
 }
 function repText(R, full) {
@@ -1723,6 +1533,163 @@ $('admPinBtn').onclick = async () => {
 $('resClrBtn').onclick = async () => { if (await adm({ action: 'releaseAllRes' }, () => 'الحجوزات اتفكت ✓')) loadCatalog(); };
 
 
+/* ====== Seyouf targets dashboard ====== */
+let TD = null, tdSel = null;
+const tn = x => { const v = parseFloat(String(x == null ? '' : x).replace(/[,%\s]/g, '')); return isNaN(v) ? null : v; };
+const nf = n => n == null ? '—' : Number(n).toLocaleString('en-US');
+const tdPace = () => { const p = TD && tn(TD.head.pace); return p == null ? 0 : p / 100; };
+const tdCol = (p, pace) => p >= pace ? 'var(--ok)' : p >= pace * 0.5 ? 'var(--warn)' : 'var(--bad)';
+function tdBar(p, pace) { return '<div class="tbar"><i style="width:' + Math.min(p * 100, 100) + '%;background:' + tdCol(p, pace) + '"></i><u style="inset-inline-start:' + Math.min(pace * 100, 100) + '%"></u></div>'; }
+const tdFind = (b, re) => b.items.find(x => re.test(x.l));
+function tdTotalPct(b) { const t = tdFind(b, /total\s*sales/i); return t && t.t > 0 ? t.a / t.t : 0; }
+function tdRatios(b) {
+  if (b.ratios && b.ratios.length) return b.ratios.map(x => [x.l, x.v]);
+  const tot = tdFind(b, /total\s*sales/i), acc = tdFind(b, /^acc$/i), mob = tdFind(b, /mobile/i), cov = tdFind(b, /cover/i), scr = tdFind(b, /screen/i);
+  const r = (a, d) => d > 0 ? Math.round(a * 100 / d) + '%' : '0%';
+  return [['ACC / Total', r(acc ? acc.a : 0, tot ? tot.a : 0)], ['Insu / Mob', r(b.ins ? b.ins.a : 0, mob ? mob.a : 0)], ['Cover / Mob', r(cov ? cov.a : 0, mob ? mob.a : 0)], ['Screen / Mob', r(scr ? scr.a : 0, mob ? mob.a : 0)]];
+}
+function tdOrder() {
+  const me = TD.blocks.filter(b => b.code && b.code === emp), br = TD.blocks.filter(b => !b.code), rest = TD.blocks.filter(b => b.code && b.code !== emp);
+  return me.concat(br, rest);
+}
+function tdLabel(b) { return b.code === emp ? 'أنا · ' + b.name : b.code ? b.name : 'الفرع'; }
+function renderTD() {
+  if (!TD) return;
+  const H = TD.head, pace = tdPace();
+  $('tdHead').innerHTML = 'اليوم ' + nf(H.worked) + ' من ' + nf(H.month) + ' · متبقي ' + nf(H.left) + ' يوم · المعدل المتوقع <b>' + Math.round(pace * 100) + '%</b> (الخط الأبيض في الأشرطة) · تحديث: ' + esc(TD.at);
+  const order = tdOrder();
+  if (!tdSel || !order.some(b => b.name === tdSel)) tdSel = order[0].name;
+  $('tdChips').innerHTML = order.map(b => '<span class="chip' + (b.name === tdSel ? ' on' : '') + '" data-tb="' + esc(b.name) + '">' + esc(tdLabel(b)) + '</span>').join('');
+  const b = order.find(x => x.name === tdSel), tot = tdFind(b, /total\s*sales/i) || { t: 0, a: 0, d: 0 };
+  const tp = tot.t > 0 ? tot.a / tot.t : 0, ring = Math.min(Math.round(tp * 100), 100), c = tdCol(tp, pace);
+  let h = '<div class="hero"><div class="ring" style="--p:' + ring + ';--c:' + c + '"><b>' + Math.round(tp * 100) + '%</b></div><div class="hs">' +
+    '<div><span>المحقق</span><b>' + nf(tot.a) + '</b></div><div><span>التارجت</span><b>' + nf(tot.t) + '</b></div>' +
+    '<div><span>المتبقي</span><b>' + nf(Math.max(tot.t - tot.a, 0)) + '</b></div><div><span>المطلوب يوميًا</span><b>' + nf(tot.d) + '</b></div></div></div>';
+  h += '<div class="kpi"><div><b>' + esc(b.i || '—') + '</b><span>الإجمالي</span></div><div><b>' + esc(b.j || '—') + '</b><span>بعد التأمين</span></div><div><b>' + esc(b.k || '—') + '</b><span>Expected</span></div></div>';
+  h += '<div class="sub">النسب</div><div class="kpi c2">' + tdRatios(b).map(x => '<div><b>' + esc(x[1]) + '</b><span>' + esc(x[0]) + '</span></div>').join('') + '</div>';
+  if (b.ins) {
+    const ip = b.ins.t > 0 ? b.ins.a / b.ins.t : 0;
+    h += '<div class="sub">التأمين</div><div class="crow"><div class="t"><span><b>INCURANCE</b>' + (b.ins.bonus ? ' <span class="tag warn">' + esc(b.ins.bonus) + '</span>' : '') + '</span><span style="color:' + tdCol(ip, pace) + '">' + Math.round(ip * 100) + '%</span></div>' + tdBar(ip, pace) +
+      '<div class="m">' + nf(b.ins.a) + ' / ' + nf(b.ins.t) + ' · متبقي ' + nf(Math.max(b.ins.t - b.ins.a, 0)) + ' · يوميًا ' + nf(b.ins.d) + (b.ins.rate ? ' · نسبة الشيت ' + esc(b.ins.rate) : '') + '</div></div>';
+  }
+  h += '<div class="sub">تفاصيل الكاتيجوري</div>' + b.items.filter(x => !/total\s*sales/i.test(x.l)).map(x => {
+    const p = x.t > 0 ? x.a / x.t : 0;
+    return '<div class="crow"><div class="t"><span><b>' + esc(x.l) + '</b>' + (x.w != null ? ' <span class="tag">' + x.w + '%</span>' : '') + '</span><span style="color:' + tdCol(p, pace) + '">' + Math.round(p * 100) + '%</span></div>' + tdBar(p, pace) +
+      '<div class="m">' + nf(x.a) + ' / ' + nf(x.t) + ' · متبقي ' + nf(Math.max(x.t - x.a, 0)) + ' · يوميًا ' + nf(x.d) + (x.h && x.h !== '0%' ? ' · قبض ' + esc(x.h) : '') + '</div></div>';
+  }).join('');
+  const team = TD.blocks.filter(x => x.code).map(x => ({ x, p: tdTotalPct(x) })).sort((a, z) => z.p - a.p);
+  if (team.length) h += '<div class="sub">ترتيب الفريق (إجمالي المبيعات)</div><div class="crow">' + team.map((o, i) =>
+    '<div class="lbrow"><span class="n">' + (i + 1) + '. ' + esc(o.x.name) + '</span>' + tdBar(o.p, pace) + '<span class="p" style="color:' + tdCol(o.p, pace) + '">' + Math.round(o.p * 100) + '%</span></div>').join('') + '</div>';
+  $('tdBody').innerHTML = h;
+}
+async function openTD() {
+  $('tdash').classList.remove('hide');
+  if (!TD) $('tdBody').innerHTML = '<p class="note">جاري التحميل...</p>';
+  try {
+    const r = await apiPost({ action: 'targets', emp });
+    if (!r.ok) throw new Error(r.error);
+    TD = r; renderTD();
+  } catch (e) { if (!TD) $('tdBody').innerHTML = '<p class="note">' + esc(e.message) + '</p>'; else toast('فشل التحديث'); }
+}
+$('tdBtn').onclick = openTD;
+$('tdRefresh').onclick = openTD;
+$('tdClose').onclick = () => $('tdash').classList.add('hide');
+$('tdChips').addEventListener('click', e => { const c = e.target.closest('[data-tb]'); if (c) { tdSel = c.dataset.tb; renderTD(); } });
+
+/* ====== targets dashboard: per-employee login ====== */
+let tgtCred = null, tgtShow = false;
+function renderTgt() {
+  if (!tgtCred) return;
+  const box = (label, val, extra, cp) => '<div class="ovr"><div class="t"><span>' + label + '</span><span>' + extra + '<button class="remBtn" data-cp="' + cp + '">نسخ</button></span></div><b style="display:block;direction:ltr;text-align:left;word-break:break-all;font-size:18px">' + val + '</b></div>';
+  $('tgtBody').innerHTML = box('اليوزر', esc(tgtCred.user), '', 'u') +
+    box('الباسورد', tgtShow ? esc(tgtCred.pass) : '••••••••', '<button class="remBtn" data-sh="1">' + (tgtShow ? 'إخفاء' : 'إظهار') + '</button> ', 'p');
+}
+async function openTarget() {
+  tgtCred = null; tgtShow = false;
+  $('tgt').classList.remove('hide');
+  $('tgtBody').innerHTML = '<p class="note">جاري التحميل...</p>';
+  try {
+    const r = await apiPost({ action: 'tgtGet', emp });
+    if (!r.ok) throw new Error(r.error);
+    tgtCred = r.result; renderTgt();
+  } catch (e) { $('tgtBody').innerHTML = '<p class="note">' + esc(e.message) + '</p>'; }
+}
+$('tgtBody').addEventListener('click', async e => {
+  if (!tgtCred) return;
+  if (e.target.closest('[data-sh]')) { tgtShow = !tgtShow; renderTgt(); return; }
+  const c = e.target.closest('[data-cp]');
+  if (c) toast((await copyText(c.dataset.cp === 'u' ? tgtCred.user : tgtCred.pass)) ? 'اتنسخ ✓' : 'النسخ فشل');
+});
+$('tgtOpen').onclick = () => { window.open(TARGET_URL, '_blank', 'noopener'); };
+$('tgtClose').onclick = () => { tgtCred = null; $('tgtBody').innerHTML = ''; $('tgt').classList.add('hide'); };
+
+/* admin: manage target logins */
+let tgts = [];
+async function loadTgts() { const r = await adm({ action: 'tgtList' }, () => ''); if (r) { tgts = r.list; renderTgts(); } }
+function renderTgts() {
+  $('tgtList').innerHTML = tgts.length ? tgts.map((x, i) =>
+    '<div class="rule" data-ti="' + i + '"><span>' + (x.has ? '✅ ' : '➖ ') + esc(x.id) + ' · ' + esc(x.name) + (x.has ? ' · ' + esc(x.user) : ' · مفيش بيانات') + '</span>' +
+    (x.has ? '<button class="danger remBtn" data-tdel="' + i + '">مسح</button>' : '') + '</div>').join('')
+    : '<p class="note">مفيش موظفين. ضيفهم الأول من قسم الموظفين.</p>';
+}
+$('tgtList').addEventListener('click', async e => {
+  const d = e.target.closest('[data-tdel]'), row = e.target.closest('[data-ti]');
+  if (d) { const x = tgts[Number(d.dataset.tdel)]; if (confirm('مسح بيانات التارجت للموظف ' + x.id + '؟') && await adm({ action: 'tgtDelete', id: x.id }, () => 'اتمسح ✓')) loadTgts(); return; }
+  if (row) { const x = tgts[Number(row.dataset.ti)]; $('tId').value = x.id; $('tUser').value = x.user; $('tPass').value = ''; }
+});
+$('tSave').onclick = async () => {
+  const id = $('tId').value.trim(), user = $('tUser').value.trim(), pass = $('tPass').value.trim();
+  if (!id || !user) { $('admMsg').textContent = 'اكتب رقم الموظف واليوزر'; return; }
+  const ex = tgts.find(x => x.id === id);
+  if (!pass && !(ex && ex.has)) { $('admMsg').textContent = 'اكتب الباسورد'; return; }
+  if (await adm({ action: 'tgtSave', id, user, tpass: pass }, () => 'اتحفظ ✓')) { $('tId').value = ''; $('tUser').value = ''; $('tPass').value = ''; loadTgts(); }
+};
+
+/* ====== bottom nav + drawer ====== */
+function syncNav() {
+  const onPick = !$('pick').classList.contains('hide'), onMain = !$('main').classList.contains('hide'), on = !!emp && (onPick || onMain);
+  $('bnav').classList.toggle('hide', !on);
+  document.body.classList.toggle('hasnav', on);
+  $('bnav').querySelector('[data-n=pick]').classList.toggle('on', onPick);
+  $('bnav').querySelector('[data-n=scan]').classList.toggle('on', onMain);
+  if (!on) closeDrawer();
+}
+const mo = new MutationObserver(syncNav);
+['pick', 'main'].forEach(i => mo.observe($(i), { attributes: true, attributeFilter: ['class'] }));
+function renderDrawer() {
+  $('swSnd').classList.toggle('on', soundOn);
+  $('swThm').classList.toggle('on', LS.get('light', false));
+  $('dName').textContent = 'موظف ' + emp;
+  $('dAv').textContent = String(emp || '?').charAt(0).toUpperCase();
+  let n = 0; try { if (isValidCat(cat)) n = remainingUnits(selRules()).length; } catch (e) {}
+  $('dRem').textContent = n; $('dRem').classList.toggle('hide', !n);
+}
+function openDrawer() { renderDrawer(); $('scrim').classList.remove('hide'); $('drawer').setAttribute('aria-hidden', 'false'); requestAnimationFrame(() => { $('scrim').classList.add('open'); $('drawer').classList.add('open'); }); }
+function closeDrawer() { $('scrim').classList.remove('open'); $('drawer').classList.remove('open'); $('drawer').setAttribute('aria-hidden', 'true'); setTimeout(() => { if (!$('drawer').classList.contains('open')) $('scrim').classList.add('hide'); }, 220); }
+$('scrim').onclick = closeDrawer;
+$('bnav').addEventListener('click', e => {
+  const b = e.target.closest('[data-n]'); if (!b) return;
+  const n = b.dataset.n;
+  if (n === 'pick') showPick();
+  else if (n === 'scan') { if (!$('main').classList.contains('hide')) { window.scrollTo({ top: 0, behavior: 'smooth' }); armScan(); } else $('pickGo').click(); }
+  else if (n === 'td') openTD();
+  else if (n === 'more') openDrawer();
+});
+$('drawer').addEventListener('click', e => {
+  const b = e.target.closest('[data-go]'); if (!b) return;
+  const g = b.dataset.go;
+  if (g === 'snd') { $('sndBtn').click(); renderDrawer(); return; }
+  if (g === 'thm') { flipTheme(); renderDrawer(); return; }
+  closeDrawer();
+  if (g === 'td') openTD();
+  else if (g === 'rem') { if (isValidCat(cat)) openRem(selRules().map(ruleKey)); }
+  else if (g === 'sr') openSearch();
+  else if (g === 'tg') $('tgtBtn').click();
+  else if (g === 'adm') openAdmin();
+  else if (g === 'out') $('outBtn').click();
+});
+syncNav();
+
 /* ====== PWA: install + service worker ====== */
 let deferredInstall = null;
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; $('installBtn').classList.remove('hide'); });
@@ -1743,7 +1710,8 @@ document.querySelectorAll('.logoImg').forEach(i => {
 });
 
 applyTheme();
-cat = null; LS.set('cat', null);
+TD = null;
+cat = null; LS.set('cat', null); // مفيش دخول أوتوماتيك ولا كتالوج متخزن على الجهاز قبل تسجيل الدخول
 </script>
 </body>
 </html>
