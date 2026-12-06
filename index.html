@@ -1543,7 +1543,7 @@ function tdBar(p, pace) { return '<div class="tbar"><i style="width:' + Math.min
 const tdFind = (b, re) => b.items.find(x => re.test(x.l));
 function tdTotalPct(b) { const t = tdFind(b, /total\s*sales/i); return t && t.t > 0 ? t.a / t.t : 0; }
 function tdRatios(b) {
-  if (b.ratios && b.ratios.length) return b.ratios.map(x => [x.l, x.v]);
+  if (b.ratios && b.ratios.length) return b.ratios.map(x => [x.l, x.v, x.th]);
   const tot = tdFind(b, /total\s*sales/i), acc = tdFind(b, /^acc$/i), mob = tdFind(b, /mobile/i), cov = tdFind(b, /cover/i), scr = tdFind(b, /screen/i);
   const r = (a, d) => d > 0 ? Math.round(a * 100 / d) + '%' : '0%';
   return [['ACC / Total', r(acc ? acc.a : 0, tot ? tot.a : 0)], ['Insu / Mob', r(b.ins ? b.ins.a : 0, mob ? mob.a : 0)], ['Cover / Mob', r(cov ? cov.a : 0, mob ? mob.a : 0)], ['Screen / Mob', r(scr ? scr.a : 0, mob ? mob.a : 0)]];
@@ -1565,8 +1565,10 @@ function renderTD() {
   let h = '<div class="hero"><div class="ring" style="--p:' + ring + ';--c:' + c + '"><b>' + Math.round(tp * 100) + '%</b></div><div class="hs">' +
     '<div><span>المحقق</span><b>' + nf(tot.a) + '</b></div><div><span>التارجت</span><b>' + nf(tot.t) + '</b></div>' +
     '<div><span>المتبقي</span><b>' + nf(Math.max(tot.t - tot.a, 0)) + '</b></div><div><span>المطلوب يوميًا</span><b>' + nf(tot.d) + '</b></div></div></div>';
-  h += '<div class="kpi"><div><b>' + esc(b.i || '—') + '</b><span>الإجمالي</span></div><div><b>' + esc(b.j || '—') + '</b><span>بعد التأمين</span></div><div><b>' + esc(b.k || '—') + '</b><span>Expected</span></div></div>';
-  h += '<div class="sub">النسب</div><div class="kpi c2">' + tdRatios(b).map(x => '<div><b>' + esc(x[1]) + '</b><span>' + esc(x[0]) + '</span></div>').join('') + '</div>';
+  h += TD.raw
+    ? '<div class="kpi c2"><div><b>' + esc(b.i || '—') + '</b><span>الإجمالي الموزون</span></div><div><b>' + esc(b.k || '—') + '</b><span>توقع نهاية الشهر</span></div></div>'
+    : '<div class="kpi"><div><b>' + esc(b.i || '—') + '</b><span>الإجمالي</span></div><div><b>' + esc(b.j || '—') + '</b><span>بعد التأمين</span></div><div><b>' + esc(b.k || '—') + '</b><span>Expected</span></div></div>';
+  h += '<div class="sub">النسب</div><div class="kpi c2">' + tdRatios(b).map(x => { const v = tn(x[1]), th = x[2] ? tn(x[2]) : null, col = th != null && v != null ? (v >= th ? 'var(--ok)' : 'var(--bad)') : 'inherit'; return '<div><b style="color:' + col + '">' + esc(x[1]) + '</b><span>' + esc(x[0]) + (x[2] ? ' · الحد ' + esc(String(x[2]).replace(/^[<>=\s]+/, '')) : '') + '</span></div>'; }).join('') + '</div>' + (b.add ? '<div class="note">إضافي المبيعات: <span class="tag ' + (/^no/i.test(b.add) ? 'warn' : 'ok') + '">' + esc(b.add) + '</span></div>' : '');
   if (b.ins) {
     const ip = b.ins.t > 0 ? b.ins.a / b.ins.t : 0;
     h += '<div class="sub">التأمين</div><div class="crow"><div class="t"><span><b>INCURANCE</b>' + (b.ins.bonus ? ' <span class="tag warn">' + esc(b.ins.bonus) + '</span>' : '') + '</span><span style="color:' + tdCol(ip, pace) + '">' + Math.round(ip * 100) + '%</span></div>' + tdBar(ip, pace) +
