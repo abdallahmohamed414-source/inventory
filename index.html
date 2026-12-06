@@ -196,7 +196,7 @@ html.light #drawer{background:rgba(255,255,255,.88)}
   <div id="pickHero"></div>
   <p class="note">اختار اللي هتجرده (واحد أو أكتر):</p>
   <div id="pickList"></div>
-  <div class="row"><button id="pickAll">الكل</button><button class="pri" id="pickGo">ابدأ الجرد</button></div>
+  <div class="row"><button id="pickAll">تحديد الكل</button><button class="pri" id="pickGo">ابدأ الجرد</button></div>
   <div class="row"><button class="pri" id="tdBtn">📊 تارجت السيوف (أدائي)</button></div>
   <div class="row"><button id="pickOut">رجوع</button></div>
 </section>
@@ -569,6 +569,7 @@ async function loadProgress() {
 }
 function scheduleProg() { clearTimeout(progT); progT = setTimeout(loadProgress, 2500); }
 function renderPickHero() {
+  if (typeof syncPickAll === 'function') syncPickAll();
   const o = overall(), p = o.t ? Math.round(o.d * 100 / o.t) : 0;
   $('pickHero').innerHTML = '<div class="hero"><div class="ring" style="--p:' + p + ';--c:var(--brand2)"><b>' + p + '%</b></div><div class="hs"><div><span>اتعد</span><b>' + o.d + '</b></div><div><span>المتبقي</span><b>' + (o.t - o.d) + '</b></div><div><span>الإجمالي</span><b>' + o.t + '</b></div><div><span>عدّيت النهارده</span><b>' + myCount() + '</b></div></div></div>';
 }
@@ -1054,9 +1055,16 @@ $('pickList').addEventListener('click', e => {
   const el = e.target.closest('.rule'); if (!el) return;
   const k = el.dataset.k, i = myRules.indexOf(k);
   if (i >= 0) myRules.splice(i, 1); else myRules.push(k);
-  el.classList.toggle('on');
+  el.classList.toggle('on'); syncPickAll();
 });
-$('pickAll').onclick = () => { if (isValidCat(cat)) { myRules = cat.rules.map(ruleKey); myBrands = {}; LS.set('myBrands', myBrands); showPick(); } };
+function allPicked() { return isValidCat(cat) && cat.rules.length > 0 && cat.rules.every(r => myRules.indexOf(ruleKey(r)) >= 0); }
+function syncPickAll() { $('pickAll').textContent = allPicked() ? 'مسح التحديد' : 'تحديد الكل'; }
+$('pickAll').onclick = () => {
+  if (!isValidCat(cat)) return;
+  myRules = allPicked() ? [] : cat.rules.map(ruleKey); // لو الكل متحدد: يمسح، غير كده: يحدد الكل
+  myBrands = {}; LS.set('myBrands', myBrands); LS.set('myRules', myRules);
+  renderPickList();
+};
 $('pickGo').onclick = () => {
   if (!isValidCat(cat)) return;
   if (!myRules.length) myRules = cat.rules.map(ruleKey);
@@ -1532,6 +1540,7 @@ const tdPace = () => { const p = TD && tn(TD.head.pace); return p == null ? 0 : 
 const tdCol = (p, pace) => p >= pace ? 'var(--ok)' : p >= pace * 0.5 ? 'var(--warn)' : 'var(--bad)';
 function tdBar(p, pace) { return '<div class="tbar"><i style="width:' + Math.min(p * 100, 100) + '%;background:' + tdCol(p, pace) + '"></i><u style="inset-inline-start:' + Math.min(pace * 100, 100) + '%"></u></div>'; }
 const tdFind = (b, re) => b.items.find(x => re.test(x.l));
+function tdOv(b) { const v = tn(b.i); return v != null ? v / 100 : tdTotalPct(b); }
 function tdTotalPct(b) { const t = tdFind(b, /total\s*sales/i); return t && t.t > 0 ? t.a / t.t : 0; }
 function tdRatios(b) {
   if (b.ratios && b.ratios.length) return b.ratios.map(x => [x.l, x.v, x.th]);
@@ -1551,28 +1560,25 @@ function renderTD() {
   const order = tdOrder();
   if (!tdSel || !order.some(b => b.name === tdSel)) tdSel = order[0].name;
   $('tdChips').innerHTML = order.map(b => '<span class="chip' + (b.name === tdSel ? ' on' : '') + '" data-tb="' + esc(b.name) + '">' + esc(tdLabel(b)) + '</span>').join('');
-  const b = order.find(x => x.name === tdSel), tot = tdFind(b, /total\s*sales/i) || { t: 0, a: 0, d: 0 };
-  const tp = tot.t > 0 ? tot.a / tot.t : 0, ring = Math.min(Math.round(tp * 100), 100), c = tdCol(tp, pace);
-  let h = '<div class="hero" data-cmp="c:' + esc(tdFind(b, /total\s*sales/i) ? tdFind(b, /total\s*sales/i).l : 'total sales (V)') + '" style="cursor:pointer"><div class="ring" style="--p:' + ring + ';--c:' + c + '"><b>' + Math.round(tp * 100) + '%</b></div><div class="hs">' +
-    '<div><span>المحقق</span><b>' + nf(tot.a) + '</b></div><div><span>التارجت</span><b>' + nf(tot.t) + '</b></div>' +
-    '<div><span>المتبقي</span><b>' + nf(Math.max(tot.t - tot.a, 0)) + '</b></div><div><span>المطلوب يوميًا</span><b>' + nf(tot.d) + '</b></div></div></div>';
-  h += TD.raw
-    ? '<div class="kpi c2"><div><b>' + esc(b.i || '—') + '</b><span>الإجمالي الموزون</span></div><div><b>' + esc(b.k || '—') + '</b><span>توقع نهاية الشهر</span></div></div>'
-    : '<div class="kpi"><div><b>' + esc(b.i || '—') + '</b><span>الإجمالي</span></div><div><b>' + esc(b.j || '—') + '</b><span>بعد التأمين</span></div><div><b>' + esc(b.k || '—') + '</b><span>Expected</span></div></div>';
-  if (!TD.raw && b.ins && b.ins.rate && b.j) h += '<div class="crow"><div class="m" style="line-height:1.9">طريقة الحساب: الإجمالي <b>' + esc(b.i) + '</b> × نسبة التأمين <b>' + esc(b.ins.rate) + '</b> = بعد التأمين <b>' + esc(b.j) + '</b> ÷ المعدل <b>' + Math.round(pace * 100) + '%</b> = المتوقع <b>' + esc(b.k) + '</b></div></div>';
+  const b = order.find(x => x.name === tdSel);
+  const ov = tdOv(b), ring = Math.min(Math.round(ov * 100), 100), c = tdCol(ov, pace);
+  let h = '<div class="hero" data-cmp="o:الإجمالي" style="cursor:pointer"><div class="ring" style="--p:' + ring + ';--c:' + c + '"><b>' + esc(b.i || Math.round(ov * 100) + '%') + '</b></div><div class="hs">' +
+    '<div><span>الإجمالي من التارجت</span><b>' + esc(b.i || '—') + '</b></div><div><span>بعد التأمين</span><b>' + esc(b.j || '—') + '</b></div>' +
+    '<div><span>المتوقع آخر الشهر</span><b>' + esc(b.k || '—') + '</b></div><div><span>المعدل لحد النهارده</span><b>' + Math.round(pace * 100) + '%</b></div></div></div>';
+  if (b.ins && b.ins.rate && b.j) h += '<div class="crow"><div class="m" style="line-height:1.9">طريقة الحساب: الإجمالي <b>' + esc(b.i) + '</b> × نسبة التأمين <b>' + esc(b.ins.rate) + '</b> = بعد التأمين <b>' + esc(b.j) + '</b> ÷ المعدل <b>' + Math.round(pace * 100) + '%</b> = المتوقع <b>' + esc(b.k) + '</b></div></div>';
   h += '<div class="sub">النسب</div><div class="kpi c2">' + tdRatios(b).map(x => { const v = tn(x[1]), th = x[2] ? tn(x[2]) : null, col = th != null && v != null ? (v >= th ? 'var(--ok)' : 'var(--bad)') : 'inherit'; return '<div data-cmp="r:' + esc(x[0]) + '" style="cursor:pointer"><b style="color:' + col + '">' + esc(x[1]) + '</b><span>' + esc(x[0]) + (x[2] ? ' · الحد ' + esc(String(x[2]).replace(/^[<>=\s]+/, '')) : '') + '</span></div>'; }).join('') + '</div>' + (b.add ? '<div class="note">إضافي المبيعات: <span class="tag ' + (/^no/i.test(b.add) ? 'warn' : 'ok') + '">' + esc(b.add) + '</span></div>' : '');
   if (b.ins) {
     const ip = b.ins.t > 0 ? b.ins.a / b.ins.t : 0;
     h += '<div class="sub">التأمين</div><div class="crow" data-cmp="c:INCURANSE" style="cursor:pointer"><div class="t"><span><b>INCURANCE</b>' + (b.ins.bonus ? ' <span class="tag warn">' + esc(b.ins.bonus) + '</span>' : '') + '</span><span style="color:' + tdCol(ip, pace) + '">' + Math.round(ip * 100) + '%</span></div>' + tdBar(ip, pace) +
       '<div class="m">' + nf(b.ins.a) + ' / ' + nf(b.ins.t) + ' · متبقي ' + nf(Math.max(b.ins.t - b.ins.a, 0)) + ' · يوميًا ' + nf(b.ins.d) + (b.ins.rate ? ' · نسبة الشيت ' + esc(b.ins.rate) : '') + '</div></div>';
   }
-  h += '<div class="sub">تفاصيل الكاتيجوري</div>' + b.items.filter(x => !/total\s*sales/i.test(x.l)).map(x => {
+  h += '<div class="sub">تفاصيل الكاتيجوري</div>' + b.items.map(x => {
     const p = x.t > 0 ? x.a / x.t : 0;
     return '<div class="crow" data-cmp="c:' + esc(x.l) + '" style="cursor:pointer"><div class="t"><span><b>' + esc(x.l) + '</b>' + (x.w != null ? ' <span class="tag">' + x.w + '%</span>' : '') + '</span><span style="color:' + tdCol(p, pace) + '">' + Math.round(p * 100) + '%</span></div>' + tdBar(p, pace) +
       '<div class="m">' + nf(x.a) + ' / ' + nf(x.t) + ' · متبقي ' + nf(Math.max(x.t - x.a, 0)) + ' · يوميًا ' + nf(x.d) + (x.h && x.h !== '0%' ? ' · قبض ' + esc(x.h) : '') + '</div></div>';
   }).join('');
-  const team = TD.blocks.filter(x => x.code).map(x => ({ x, p: tdTotalPct(x) })).sort((a, z) => z.p - a.p);
-  if (team.length) h += '<div class="sub">ترتيب الفريق (إجمالي المبيعات)</div><div class="crow">' + team.map((o, i) =>
+  const team = TD.blocks.filter(x => x.code).map(x => ({ x, p: tdOv(x) })).sort((a, z) => z.p - a.p);
+  if (team.length) h += '<div class="sub">ترتيب الفريق (الإجمالي من التارجت)</div><div class="crow">' + team.map((o, i) =>
     '<div class="lbrow"><span class="n">' + (i + 1) + '. ' + esc(o.x.name) + '</span>' + tdBar(o.p, pace) + '<span class="p" style="color:' + tdCol(o.p, pace) + '">' + Math.round(o.p * 100) + '%</span></div>').join('') + '</div>';
   $('tdBody').innerHTML = h;
 }
@@ -1589,6 +1595,7 @@ async function openTD() {
 function openCmp(kind, label) {
   const norm = x => String(x).trim().toLowerCase(), pace = tdPace(), isR = kind === 'r', insRe = /incur|insur/i;
   const rows = TD.blocks.map(b => {
+    if (kind === 'o') { const v = tdOv(b); return { b, v, txt: b.i || Math.round(v * 100) + '%', col: tdCol(v, pace), mark: pace, sub: 'بعد التأمين ' + (b.j || '—') + ' · المتوقع ' + (b.k || '—'), pts: null, a: 0, t: 0 }; }
     if (!isR) {
       const it = insRe.test(label) ? (b.ins ? { a: b.ins.a, t: b.ins.t, d: b.ins.d, w: null } : null) : b.items.find(x => norm(x.l) === norm(label));
       if (!it) return null;
