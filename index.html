@@ -116,6 +116,7 @@ button.shutter.danger{animation:pulse 1s infinite}
 .lbrow{display:flex;gap:8px;align-items:center;font-size:14px;margin:8px 0}
 .lbrow .n{flex:0 0 76px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lbrow .tbar{flex:1;margin:0}.lbrow .p{flex:0 0 40px;text-align:end;font-weight:bold}
+.crow.me{border-color:var(--brand)!important;box-shadow:0 0 0 1px var(--brand)}
 /* admin sections */
 #admBox h3{margin:24px 0 8px;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-inline-start:4px solid var(--pri);border-radius:12px;font-size:16px}
 /* light theme */
@@ -280,6 +281,14 @@ html.light #drawer{background:rgba(255,255,255,.88)}
   <div class="chips" id="tdChips" style="margin:6px 0 10px"></div>
   <div id="tdBody"><p class="note">جاري التحميل...</p></div>
   <div class="row"><button id="tdRefresh">تحديث</button><button class="pri" id="tdClose">رجوع</button></div>
+</section>
+
+<!-- Compare category across team -->
+<section id="tcmp" class="modal hide" style="z-index:13">
+  <h1 id="tcTitle"></h1>
+  <p class="note" id="tcNote"></p>
+  <div id="tcBody"></div>
+  <div class="row"><button class="pri" id="tcClose">رجوع</button></div>
 </section>
 
 <!-- Admin report -->
@@ -1544,21 +1553,22 @@ function renderTD() {
   $('tdChips').innerHTML = order.map(b => '<span class="chip' + (b.name === tdSel ? ' on' : '') + '" data-tb="' + esc(b.name) + '">' + esc(tdLabel(b)) + '</span>').join('');
   const b = order.find(x => x.name === tdSel), tot = tdFind(b, /total\s*sales/i) || { t: 0, a: 0, d: 0 };
   const tp = tot.t > 0 ? tot.a / tot.t : 0, ring = Math.min(Math.round(tp * 100), 100), c = tdCol(tp, pace);
-  let h = '<div class="hero"><div class="ring" style="--p:' + ring + ';--c:' + c + '"><b>' + Math.round(tp * 100) + '%</b></div><div class="hs">' +
+  let h = '<div class="hero" data-cmp="c:' + esc(tdFind(b, /total\s*sales/i) ? tdFind(b, /total\s*sales/i).l : 'total sales (V)') + '" style="cursor:pointer"><div class="ring" style="--p:' + ring + ';--c:' + c + '"><b>' + Math.round(tp * 100) + '%</b></div><div class="hs">' +
     '<div><span>المحقق</span><b>' + nf(tot.a) + '</b></div><div><span>التارجت</span><b>' + nf(tot.t) + '</b></div>' +
     '<div><span>المتبقي</span><b>' + nf(Math.max(tot.t - tot.a, 0)) + '</b></div><div><span>المطلوب يوميًا</span><b>' + nf(tot.d) + '</b></div></div></div>';
   h += TD.raw
     ? '<div class="kpi c2"><div><b>' + esc(b.i || '—') + '</b><span>الإجمالي الموزون</span></div><div><b>' + esc(b.k || '—') + '</b><span>توقع نهاية الشهر</span></div></div>'
     : '<div class="kpi"><div><b>' + esc(b.i || '—') + '</b><span>الإجمالي</span></div><div><b>' + esc(b.j || '—') + '</b><span>بعد التأمين</span></div><div><b>' + esc(b.k || '—') + '</b><span>Expected</span></div></div>';
-  h += '<div class="sub">النسب</div><div class="kpi c2">' + tdRatios(b).map(x => { const v = tn(x[1]), th = x[2] ? tn(x[2]) : null, col = th != null && v != null ? (v >= th ? 'var(--ok)' : 'var(--bad)') : 'inherit'; return '<div><b style="color:' + col + '">' + esc(x[1]) + '</b><span>' + esc(x[0]) + (x[2] ? ' · الحد ' + esc(String(x[2]).replace(/^[<>=\s]+/, '')) : '') + '</span></div>'; }).join('') + '</div>' + (b.add ? '<div class="note">إضافي المبيعات: <span class="tag ' + (/^no/i.test(b.add) ? 'warn' : 'ok') + '">' + esc(b.add) + '</span></div>' : '');
+  if (!TD.raw && b.ins && b.ins.rate && b.j) h += '<div class="crow"><div class="m" style="line-height:1.9">طريقة الحساب: الإجمالي <b>' + esc(b.i) + '</b> × نسبة التأمين <b>' + esc(b.ins.rate) + '</b> = بعد التأمين <b>' + esc(b.j) + '</b> ÷ المعدل <b>' + Math.round(pace * 100) + '%</b> = المتوقع <b>' + esc(b.k) + '</b></div></div>';
+  h += '<div class="sub">النسب</div><div class="kpi c2">' + tdRatios(b).map(x => { const v = tn(x[1]), th = x[2] ? tn(x[2]) : null, col = th != null && v != null ? (v >= th ? 'var(--ok)' : 'var(--bad)') : 'inherit'; return '<div data-cmp="r:' + esc(x[0]) + '" style="cursor:pointer"><b style="color:' + col + '">' + esc(x[1]) + '</b><span>' + esc(x[0]) + (x[2] ? ' · الحد ' + esc(String(x[2]).replace(/^[<>=\s]+/, '')) : '') + '</span></div>'; }).join('') + '</div>' + (b.add ? '<div class="note">إضافي المبيعات: <span class="tag ' + (/^no/i.test(b.add) ? 'warn' : 'ok') + '">' + esc(b.add) + '</span></div>' : '');
   if (b.ins) {
     const ip = b.ins.t > 0 ? b.ins.a / b.ins.t : 0;
-    h += '<div class="sub">التأمين</div><div class="crow"><div class="t"><span><b>INCURANCE</b>' + (b.ins.bonus ? ' <span class="tag warn">' + esc(b.ins.bonus) + '</span>' : '') + '</span><span style="color:' + tdCol(ip, pace) + '">' + Math.round(ip * 100) + '%</span></div>' + tdBar(ip, pace) +
+    h += '<div class="sub">التأمين</div><div class="crow" data-cmp="c:INCURANSE" style="cursor:pointer"><div class="t"><span><b>INCURANCE</b>' + (b.ins.bonus ? ' <span class="tag warn">' + esc(b.ins.bonus) + '</span>' : '') + '</span><span style="color:' + tdCol(ip, pace) + '">' + Math.round(ip * 100) + '%</span></div>' + tdBar(ip, pace) +
       '<div class="m">' + nf(b.ins.a) + ' / ' + nf(b.ins.t) + ' · متبقي ' + nf(Math.max(b.ins.t - b.ins.a, 0)) + ' · يوميًا ' + nf(b.ins.d) + (b.ins.rate ? ' · نسبة الشيت ' + esc(b.ins.rate) : '') + '</div></div>';
   }
   h += '<div class="sub">تفاصيل الكاتيجوري</div>' + b.items.filter(x => !/total\s*sales/i.test(x.l)).map(x => {
     const p = x.t > 0 ? x.a / x.t : 0;
-    return '<div class="crow"><div class="t"><span><b>' + esc(x.l) + '</b>' + (x.w != null ? ' <span class="tag">' + x.w + '%</span>' : '') + '</span><span style="color:' + tdCol(p, pace) + '">' + Math.round(p * 100) + '%</span></div>' + tdBar(p, pace) +
+    return '<div class="crow" data-cmp="c:' + esc(x.l) + '" style="cursor:pointer"><div class="t"><span><b>' + esc(x.l) + '</b>' + (x.w != null ? ' <span class="tag">' + x.w + '%</span>' : '') + '</span><span style="color:' + tdCol(p, pace) + '">' + Math.round(p * 100) + '%</span></div>' + tdBar(p, pace) +
       '<div class="m">' + nf(x.a) + ' / ' + nf(x.t) + ' · متبقي ' + nf(Math.max(x.t - x.a, 0)) + ' · يوميًا ' + nf(x.d) + (x.h && x.h !== '0%' ? ' · قبض ' + esc(x.h) : '') + '</div></div>';
   }).join('');
   const team = TD.blocks.filter(x => x.code).map(x => ({ x, p: tdTotalPct(x) })).sort((a, z) => z.p - a.p);
@@ -1575,6 +1585,38 @@ async function openTD() {
     TD = r; renderTD();
   } catch (e) { if (!TD) $('tdBody').innerHTML = '<p class="note">' + esc(e.message) + '</p>'; else toast('فشل التحديث'); }
 }
+/* compare one line (category / ratio) across the team */
+function openCmp(kind, label) {
+  const norm = x => String(x).trim().toLowerCase(), pace = tdPace(), isR = kind === 'r', insRe = /incur|insur/i;
+  const rows = TD.blocks.map(b => {
+    if (!isR) {
+      const it = insRe.test(label) ? (b.ins ? { a: b.ins.a, t: b.ins.t, d: b.ins.d, w: null } : null) : b.items.find(x => norm(x.l) === norm(label));
+      if (!it) return null;
+      const v = it.t > 0 ? it.a / it.t : 0;
+      return { b, v, txt: Math.round(v * 100) + '%', a: it.a || 0, t: it.t || 0, col: tdCol(v, pace), mark: pace,
+        sub: nf(it.a) + ' / ' + nf(it.t) + ' · يوميًا ' + nf(it.d), pts: it.w != null ? it.w * Math.min(v, 1) : null };
+    }
+    const r = tdRatios(b).find(x => norm(x[0]) === norm(label));
+    const v = r ? tn(r[1]) : null; if (v == null) return null;
+    const th = r[2] ? tn(r[2]) : null;
+    return { b, v: v / 100, txt: r[1], col: th != null ? (v >= th ? 'var(--ok)' : 'var(--bad)') : 'var(--brand)', mark: th != null ? th / 100 : null,
+      sub: th != null ? 'الحد ' + String(r[2]).replace(/^[<>=\s]+/, '') : '', pts: null };
+  }).filter(Boolean);
+  $('tcTitle').textContent = label;
+  const br = rows.find(x => !x.b.code), emps = rows.filter(x => x.b.code).sort((a, z) => z.v - a.v);
+  if (!emps.length) { $('tcNote').textContent = ''; $('tcBody').innerHTML = '<p class="note">مفيش بيانات للمقارنة.</p>'; $('tcmp').classList.remove('hide'); return; }
+  const tot = emps.reduce((s, x) => s + x.t, 0), avg = !isR && tot > 0 ? emps.reduce((s, x) => s + x.a, 0) / tot : emps.reduce((s, x) => s + x.v, 0) / emps.length;
+  const mi = emps.findIndex(x => x.b.code === emp);
+  $('tcNote').textContent = 'متوسط الفريق: ' + Math.round(avg * 100) + '%' + (mi >= 0 ? ' · ترتيبك ' + (mi + 1) + ' من ' + emps.length + ' · ' + (emps[mi].v >= avg ? 'فوق' : 'تحت') + ' المتوسط بـ ' + Math.abs(Math.round((emps[mi].v - avg) * 100)) + ' نقطة' : '');
+  const row = (x, rank) => '<div class="crow' + (x.b.code === emp ? ' me' : '') + '"><div class="t"><span><b>' + (rank ? rank + '. ' : '') + esc(x.b.code ? x.b.name : 'الفرع') + '</b>' + (x.b.code === emp ? ' <span class="tag ok">أنا</span>' : '') + '</span><span style="color:' + x.col + '">' + esc(x.txt) + '</span></div>' +
+    '<div class="tbar"><i style="width:' + Math.min(x.v * 100, 100) + '%;background:' + x.col + '"></i>' + (x.mark != null ? '<u style="inset-inline-start:' + Math.min(x.mark * 100, 100) + '%"></u>' : '') + '</div>' +
+    '<div class="m">' + esc(x.sub) + (x.pts != null ? ' · ساهم بـ ' + x.pts.toFixed(1) + ' نقطة من الإجمالي' : '') + '</div></div>';
+  $('tcBody').innerHTML = (br ? row(br, 0) : '') + emps.map((x, i) => row(x, i + 1)).join('');
+  $('tcmp').classList.remove('hide');
+}
+$('tdBody').addEventListener('click', e => { const c = e.target.closest('[data-cmp]'); if (!c) return; const i = c.dataset.cmp.indexOf(':'); openCmp(c.dataset.cmp.slice(0, i), c.dataset.cmp.slice(i + 1)); });
+$('tcClose').onclick = () => $('tcmp').classList.add('hide');
+
 $('tdBtn').onclick = openTD;
 $('tdRefresh').onclick = openTD;
 $('tdClose').onclick = () => $('tdash').classList.add('hide');
