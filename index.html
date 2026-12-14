@@ -106,40 +106,58 @@ html.light .it,html.light .kpi div,html.light .ovr{box-shadow:0 1px 3px rgba(0,0
 html.light #chgCat{color:#16789f!important}
 html.light button.shutter{box-shadow:0 0 0 4px var(--bg),0 0 0 7px #111827,0 8px 20px rgba(31,155,204,.3)}
 html.light .kpi .g b{color:#15803d}html.light .kpi .w b{color:#b45309}html.light .kpi .r b{color:#b91c1c}
-/* ====== glass / translucent look + outline icons ====== */
-:root{--glass:rgba(255,255,255,.07);--glass2:rgba(255,255,255,.12);--glass-b:rgba(255,255,255,.17);--blob1:rgba(41,168,217,.34);--blob2:rgba(139,197,63,.22)}
-html{background:radial-gradient(circle at 12% 6%,var(--blob1),transparent 46%),radial-gradient(circle at 92% 92%,var(--blob2),transparent 46%),var(--bg);background-attachment:fixed;min-height:100%}
-body{background:transparent}
-.modal{background:radial-gradient(circle at 12% 6%,var(--blob1),transparent 46%),radial-gradient(circle at 92% 92%,var(--blob2),transparent 46%),var(--bg)}
-.ic{display:inline-block;width:1.2em;height:1.2em;vertical-align:-.2em;margin-inline-end:7px;flex:0 0 auto}
-button .ic,.chip .ic,a .ic{margin-inline-end:6px}
-.srow .side span .ic{width:24px;height:24px;margin:0}
-button.shutter .ic{width:38px;height:38px;margin:0}
-#admBox h3 .ic,h1 .ic{width:1.1em;height:1.1em}
-button,input[type=text],input[type=password],input[type=number],select,input[type=file],#res,.rule,.kpi div,.ovr,details.grp,.chip,.pc,#admBox h3{background:var(--glass);border:1px solid var(--glass-b);-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 6px 18px rgba(0,0,0,.18)}
-button{display:inline-flex;align-items:center;justify-content:center;gap:0}
-button.pri,button.on,.rule.on,.chip.on{background:linear-gradient(135deg,rgba(41,168,217,.82),rgba(22,120,159,.82));border-color:rgba(255,255,255,.28);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 6px 18px rgba(31,155,204,.35)}
-button.danger{background:linear-gradient(135deg,rgba(239,68,68,.82),rgba(185,28,28,.82));border-color:rgba(255,255,255,.25);color:#fff}
-button.upl{background:linear-gradient(135deg,rgba(139,197,63,.30),rgba(41,168,217,.28));border-color:rgba(139,197,63,.55)}
-.srow .side{flex-direction:column}
-.it{background:var(--glass);border:1px solid var(--glass-b);border-inline-start-width:5px}
-.it.dim{opacity:.45}
-.pc.ok{background:rgba(99,160,24,.55)}
-.tag{background:var(--glass2)}
-.brand{background:rgba(255,255,255,.94);border:1px solid rgba(255,255,255,.6)}
-.cam{border-color:var(--glass-b)}
-button.shutter{box-shadow:0 0 0 3px rgba(255,255,255,.16),0 0 0 6px rgba(255,255,255,.5),0 10px 26px rgba(31,155,204,.5)}
-button.shutter.danger{animation:pulseG 1s infinite}
-@keyframes pulseG{0%,100%{box-shadow:0 0 0 3px rgba(255,255,255,.16),0 0 0 6px rgba(255,255,255,.5)}50%{box-shadow:0 0 0 3px rgba(255,255,255,.16),0 0 0 11px rgba(255,255,255,.3)}}
-html.light{--glass:rgba(255,255,255,.58);--glass2:rgba(255,255,255,.75);--glass-b:rgba(255,255,255,.9);--blob1:rgba(41,168,217,.28);--blob2:rgba(139,197,63,.24)}
-html.light button,html.light input[type=text],html.light input[type=password],html.light input[type=number],html.light select,html.light input[type=file],html.light #res,html.light .rule,html.light .kpi div,html.light .ovr,html.light details.grp,html.light .chip,html.light .pc,html.light #admBox h3{box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 4px 14px rgba(31,80,120,.10)}
-html.light button.pri,html.light button.on,html.light .rule.on,html.light .chip.on,html.light button.danger{color:#fff}
-html.light button.upl{background:linear-gradient(135deg,rgba(139,197,63,.35),rgba(41,168,217,.28))}
-html.light button.shutter{box-shadow:0 0 0 3px rgba(255,255,255,.7),0 0 0 6px #111827,0 10px 26px rgba(31,155,204,.35)}
-@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){button,input[type=text],input[type=password],input[type=number],select,input[type=file],#res,.rule,.kpi div,.ovr,details.grp,.chip,.pc,#admBox h3{background:var(--card)}}
+
+/* ===== Glass design (translucent cards + outline icons) ===== */
+:root{--glass:rgba(255,255,255,.065);--glass2:rgba(255,255,255,.11);--gline:rgba(255,255,255,.15);--gshadow:0 8px 28px rgba(0,0,0,.28);--fx1:rgba(41,168,217,.30);--fx2:rgba(139,197,63,.20)}
+html{background:var(--bg);min-height:100%}
+body{background:transparent!important}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(760px 480px at 88% -8%,var(--fx1),transparent 62%),radial-gradient(640px 460px at -12% 108%,var(--fx2),transparent 60%)}
+.modal{background:radial-gradient(760px 480px at 88% -8%,var(--fx1),transparent 62%),radial-gradient(640px 460px at -12% 108%,var(--fx2),transparent 60%),var(--bg)}
+.ic{width:1.2em;height:1.2em;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.22em;margin-inline-end:.45em;flex:0 0 auto}
+h1 .ic,h3 .ic{width:1.1em;height:1.1em;color:var(--brand)}
+.glassy,input[type=text],input[type=password],input[type=number],select,input[type=file],button,.chip,.pc,#res,.it,.ovr,.kpi div,details.grp,.rule,#admBox h3{-webkit-backdrop-filter:blur(14px) saturate(150%);backdrop-filter:blur(14px) saturate(150%)}
+input[type=text],input[type=password],input[type=number],select,input[type=file]{background:var(--glass);border:1px solid var(--gline);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+button{background:var(--glass2);border:1px solid var(--gline);box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 4px 14px rgba(0,0,0,.18);display:inline-flex;align-items:center;justify-content:center;text-align:center}
+button.pri,button.on{background:linear-gradient(135deg,rgba(41,168,217,.92),rgba(22,120,159,.92));border:1px solid rgba(255,255,255,.28);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 6px 20px rgba(31,155,204,.38)}
+button.danger{background:linear-gradient(135deg,rgba(239,68,68,.88),rgba(185,28,28,.88));border:1px solid rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 6px 18px rgba(239,68,68,.3)}
+.chip{background:var(--glass2);border-color:var(--gline)}
+.chip.on{background:linear-gradient(135deg,rgba(41,168,217,.9),rgba(22,120,159,.9));border-color:rgba(255,255,255,.28)}
+#res,.it,.ovr,.kpi div,details.grp,#admBox h3{background:var(--glass);border-color:var(--gline);box-shadow:var(--gshadow),inset 0 1px 0 rgba(255,255,255,.07)}
+.pc{background:var(--glass2);border-color:var(--gline)}
+.pc.ok{background:rgba(124,184,47,.38);border:1px solid rgba(124,184,47,.6)}
+.rule{background:var(--glass);border-color:var(--gline);box-shadow:var(--gshadow),inset 0 1px 0 rgba(255,255,255,.07)}
+.rule.on{background:linear-gradient(135deg,rgba(41,168,217,.42),rgba(139,197,63,.26));border:1px solid rgba(255,255,255,.4);box-shadow:0 0 0 1px rgba(41,168,217,.35),0 8px 26px rgba(31,155,204,.28)}
+.rule.done{outline:0;border-color:rgba(124,184,47,.7)}
+.cam{border:1px solid var(--gline);box-shadow:var(--gshadow)}
+.brand{background:#fff;border:1px solid rgba(255,255,255,.6);box-shadow:0 10px 30px rgba(0,0,0,.28)}
+.brand img{max-height:96px}
+.pbar{background:rgba(255,255,255,.14)}
+.srow .side{flex-direction:column;gap:6px}
+.srow .side .ic{width:26px;height:26px;margin:0}
+button.shutter{background:linear-gradient(135deg,rgba(41,168,217,.95),rgba(22,120,159,.95));border:1px solid rgba(255,255,255,.35)}
+button.shutter.danger{background:linear-gradient(135deg,rgba(239,68,68,.95),rgba(185,28,28,.95))}
+button.shutter .ic{width:38px;height:38px;margin:0;stroke-width:1.7}
+.toast{backdrop-filter:blur(10px)}
+#overBox{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:60;width:min(86vw,360px);padding:22px 18px;border-radius:22px;text-align:center;pointer-events:none;background:linear-gradient(135deg,rgba(217,119,6,.95),rgba(180,83,9,.95));color:#fff;border:1px solid rgba(255,255,255,.4);box-shadow:0 18px 60px rgba(0,0,0,.55),0 0 0 6px rgba(245,158,11,.25);display:flex;flex-direction:column;gap:8px;align-items:center;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);animation:obp .22s ease-out}
+#overBox.hide{display:none}
+#overBox .ob-ic .ic{width:54px;height:54px;margin:0;stroke-width:1.8}
+#overBox b{font-size:26px;line-height:1.2}
+#overBox span{font-size:17px;word-break:break-word}
+#overBox small{font-size:15px;font-weight:700;opacity:.95}
+@keyframes obp{from{transform:translate(-50%,-50%) scale(.9);opacity:.2}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
+/* light theme: frosted white glass */
+html.light{--glass:rgba(255,255,255,.62);--glass2:rgba(255,255,255,.82);--gline:rgba(15,23,42,.10);--gshadow:0 6px 22px rgba(15,23,42,.08);--fx1:rgba(41,168,217,.20);--fx2:rgba(139,197,63,.16)}
+html.light button{box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 3px 10px rgba(15,23,42,.08)}
+html.light button.pri,html.light button.on,html.light button.danger,html.light button.shutter,html.light .chip.on{color:#fff}
+html.light .rule.on{color:#0f172a}
+html.light .pbar{background:rgba(15,23,42,.10)}
+html.light .brand{box-shadow:0 6px 20px rgba(15,23,42,.12);border-color:rgba(15,23,42,.08)}
+html.light .pc.ok{color:#14532d;background:rgba(124,184,47,.3)}
+.rule.top{border-color:rgba(245,158,11,.75);box-shadow:0 0 0 1px rgba(245,158,11,.3),var(--gshadow)}
 </style>
 </head>
 <body>
+<div id="overBox" class="hide" role="alert"><div class="ob-ic"></div><b id="overTitle"></b><span id="overTxt"></span><small>حطّه على جنب لحد المراجعة</small></div>
 <div id="toast" class="toast hide"></div>
 
 <!-- Login -->
@@ -151,9 +169,9 @@ html.light button.shutter{box-shadow:0 0 0 3px rgba(255,255,255,.7),0 0 0 6px #1
   <input id="empIn" type="text" inputmode="text" autocomplete="off" placeholder="رقم الموظف">
   <input id="empPin" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN الموظف" style="margin-top:8px">
   <div class="row"><button class="pri" id="goBtn">دخول</button></div>
-  <div class="row"><button id="installBtn" class="pri hide"><i class="ic" data-i="download"></i>تثبيت التطبيق على الموبايل</button></div>
+  <div class="row"><button id="installBtn" class="pri hide"><i data-ic="download"></i>تثبيت التطبيق على الموبايل</button></div>
   <p id="iosHint" class="note hide">للتثبيت على الآيفون: افتح الرابط في Safari، اضغط زرار المشاركة (Share) ثم "إضافة إلى الشاشة الرئيسية" (Add to Home Screen).</p>
-  <div class="row"><button id="adminBtn0">أدمن</button><button id="themeBtn0"><i class="ic" data-i="sun"></i>وضع فاتح</button></div>
+  <div class="row"><button id="adminBtn0">أدمن</button><button id="themeBtn0"></button></div>
   <p id="loginMsg" class="note"></p>
   <div class="credit">نظام جرد المخزون · Dream 2000<br>تصميم وتطوير: <b>Abdallah Mohamed</b></div>
 </section>
@@ -163,7 +181,7 @@ html.light button.shutter{box-shadow:0 0 0 3px rgba(255,255,255,.7),0 0 0 6px #1
   <div class="brand sm"><img class="logoImg" alt="Dream 2000"></div>
   <h1 id="pickDay"></h1>
   <p class="note" id="pickNote"></p>
-  <div class="row"><button id="stkBtn" class="upl"><i class="ic" data-i="upload"></i>رفع / تحديث شيت الاستوك</button></div>
+  <div class="row"><button id="stkBtn"><i data-ic="upload"></i>رفع / تحديث شيت الاستوك</button></div>
   <p class="note">اختار اللي هتجرده (واحد أو أكتر):</p>
   <div id="pickList"></div>
   <div class="row"><button id="pickAll">الكل</button><button class="pri" id="pickGo">ابدأ الجرد</button></div>
@@ -173,7 +191,7 @@ html.light button.shutter{box-shadow:0 0 0 3px rgba(255,255,255,.7),0 0 0 6px #1
 <!-- Main -->
 <section id="main" class="hide">
   <div class="bar">
-    <span>الموظف: <b id="empLbl"></b> · <a href="#" id="outBtn" style="color:var(--mut)">خروج</a> · <a href="#" id="themeBtn" style="color:var(--mut)"><i class="ic" data-i="sun"></i>وضع فاتح</a></span>
+    <span>الموظف: <b id="empLbl"></b> · <a href="#" id="outBtn" style="color:var(--mut)">خروج</a> · <a href="#" id="themeBtn" style="color:var(--mut)"></a></span>
     <span id="syncLbl"></span>
   </div>
   <div class="note"><span id="scopeLbl"></span> · <a href="#" id="chgCat" style="color:#6cc7ec">غيّر</a></div>
@@ -186,15 +204,15 @@ html.light button.shutter{box-shadow:0 0 0 3px rgba(255,255,255,.7),0 0 0 6px #1
     <div id="flash"></div>
   </div>
   <div class="srow">
-    <button id="undoBtn" class="danger side"><span><i class="ic" data-i="undo"></i></span>رجوع</button>
-    <button id="scanBtn" class="shutter pri" aria-label="مسح"><i class="ic" data-i="camera"></i></button>
-    <button id="againBtn" class="side"><span><i class="ic" data-i="repeat"></i></span>تكرار</button>
+    <button id="undoBtn" class="danger side"><i data-ic="undo"></i>رجوع</button>
+    <button id="scanBtn" class="shutter pri" aria-label="مسح"><i data-ic="camera"></i></button>
+    <button id="againBtn" class="side"><i data-ic="repeat"></i>تكرار</button>
   </div>
   <div class="row">
     <button id="camBtn">إيقاف الكاميرا</button>
-    <button id="torchBtn">كشاف</button>
+    <button id="torchBtn"><i data-ic="zap"></i>كشاف</button>
   </div>
-  <div class="row"><button id="ocrBtn"><i class="ic" data-i="hash"></i>اقرأ الرقم المطبوع بالكاميرا (لو الباركود تالف)</button></div>
+  <div class="row"><button id="ocrBtn"><i data-ic="hash"></i>اقرأ الرقم المطبوع بالكاميرا (لو الباركود تالف)</button></div>
 
   <div id="res"><span class="note">وجّه الكاميرا على الباركود</span></div>
 
@@ -205,7 +223,7 @@ html.light button.shutter{box-shadow:0 0 0 3px rgba(255,255,255,.7),0 0 0 6px #1
     <button id="keepBtn">ثبّت الكمية</button>
   </div>
 
-  <div class="row"><button id="srBtn"><i class="ic" data-i="search"></i>بحث بالاسم / الرقم المطبوع (لو الباركود بايظ)</button></div>
+  <div class="row"><button id="srBtn"><i data-ic="search"></i>بحث بالاسم / الرقم المطبوع (لو الباركود بايظ)</button></div>
   <div class="row">
     <input id="manual" type="text" autocomplete="off" placeholder="اكتب الكود/السيريال واضغط Enter">
     <button id="addBtn" style="flex:0 0 auto">+</button>
@@ -226,7 +244,7 @@ html.light button.shutter{box-shadow:0 0 0 3px rgba(255,255,255,.7),0 0 0 6px #1
 
 <!-- Search by name -->
 <section id="srch" class="modal hide" style="z-index:11">
-  <h1><i class="ic" data-i="search"></i>بحث عن صنف</h1>
+  <h1><i data-ic="search"></i>بحث عن صنف</h1>
   <p class="note">اكتب جزء من الاسم أو الكود أو آخر أرقام السيريال المطبوعة. ممكن أكتر من كلمة (مثال: A15 128).</p>
   <input id="srQ" type="text" autocomplete="off" placeholder="اسم / كود / سيريال">
   <div id="srMsg" class="note"></div>
@@ -250,10 +268,41 @@ html.light button.shutter{box-shadow:0 0 0 3px rgba(255,255,255,.7),0 0 0 6px #1
   <div id="repBody"></div>
   <div class="row"><button class="pri" id="repCopy">نسخ ملخص (واتساب)</button><button id="repCopyFull">نسخ تفصيلي</button></div>
   <div class="row"><button id="repWa">فتح في واتساب</button><button id="repClose">رجوع</button></div>
+<div class="row"><button class="pri" id="repRv"><i data-ic="edit"></i>مراجعة وتعديل</button></div>
   <p id="repMsg" class="note"></p>
 </section>
 
 <!-- Admin -->
+<section id="rv" class="modal hide" style="z-index:13">
+  <h1><i data-ic="edit"></i>مراجعة وتعديل</h1>
+  <div class="chips" id="rvTabs"><span class="chip on" data-rt="scans">السكانات</span><span class="chip" data-rt="log">تقرير المراجعة</span></div>
+  <div id="rvScans">
+    <p class="note">ابحث بكود الصنف أو السيريال أو الوصف أو رقم الموظف. أي تعديل بيتسجل في تقرير المراجعة.</p>
+    <div class="row"><input id="rvQ" type="text" autocomplete="off" placeholder="كود / سيريال / وصف / رقم موظف"><button class="pri" id="rvGo" style="flex:0 0 auto"><i data-ic="search"></i>بحث</button></div>
+    <div id="rvList"></div>
+  </div>
+  <div id="rvLog" class="hide">
+    <div class="chips" id="rvPeriod"></div>
+    <div class="chips" id="rvType" style="margin-top:6px"></div>
+    <div id="rvSum"></div>
+    <div id="rvLogList"></div>
+    <div class="row"><button id="rvCopy"><i data-ic="copy"></i>نسخ</button><button id="rvWa"><i data-ic="send"></i>واتساب</button></div>
+  </div>
+  <p class="note" id="rvMsg"></p>
+  <div class="row"><button id="rvBack">رجوع</button></div>
+</section>
+<section id="rvAct" class="modal hide" style="z-index:14">
+  <h1 id="raTitle"></h1>
+  <p class="note" id="raInfo"></p>
+  <div id="raItemRow" class="row"><input id="raItem" type="text" autocomplete="off" dir="ltr" placeholder="كود الصنف"></div>
+  <div id="raQtyRow" class="row"><input id="raQty" type="number" inputmode="numeric" min="1" placeholder="الكمية"></div>
+  <div id="raSerRow" class="row"><input id="raSer" type="text" autocomplete="off" dir="ltr" placeholder="السيريال (لو الصنف بسيريال)"></div>
+  <p class="note">السبب (اختياري):</p>
+  <div class="chips" id="raReasons"></div>
+  <div class="row"><input id="raNote" type="text" autocomplete="off" placeholder="ملاحظة (اختياري)"></div>
+  <p class="note" id="raMsg"></p>
+  <div class="row"><button id="raGo" class="pri">تأكيد</button><button id="raCancel">إلغاء</button></div>
+</section>
 <section id="admin" class="modal hide">
   <div class="brand sm"><img class="logoImg" alt="Dream 2000"></div>
   <h1>الأدمن</h1>
@@ -263,11 +312,11 @@ html.light button.shutter{box-shadow:0 0 0 3px rgba(255,255,255,.7),0 0 0 6px #1
     <div class="row"><button class="pri" id="pinOk">فتح</button><button id="admClose0">رجوع</button></div>
   </div>
   <div id="admBox" class="hide">
-    <h3><i class="ic" data-i="chart"></i>تقرير الجرد</h3>
+    <h3><i data-ic="chart"></i>تقرير الجرد</h3>
     <p class="note">عجز / زيادة / لم يُجرد حسب التصنيف، مع نسخ جاهز للواتساب.</p>
     <div class="row"><select id="selRepDay" aria-label="يوم التقرير"></select><button class="pri" id="repBtn" style="flex:0 0 auto">عرض التقرير</button></div>
 
-    <h3><i class="ic" data-i="alert"></i>جرد شامل طارئ (الفرع كله)</h3>
+    <h3><i data-ic="alert"></i>جرد شامل طارئ (الفرع كله)</h3>
     <p class="note" id="modeNote"></p>
     <div class="row"><button class="danger" id="fullStart">بدء جرد شامل للفرع</button></div>
     <div class="row"><button class="pri hide" id="fullEnd">إنهاء الجرد الشامل وحفظه في History</button></div>
@@ -306,7 +355,7 @@ html.light button.shutter{box-shadow:0 0 0 3px rgba(255,255,255,.7),0 0 0 6px #1
     <h3>6) الموظفين</h3>
     <div id="empList"></div>
     <div class="row"><input id="eId" type="text" autocomplete="off" placeholder="رقم الموظف"><input id="eName" type="text" autocomplete="off" placeholder="الاسم"></div>
-    <div class="row"><select id="eBr" class="hide" aria-label="الفرع"></select><select id="eRole" aria-label="الدور"><option value="staff">موظف جرد</option><option value="stock">مسؤول استوك</option><option value="supervisor">Supervisor (مراقب كل الفروع)</option></select></div>
+    <div class="row"><select id="eBr" class="hide" aria-label="الفرع"></select><select id="eRole" aria-label="الدور"><option value="staff">موظف جرد</option><option value="stock">مسؤول استوك (زي الموظف، الرفع متاح لكل الموظفين)</option><option value="supervisor">Supervisor (مراقب كل الفروع)</option></select></div>
     <div class="row"><input id="ePin" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN (4 إلى 8 أرقام)"><button class="pri" id="eSave" style="flex:0 0 auto">حفظ</button></div>
     <p class="note">لتعديل موظف اضغط عليه. سيب الـ PIN فاضي لو مش عايز تغيّره. تغيير الـ PIN أو الإيقاف بيفصل جلسته فورًا.</p>
 
@@ -319,6 +368,20 @@ html.light button.shutter{box-shadow:0 0 0 3px rgba(255,255,255,.7),0 0 0 6px #1
       <div class="row"><input id="bSheet" type="text" autocomplete="off" placeholder="رابط شيت الفرع"><button class="pri" id="bAdd" style="flex:0 0 auto">إضافة</button></div>
       <p class="note">PIN أدمن الفرع (مدير الفرع يدخل بيه على فرعه بس):</p>
       <div class="row"><select id="bPinBr"></select><input id="bPin" type="password" inputmode="numeric" autocomplete="off" placeholder="6 إلى 12 رقم"><button id="bPinBtn" style="flex:0 0 auto">تعيين</button></div>
+      <h3>9) أرقام واتساب مديري الفروع</h3>
+      <p class="note">بتتستخدم في زرار "إرسال التقارير بالواتساب" في شاشة الـ Supervisor (ببلاش ومن غير إرسال تلقائي). اكتب الرقم بكود الدولة (مثال 201001234567) أو 01001234567. أكتر من رقم بفاصلة (5 بحد أقصى).</p>
+      <div id="waList"></div>
+      <h3>10) شيت التحكم الخاص (فصل بيانات الفروع)</h3>
+      <p class="note" id="ctlNote"></p>
+      <div id="ctlMove" class="hide">
+        <p class="note">الموظفين (بالـ PIN) وملخص كل الفروع وسجل العمليات متخزنين دلوقتي في شيت السيوف، فأي حد بيفتحه يقدر يشوفهم. اعمل Google Sheet جديد فاضي بحسابك وماتشاركوش مع حد، والصق رابطه هنا.</p>
+        <input id="ctlUrl" type="text" autocomplete="off" dir="ltr" placeholder="رابط الشيت الجديد الفاضي">
+        <div class="row"><button class="pri" id="ctlMoveBtn">نقل الموظفين والملخص للشيت الخاص</button></div>
+      </div>
+      <div id="ctlClean" class="hide">
+        <p class="note">اتنقل. افتح الشيت الجديد وتأكد إن تاب Employees فيه كل الموظفين، وبعدين امسح النسخ القديمة من شيت السيوف.</p>
+        <div class="row"><button class="danger" id="ctlCleanBtn">مسح النسخ القديمة من شيت السيوف</button></div>
+      </div>
     </div>
     <div class="row"><button id="admClose">رجوع</button></div>
   </div>
@@ -328,7 +391,7 @@ html.light button.shutter{box-shadow:0 0 0 3px rgba(255,255,255,.7),0 0 0 6px #1
 
 <!-- Stock upload (stock keeper) -->
 <section id="stkUp" class="modal hide" style="z-index:11">
-  <h1><i class="ic" data-i="box"></i>رفع شيت الاستوك</h1>
+  <h1><i data-ic="package"></i>رفع شيت الاستوك</h1>
   <p class="note" id="stkNote"></p>
   <input id="stkFile" type="file" accept=".xlsx,.xls">
   <div class="row"><button class="pri" id="stkGo">رفع واستيراد</button><button id="stkClose">رجوع</button></div>
@@ -338,9 +401,14 @@ html.light button.shutter{box-shadow:0 0 0 3px rgba(255,255,255,.7),0 0 0 6px #1
 <!-- Supervisor (read-only, all branches) -->
 <section id="sup" class="hide">
   <div class="brand sm"><img class="logoImg" alt="Dream 2000"></div>
-  <h1><i class="ic" data-i="eye"></i>Supervisor</h1>
+  <h1><i data-ic="eye"></i>Supervisor</h1>
   <p class="note">متابعة الجرد في كل الفروع (قراءة فقط). اضغط على فرع لعرض تقريره.</p>
-  <div class="row"><select id="supDay" aria-label="اليوم"></select><button class="pri" id="supRefresh" style="flex:0 0 auto">تحديث الملخص</button></div>
+  <div class="row"><select id="supDay" aria-label="اليوم"></select><button class="pri" id="supRefresh" style="flex:0 0 auto">تحديث الآن</button></div>
+  <div id="supKpi"></div>
+  <div class="row"><button id="supSendBtn"><i data-ic="send"></i>إرسال التقارير بالواتساب</button></div>
+  <div id="supSendBox" class="hide"></div>
+  <div class="note">رتّب الفروع حسب:</div>
+  <div class="chips" id="supSort" style="margin:6px 0 10px"></div>
   <div id="supBody"></div>
   <div class="row"><button id="supOut">خروج</button></div>
   <p id="supMsg" class="note"></p>
@@ -353,27 +421,33 @@ const API_URL = 'https://script.google.com/macros/s/AKfycbzsFf32uhyuCmASc77gbTOO
 
 /* ====== helpers ====== */
 const $ = id => document.getElementById(id);
-/* ====== outline icons (stroke = currentColor, so they follow the button color) ====== */
+/* ====== outline icons (glass style) ====== */
 const ICONS = {
-  box: '<path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5M12 13v8"/>',
-  upload: '<path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 20h16"/>',
-  download: '<path d="M12 4v12M7 11l5 5 5-5"/><path d="M4 20h16"/>',
-  camera: '<path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/>',
+  camera: '<path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/>',
   stop: '<rect x="6" y="6" width="12" height="12" rx="2.5"/>',
-  undo: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
-  repeat: '<path d="M17 2l4 4-4 4"/><path d="M3 11V9a3 3 0 0 1 3-3h15"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a3 3 0 0 1-3 3H3"/>',
-  search: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>',
-  hash: '<path d="M4 9h16M4 15h16M10 3L8 21M16 3l-2 18"/>',
-  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
-  moon: '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>',
-  volume: '<path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>',
-  mute: '<path d="M11 5L6 9H3v6h3l5 4V5z"/><path d="M22 9l-6 6M16 9l6 6"/>',
-  chart: '<path d="M4 20V11M10 20V4M16 20v-6M22 20H2"/>',
-  alert: '<path d="M12 3l10 18H2L12 3z"/><path d="M12 10v5M12 18h.01"/>',
-  eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'
+  undo: '<polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>',
+  repeat: '<polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>',
+  search: '<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>',
+  upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>',
+  download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
+  package: '<line x1="16.5" y1="9.4" x2="7.5" y2="4.21"/><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>',
+  hash: '<line x1="4" y1="9" x2="20" y2="9"/><line x1="4" y1="15" x2="20" y2="15"/><line x1="10" y1="3" x2="8" y2="21"/><line x1="16" y1="3" x2="14" y2="21"/>',
+  sun: '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>',
+  moon: '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>',
+  vol: '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>',
+  volx: '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>',
+  send: '<line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>',
+  copy: '<rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+  edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>',
+  ban: '<circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/>',
+  plus: '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
+  refresh: '<polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>',
+  zap: '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
+  eye: '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>',
+  chart: '<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>',
+  alert: '<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>'
 };
-function ico(n) { return '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[n] || '') + '</svg>'; }
-document.querySelectorAll('i.ic').forEach(el => { el.outerHTML = ico(el.dataset.i); });
+const ic = n => '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[n] || '') + '</svg>';
 const LS = {
   get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -499,7 +573,7 @@ function resolve(type, value) {
 }
 
 /* ====== progress (per category) ====== */
-let srvDone = {}, localDone = {}, progAt = '', progT = null, remKeys = [];
+let srvDone = {}, localDone = {}, progAt = '', progT = null, remKeys = [], rcMap = {};
 const isDone = k => !!(srvDone[k] || localDone[k]);
 const selRules = () => { const s = cat.rules.filter(r => myRules.indexOf(ruleKey(r)) >= 0); return s.length ? s : cat.rules; };
 let unitCache = {}, unitCacheFor = null;
@@ -541,11 +615,19 @@ function lookupKey(type, value) {
   if (!item || (!ser && item.s.length)) return null;
   return item.i.toUpperCase() + '|' + (ser ? ser.s.toUpperCase() : '');
 }
+// السيريالات اللي اتشالت من السيرفر (تجاهل / إعادة جرد) تتشال من ذاكرة الجهاز عشان تقدر تتعد تاني
+function reconcileSeen() {
+  const srv = {}, pend = {}, now = Date.now(); let ch = false;
+  Object.keys(srvDone).forEach(k => { srv[k.split('|')[1] || ''] = 1; });
+  queue.forEach(q => { pend[String(q.value).toUpperCase()] = 1; });
+  Object.keys(seenSerials).forEach(s => { if (!srv[s] && !pend[s] && now - (Number(seenSerials[s]) || 0) > 90000) { delete seenSerials[s]; ch = true; } });
+  if (ch) LS.set('seenSerials', seenSerials);
+}
 async function loadProgress() {
   if (!isValidCat(cat)) return;
   try {
     const p = await apiRead({ action: 'progress' });
-    if (p && p.ok && Array.isArray(p.keys)) { srvDone = {}; p.keys.forEach(k => { srvDone[k] = 1; }); progAt = p.at || ''; if (p.res) resMap = p.res; }
+    if (p && p.ok && Array.isArray(p.keys)) { srvDone = {}; p.keys.forEach(k => { srvDone[k] = 1; }); progAt = p.at || ''; if (p.res) resMap = p.res; rcMap = p.rc || {}; reconcileSeen(); }
   } catch (e) { /* offline: keep what we have */ }
   localDone = {};
   queue.forEach(q => { const k = lookupKey(q.type, q.value); if (k) localDone[k] = 1; });
@@ -631,7 +713,7 @@ function checkComplete() {
 }
 /* ====== theme ====== */
 function applyTheme() {
-  const l = LS.get('light', false), t = ico(l ? 'moon' : 'sun') + (l ? 'وضع داكن' : 'وضع فاتح');
+  const l = LS.get('light', false), t = l ? ic('moon') + 'وضع داكن' : ic('sun') + 'وضع فاتح';
   document.documentElement.classList.toggle('light', l);
   $('themeBtn').innerHTML = t; $('themeBtn0').innerHTML = t;
   const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = l ? '#f1f6f9' : '#0d141c';
@@ -642,7 +724,7 @@ $('themeBtn').onclick = flipTheme; $('themeBtn0').onclick = flipTheme;
 let remByBrand = LS.get('remByBrand', false);
 const brandOf = it => (it.b && String(it.b).trim()) || 'بدون براند';
 function remRows(l) {
-  const row = x => '<div class="it warn"><div class="v">' + esc(x.it.d) + '</div><div class="m">' + esc(x.it.i) + (x.s ? ' · سيريال: ' + esc(x.s) : '') + '</div></div>';
+  const row = x => '<div class="it warn"><div class="v">' + esc(x.it.d) + (rcMap[x.it.i.toUpperCase()] ? ' <span class="tag warn">إعادة جرد</span>' : '') + '</div><div class="m">' + esc(x.it.i) + (x.s ? ' · سيريال: ' + esc(x.s) : '') + '</div></div>';
   if (!remByBrand) return l.map(row).join('');
   const cnt = {}; l.forEach(x => { const b = brandOf(x.it); cnt[b] = (cnt[b] || 0) + 1; });
   let out = '', cur = null;
@@ -681,11 +763,23 @@ function feedback(kind) {
   if (soundOn) (SND[kind] || SND[''])();
 }
 function renderSnd() {
-  $('sndBtn').innerHTML = ico(soundOn ? 'volume' : 'mute') + (soundOn ? 'الصوت شغال' : 'الصوت مقفول');
+  $('sndBtn').innerHTML = soundOn ? ic('vol') + 'الصوت شغال' : ic('volx') + 'الصوت مقفول';
   $('sndBtn').classList.toggle('on', soundOn);
 }
 $('sndBtn').onclick = () => { soundOn = !soundOn; LS.set('soundOn', soundOn); renderSnd(); if (soundOn) SND[''](); };
 renderSnd();
+
+/* ====== excess-item alert (big message in the middle, auto-hides, with a warning sound) ====== */
+SND.over = () => { tone(880, 0, 0.12, 'square', 0.55); tone(660, 0.16, 0.12, 'square', 0.55); tone(440, 0.32, 0.3, 'square', 0.55); };
+let overT = null;
+function showOver(title, txt, withSound) {
+  const b = $('overBox');
+  $('overTitle').textContent = title; $('overTxt').textContent = txt || '';
+  b.querySelector('.ob-ic').innerHTML = ic('alert');
+  b.classList.remove('hide'); b.style.animation = 'none'; void b.offsetWidth; b.style.animation = '';
+  if (withSound) { if (soundOn) SND.over(); if (navigator.vibrate) navigator.vibrate([120, 70, 120, 70, 220]); }
+  clearTimeout(overT); overT = setTimeout(() => b.classList.add('hide'), 4000);
+}
 
 /* ====== scanning ====== */
 function handleScan(value, qOverride) {
@@ -700,7 +794,7 @@ function handleScan(value, qOverride) {
   const type = r.serial ? 'serial' : mode;
   const entry = { id, ts: Date.now(), type, value, qty: q, emp };
   queue.push(entry); LS.set('queue', queue);
-  if (r.serial && r.status !== 'Duplicate serial') { seenSerials[r.serial.toUpperCase()] = 1; LS.set('seenSerials', seenSerials); }
+  if (r.serial && r.status !== 'Duplicate serial') { seenSerials[r.serial.toUpperCase()] = Date.now(); LS.set('seenSerials', seenSerials); }
   const kind = STATUS[r.status][1];
   feedback(kind);
   const row = { id, serial: r.serial || '', value, desc: r.item ? r.item.d : '', qty: finalQty, status: r.status, kind, wait: true, mode };
@@ -709,7 +803,7 @@ function handleScan(value, qOverride) {
   recent.unshift(row); if (recent.length > 40) recent.pop();
   lastScan = { value, type };
   showRes(row, r);
-  if (r.status === 'Not in system') showLinkOptions(row, value);
+  if (r.status === 'Not in system') { showLinkOptions(row, value); showOver('مش على السيستم', value, false); }
   renderList();
   if (!keepQty) { qty = 1; renderQty(); }
   flush();
@@ -754,7 +848,7 @@ async function doLink(target) {
     if (!r.ok) throw new Error(r.error);
     cat.links = cat.links || {}; cat.links[m.value.toUpperCase()] = t.s.toUpperCase(); saveCat();
     const dup = !!seenSerials[t.s.toUpperCase()];
-    seenSerials[t.s.toUpperCase()] = 1; LS.set('seenSerials', seenSerials);
+    seenSerials[t.s.toUpperCase()] = Date.now(); LS.set('seenSerials', seenSerials);
     localDone[t.item.i.toUpperCase() + '|' + t.s.toUpperCase()] = 1; renderProgAll();
     const row = recent.find(x => x.id === m.id);
     if (row) { row.status = dup ? 'Duplicate serial' : 'OK'; row.kind = dup ? 'warn' : ''; addCount((dup ? 0 : 1) - row.qty); row.qty = dup ? 0 : 1; row.desc = t.item.d; renderList(); }
@@ -775,7 +869,7 @@ function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<':
 function renderList() {
   $('list').innerHTML = recent.map(r =>
     '<div class="it ' + r.kind + (r.wait ? ' wait' : '') + '"><div class="v">' + esc(r.value) + ' × ' + r.qty + '</div>' +
-    '<div class="m">' + esc(r.desc) + '</div><div class="m">' + STATUS[r.status][0] + (r.wait ? ' · في انتظار الإرسال' : ' · اتبعت ✓') + '</div></div>').join('');
+    '<div class="m">' + esc(r.desc) + '</div><div class="m">' + STATUS[r.status][0] + (r.over ? ' · ⚠ زيادة عن السيستم' : '') + (r.wait ? ' · في انتظار الإرسال' : ' · اتبعت ✓') + '</div></div>').join('');
   const pend = queue.length + undoQ.length;
   $('syncLbl').textContent = pend ? 'في الانتظار: ' + pend : 'متزامن ✓';
 }
@@ -814,8 +908,11 @@ async function flush() {
         if (x) {
           row.wait = false;
           if (x.status !== row.status && !(row.status === 'Other category' && x.status === 'OK')) { row.status = x.status; row.kind = STATUS[x.status] ? STATUS[x.status][1] : 'warn'; addCount(x.qty - row.qty); row.qty = x.qty; }
+          if (x.over) { row.over = true; if (!row.kind) row.kind = 'warn'; }
         }
       });
+      const ov = r.results.filter(x => x.over);
+      if (ov.length) showOver('منتج زائد' + (ov.length > 1 ? ' (' + ov.length + ')' : ''), ov[0].desc || ov[0].inv, true);
     }
     if (undoQ.length) {
       const ids = undoQ.slice();
@@ -885,7 +982,7 @@ async function decodeOnce() {
 }
 function setScanBtn() {
   const b = $('scanBtn');
-  b.innerHTML = ico(armed ? 'stop' : 'camera'); b.title = armed ? 'اضغط للإلغاء' : 'مسح';
+  b.innerHTML = ic(armed ? 'stop' : 'camera'); b.title = armed ? 'اضغط للإلغاء' : 'مسح';
   b.classList.toggle('danger', armed); b.classList.toggle('pri', !armed); $('vid').parentElement.classList.toggle('armed', armed);
 }
 function disarm() { armed = false; clearTimeout(loopT); loopT = null; setScanBtn(); }
@@ -998,7 +1095,7 @@ function stockWarn() {
 }
 function showPick() {
   stopCam();
-  $('stkBtn').classList.remove('hide'); // أي موظف جرد يقدر يرفع الاستوك قبل ما يبدأ الجرد
+  $('stkBtn').classList.remove('hide');
   if (!isValidCat(cat)) return;
   $('main').classList.add('hide'); $('pick').classList.remove('hide');
   myRules = myRules.filter(k => cat.rules.some(r => ruleKey(r) === k));
@@ -1166,7 +1263,7 @@ $('pinOk').onclick = async () => {
     await loadCatalog();
     if (!isValidCat(cat)) throw new Error('فشل تحميل البيانات من الشيت');
     $('pinBox').classList.add('hide'); $('admBox').classList.remove('hide'); $('admMsg').textContent = '';
-    sched = (cat.schedule || []).slice(); renderAdmin(); applyScope(); loadEmps();
+    sched = (cat.schedule || []).slice(); renderAdmin(); applyScope(); loadEmps(); if (adminScope === 'super') { loadWa(); loadCtl(); }
   } catch (e) { $('admMsg').textContent = 'PIN غلط أو مفيش اتصال: ' + e.message; }
 };
 
@@ -1185,7 +1282,7 @@ function sendFile(inputId, action, okMsg) {
   fr.readAsDataURL(f);
 }
 
-$('upBtn').onclick = () => sendFile('file', 'import', s => 'تم ✓ ' + s.items + ' صنف، منهم ' + s.serialItems + ' بسيريال، ' + s.categories + ' كاتيجوري');
+$('upBtn').onclick = () => sendFile('file', 'import', s => 'تم ✓ ' + s.items + ' صنف، منهم ' + s.serialItems + ' بسيريال، ' + s.categories + ' كاتيجوري' + (s.supplies ? ' · ' + s.supplies + ' كود IT مستبعد من الجرد' : ''));
 $('mapBtn').onclick = () => sendFile('mapFile', 'importMap', s => 'تم ربط ' + s.mapped + ' صنف بالـ Inventory Class ✓');
 $('dayBtn').onclick = async () => { if (await adm({ action: 'setDay', day: $('selDay').value }, () => 'اتحفظ ✓ (بيسري على السكان الجاي)')) loadCatalog(); };
 $('refBtn').onclick = () => adm({ action: 'refresh' }, () => 'المقارنة اتحدثت ✓');
@@ -1548,7 +1645,160 @@ $('bPinBtn').onclick = async () => {
   if (await adm({ action: 'setBranchPin', target: t, newPin: n }, () => 'اتغير PIN أدمن الفرع ✓')) $('bPin').value = '';
 };
 
-/* ====== stock upload from the staff UI (any employee) ====== */
+
+/* ====== review & corrections (admin / branch manager / supervisor) ====== */
+const RV_ACT = { ignore: 'تجاهل', correct: 'تصحيح', add: 'إضافة', recount: 'إعادة جرد', restore: 'استرجاع' };
+const RV_ST = { Ignored: 'متجاهل', Recount: 'إعادة جرد', Corrected: 'مصحّح', Manual: 'يدوي' };
+const RV_REASONS = ['سكان غلط', 'منتج تاني', 'كود تالف', 'اتعد مرتين', 'سبب تاني'];
+let rvScans = [], rvItem = null, rvAct = null, rvLog = null, rvType = 'all', rvPeriod = 'today', rvTabNow = 'scans';
+async function rvApi(body) { const r = await apiRead(body); if (!r || !r.ok) throw new Error((r && r.error) || 'فشل'); return r.result; }
+const rvMsg = t => { $('rvMsg').textContent = t || ''; };
+function rvTab(t) {
+  rvTabNow = t;
+  $('rvScans').classList.toggle('hide', t !== 'scans'); $('rvLog').classList.toggle('hide', t !== 'log');
+  $('rvTabs').querySelectorAll('[data-rt]').forEach(c => c.classList.toggle('on', c.dataset.rt === t));
+  if (t === 'log') rvLoadLog();
+}
+async function rvSearch() {
+  rvMsg('جاري البحث...');
+  try {
+    const r = await rvApi({ action: 'scanList', q: $('rvQ').value.trim(), limit: 60 });
+    rvScans = r.list || []; rvItem = r.item || null; rvRender(); rvMsg(rvScans.length ? '' : 'مفيش سكانات مطابقة');
+  } catch (e) { rvMsg('فشل: ' + e.message); }
+}
+function rvRender() {
+  let h = '';
+  if (rvItem) {
+    const it = rvItem;
+    h += '<div class="rule" style="cursor:default"><span>' + esc(it.d) + '</span><b>السيستم ' + it.sys + ' · اتعد ' + it.act + '</b>' +
+      '<span class="note">' + esc(it.i) + (it.hs ? ' · بسيريال' : '') + ' · ' + it.scans + ' سكان' + (it.rc ? ' · ⏳ إعادة جرد مطلوبة' : '') + '</span>' +
+      '<div class="row" style="margin:6px 0 0;flex-wrap:wrap"><button data-ra="add">' + ic('plus') + 'إضافة عدد يدوي</button><button class="danger" data-ra="recount">' + ic('refresh') + 'إعادة جرد للكود</button></div></div>';
+  } else h += '<div class="row"><button data-ra="add">' + ic('plus') + 'إضافة عدد يدوي لصنف</button></div>';
+  h += rvScans.map(s => {
+    const dead = s.q <= 0, label = RV_ST[s.st] || (STATUS[s.st] ? STATUS[s.st][0] : s.st);
+    let b = '';
+    if (!dead) b = '<button class="danger" data-ra="ignore" data-id="' + esc(s.id) + '">' + ic('ban') + 'تجاهل</button>' + (!s.s && s.i ? '<button data-ra="correct" data-id="' + esc(s.id) + '">' + ic('edit') + 'تصحيح</button>' : '');
+    else if (s.st === 'Ignored' || s.st === 'Recount') b = '<button data-ra="restore" data-id="' + esc(s.id) + '">' + ic('undo') + 'استرجاع</button>';
+    return '<div class="rule" style="cursor:default' + (dead ? ';opacity:.65' : '') + '"><span>' + esc(s.d || s.v) + '</span><b>' + (dead ? 'متجاهل' : 'الكمية ' + s.q) + '</b>' +
+      '<span class="note">' + esc(s.t) + ' · ' + esc(s.e) + ' · ' + esc(s.v) + (s.s ? ' · سيريال ' + esc(s.s) : '') + ' · ' + esc(label) + '</span>' +
+      (b ? '<div class="row" style="margin:6px 0 0;flex-wrap:wrap">' + b + '</div>' : '') + '</div>';
+  }).join('');
+  $('rvList').innerHTML = h;
+}
+function raOpen(kind, id) {
+  const s = rvScans.find(x => x.id === id) || null;
+  rvAct = { kind: kind, id: id, reason: '' };
+  const code = kind === 'correct' ? (s ? s.i : '') : (rvItem ? rvItem.i : (s ? s.i : ''));
+  $('raTitle').textContent = { ignore: 'تجاهل السكان', correct: 'تصحيح السكان', add: 'إضافة عدد يدوي', recount: 'إعادة جرد للكود' }[kind];
+  $('raInfo').textContent = kind === 'ignore' ? (s.d || s.v) + ' · الكمية ' + s.q + ' · ' + s.e + '. هيتشال من الحساب ويفضل في السجل وتقدر تسترجعه.'
+    : kind === 'correct' ? 'غيّر الكمية أو كود الصنف. السكان الأصلي بيتسجل في تقرير المراجعة.'
+    : kind === 'recount' ? 'هيتجاهل كل سكانات الكود ده' + (rvItem ? ' (' + rvItem.scans + ' سكان · ' + rvItem.act + ' قطعة)' : '') + ' ويرجع للمتبقي من الصفر.'
+    : 'ضيف عدد لصنف من غير سكان. لو الصنف بسيريال اكتب السيريال بس.';
+  $('raItemRow').classList.toggle('hide', kind === 'ignore');
+  $('raItem').value = code; $('raItem').disabled = kind === 'recount';
+  $('raQtyRow').classList.toggle('hide', kind === 'ignore' || kind === 'recount'); $('raQty').value = kind === 'correct' && s ? s.q : '';
+  $('raSerRow').classList.toggle('hide', kind !== 'add'); $('raSer').value = '';
+  $('raNote').value = ''; $('raMsg').textContent = '';
+  $('raReasons').innerHTML = RV_REASONS.map(r => '<span class="chip" data-rr="' + esc(r) + '">' + esc(r) + '</span>').join('');
+  $('raGo').className = kind === 'ignore' || kind === 'recount' ? 'danger' : 'pri';
+  $('rvAct').classList.remove('hide');
+}
+$('raReasons').addEventListener('click', e => {
+  const c = e.target.closest('[data-rr]'); if (!c || !rvAct) return;
+  rvAct.reason = rvAct.reason === c.dataset.rr ? '' : c.dataset.rr;
+  $('raReasons').querySelectorAll('[data-rr]').forEach(x => x.classList.toggle('on', x.dataset.rr === rvAct.reason));
+});
+$('raCancel').onclick = () => $('rvAct').classList.add('hide');
+$('raGo').onclick = async () => {
+  const a = rvAct; if (!a) return;
+  const base = { reason: a.reason, note: $('raNote').value.trim() };
+  let body;
+  if (a.kind === 'ignore') body = { action: 'scanIgnore', ids: [a.id] };
+  else if (a.kind === 'correct') body = { action: 'scanCorrect', id: a.id, qty: $('raQty').value, item: $('raItem').value.trim() };
+  else if (a.kind === 'add') body = { action: 'scanAdd', item: $('raItem').value.trim(), qty: $('raQty').value, serial: $('raSer').value.trim() };
+  else body = { action: 'itemRecount', item: $('raItem').value.trim() };
+  $('raGo').disabled = true; $('raMsg').textContent = 'جاري التنفيذ...';
+  try {
+    const r = await rvApi(Object.assign(body, base));
+    $('rvAct').classList.add('hide'); toast('اتنفذ ✓ (' + (r.changed || 0) + ')');
+    if (rvTabNow === 'log') rvLoadLog(); else rvSearch();
+  } catch (e) { $('raMsg').textContent = 'فشل: ' + e.message; } finally { $('raGo').disabled = false; }
+};
+async function rvLoadLog() {
+  rvMsg('جاري التحميل...');
+  try {
+    let since = '';
+    if (rvPeriod === 'today') since = todayTxt(); else if (rvPeriod === 'week') { const d = new Date(); d.setDate(d.getDate() - 6); since = d.toLocaleDateString('en-CA'); }
+    rvLog = await rvApi({ action: 'revReport', since: since }); rvRenderLog(); rvMsg('');
+  } catch (e) { rvMsg('فشل: ' + e.message); }
+}
+const rvRows = () => !rvLog ? [] : (rvType === 'all' ? rvLog.rows : rvLog.rows.filter(r => r.a === rvType));
+function rvRenderLog() {
+  const L = rvLog; if (!L) return;
+  $('rvPeriod').innerHTML = [['today', 'اليوم'], ['week', 'آخر 7 أيام'], ['all', 'الكل']].map(p => '<span class="chip' + (p[0] === rvPeriod ? ' on' : '') + '" data-rpd="' + p[0] + '">' + p[1] + '</span>').join('');
+  $('rvType').innerHTML = ['all', 'ignore', 'correct', 'add', 'recount', 'restore'].map(t => '<span class="chip' + (t === rvType ? ' on' : '') + '" data-rtp="' + t + '">' + (t === 'all' ? 'الكل' : RV_ACT[t] + (L.sum[t] ? ' (' + L.sum[t].n + ')' : '')) + '</span>').join('');
+  const rows = rvRows(), net = rows.reduce((a, r) => a + ((Number(r.qa) || 0) - (Number(r.qb) || 0)), 0);
+  $('rvSum').innerHTML = '<p class="note">' + rows.length + ' تعديل · الأثر الصافي على العدد: ' + (net > 0 ? '+' : '') + net + ' قطعة' + (L.rows.length >= 400 ? ' · ظاهر آخر 400' : '') + '</p>';
+  $('rvLogList').innerHTML = rows.length ? rows.map(r => '<div class="it"><div class="v"><span class="tag">' + esc(RV_ACT[r.a] || r.a) + '</span> ' + esc(r.i || '—') + (r.ib ? ' (كان ' + esc(r.ib) + ')' : '') + '</div><div class="m">' + esc(r.t) + ' · ' + esc(r.by) + (r.sc ? ' · السكان من ' + esc(r.sc) : '') +
+    ' · كمية ' + (r.qb === '' ? '—' : r.qb) + ' ← ' + (r.qa === '' ? '—' : r.qa) + (r.s ? ' · سيريال ' + esc(r.s) : '') + (r.rs ? ' · السبب: ' + esc(r.rs) : '') + (r.nt ? ' · ' + esc(r.nt) : '') + '</div></div>').join('') : '<p class="note">مفيش تعديلات.</p>';
+}
+function rvText() {
+  const rows = rvRows();
+  return ['📝 تقرير مراجعة الجرد · ' + todayTxt(), rows.length + ' تعديل', ''].concat(rows.map(r => '• ' + r.t + ' · ' + r.by + ': ' + (RV_ACT[r.a] || r.a) + ' ' + (r.i || '') + (r.ib ? ' (كان ' + r.ib + ')' : '') + (r.s ? ' سيريال ' + r.s : '') + ' ' + (r.qb === '' ? '—' : r.qb) + '←' + (r.qa === '' ? '—' : r.qa) + (r.rs ? ' · ' + r.rs : '') + (r.nt ? ' · ' + r.nt : ''))).join('\n');
+}
+$('repRv').onclick = () => { rvScans = []; rvItem = null; rvRender(); rvMsg(''); $('rv').classList.remove('hide'); rvTab('scans'); };
+$('rvBack').onclick = () => $('rv').classList.add('hide');
+$('rvTabs').addEventListener('click', e => { const c = e.target.closest('[data-rt]'); if (c) rvTab(c.dataset.rt); });
+$('rvGo').onclick = rvSearch;
+$('rvQ').addEventListener('keydown', e => { if (e.key === 'Enter') rvSearch(); });
+$('rvList').addEventListener('click', async e => {
+  const b = e.target.closest('[data-ra]'); if (!b) return;
+  if (b.dataset.ra === 'restore') {
+    if (!confirm('تسترجع السكان ده؟')) return;
+    try { const r = await rvApi({ action: 'scanRestore', ids: [b.dataset.id] }); toast('اتسترجع ✓ (' + (r.changed || 0) + ')'); rvSearch(); } catch (err) { rvMsg('فشل: ' + err.message); }
+  } else raOpen(b.dataset.ra, b.dataset.id);
+});
+$('rvPeriod').addEventListener('click', e => { const c = e.target.closest('[data-rpd]'); if (c) { rvPeriod = c.dataset.rpd; rvLoadLog(); } });
+$('rvType').addEventListener('click', e => { const c = e.target.closest('[data-rtp]'); if (c) { rvType = c.dataset.rtp; rvRenderLog(); } });
+$('rvCopy').onclick = async () => toast((await copyText(rvText())) ? 'اتنسخ التقرير ✓' : 'مقدرتش أنسخ');
+$('rvWa').onclick = () => { window.open('https://wa.me/?text=' + encodeURIComponent(rvText()), '_blank'); };
+
+/* ====== WhatsApp numbers of branch managers (super admin) ====== */
+async function loadWa() {
+  try {
+    const r = await apiPost({ action: 'branchWa', pin: adminPin, branch: adminBranch });
+    if (!r.ok) throw new Error(r.error);
+    $('waList').innerHTML = r.result.map(b => '<div class="row"><span style="flex:0 0 84px;font-size:14px">' + esc(b.n) + '</span><input type="text" inputmode="tel" autocomplete="off" dir="ltr" data-wai="' + esc(b.c) + '" value="' + esc(b.wa) + '" placeholder="رقم مدير الفرع"><button data-was="' + esc(b.c) + '" style="flex:0 0 auto">حفظ</button></div>').join('');
+  } catch (e) { $('admMsg').textContent = 'فشل تحميل أرقام الواتساب: ' + e.message; }
+}
+$('waList').addEventListener('click', async e => {
+  const b = e.target.closest('[data-was]'); if (!b) return;
+  const c = b.dataset.was, inp = $('waList').querySelector('[data-wai="' + c + '"]');
+  if (await adm({ action: 'setBranchWa', target: c, wa: inp.value }, () => 'اتحفظ رقم فرع ' + brName(c) + ' ✓')) loadWa();
+});
+
+/* ====== private control sheet (super admin) ====== */
+async function loadCtl() {
+  try {
+    const r = await apiPost({ action: 'ctlStatus', pin: adminPin, branch: adminBranch });
+    if (!r.ok) throw new Error(r.error);
+    const s = r.result;
+    $('ctlMove').classList.toggle('hide', s.moved);
+    $('ctlClean').classList.toggle('hide', !(s.moved && s.leftInHome.length));
+    $('ctlNote').textContent = !s.moved ? '✗ الموظفين وملخص الفروع لسه في شيت السيوف' : s.leftInHome.length ? '✓ اتنقلوا لشيت خاص، فاضل نسخ قديمة في شيت السيوف: ' + s.leftInHome.join('، ') : '✓ الموظفين وملخص الفروع في شيت خاص، وشيت السيوف فيه بيانات السيوف بس';
+  } catch (e) { $('admMsg').textContent = 'فشل تحميل حالة الشيت الخاص: ' + e.message; }
+}
+$('ctlMoveBtn').onclick = async () => {
+  if (!confirm('هيتنسخ الموظفين وملخص الفروع وسجل العمليات للشيت الجديد، وبعدها التطبيق يشتغل منه. النسخ القديمة بتفضل لحد ما تمسحها بنفسك. متأكد؟')) return;
+  $('ctlMoveBtn').disabled = true;
+  try { if (await adm({ action: 'ctlMove', url: $('ctlUrl').value }, r => 'اتنقل ✓ موظفين: ' + (r.result.Employees || 0))) { $('ctlUrl').value = ''; loadCtl(); } } finally { $('ctlMoveBtn').disabled = false; }
+};
+$('ctlCleanBtn').onclick = async () => {
+  if (!confirm('هيتمسح تاب الموظفين وملخص الفروع وسجل العمليات من شيت السيوف (النسخة الجديدة في الشيت الخاص). متأكد إنك راجعت الشيت الجديد؟')) return;
+  if (await adm({ action: 'ctlClean' }, r => 'اتمسح من شيت السيوف: ' + (r.result.join('، ') || 'مفيش حاجة'))) loadCtl();
+};
+
+/* ====== stock upload from the staff UI (any staff, before the count page) ====== */
 $('stkBtn').onclick = () => {
   $('stkMsg').textContent = '';
   $('stkNote').textContent = 'آخر استوك: ' + ((cat && cat.stockAt) || 'مفيش') + (cat && cat.stockBy ? ' (رفعه ' + cat.stockBy + ')' : '') + '. ارفع تقرير Inventory Balance الجديد (xlsx). بيستبدل القديم.';
@@ -1565,7 +1815,7 @@ $('stkGo').onclick = () => {
     try {
       const r = await apiPost({ action: 'import', name: f.name, b64: String(fr.result).split(',')[1] });
       if (!r.ok) throw new Error(r.error);
-      $('stkMsg').textContent = 'تم ✓ ' + r.summary.items + ' صنف، منهم ' + r.summary.serialItems + ' بسيريال';
+      $('stkMsg').textContent = 'تم ✓ ' + r.summary.items + ' صنف، منهم ' + r.summary.serialItems + ' بسيريال' + (r.summary.supplies ? ' · ' + r.summary.supplies + ' كود IT مستبعد من الجرد' : '');
       $('stkFile').value = '';
       await loadCatalog();
       if (isValidCat(cat)) { showPick(); loadProgress(); $('stkNote').textContent = 'آخر استوك: ' + (cat.stockAt || ''); }
@@ -1582,23 +1832,85 @@ function openSup() {
   $('supDay').innerHTML = '<option value="">اليوم الحالي</option><option value="Week">الأسبوع كله</option>' + ADM_DAYS.map(d => '<option value="' + d + '">' + DAY_AR[d] + '</option>').join('');
   loadOverview();
 }
-async function loadOverview() {
-  $('supMsg').textContent = 'جاري تحميل ملخص الفروع... (ممكن ياخد شوية)';
+async function loadOverview(force) {
+  $('supMsg').textContent = force === true ? 'جاري تحديث كل الفروع الآن... (ممكن ياخد شوية)' : 'جاري تحميل ملخص الفروع...';
   try {
-    const r = await apiRead({ action: 'overview' });
+    const r = await apiRead({ action: 'overview', force: force === true });
     if (!r || !r.ok) throw new Error((r && r.error) || 'error');
-    supData = r.list; renderSup(); $('supMsg').textContent = '';
+    supData = r.list; supWa = r.wa || {}; renderSup();
+    const t = r.at ? new Date(r.at) : null, hh = t ? String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0') : '';
+    $('supMsg').textContent = t ? 'آخر تحديث للملخص: ' + hh + (r.cached ? ' (من الشيت الرئيسي). اضغط تحديث الآن لو عايز أحدث أرقام' : ' (لحظي)') : '';
   } catch (e) { $('supMsg').textContent = 'فشل: ' + e.message; }
 }
+let supWa = {};
+const SUP_SORTS = { name: 'الاسم', prog: 'الأقل إنجازًا', short: 'أعلى عجز فعلي', over: 'أعلى زيادة' };
+let supSort = LS.get('supSort', 'name'); if (!SUP_SORTS[supSort]) supSort = 'name';
+// عجز فعلي = الناقص من اللي اتعد فعلًا (من غير الأصناف اللي لسه ما اتعدتش). لو الملخص قديم ومفيهوش الرقم ده نرجع للناقص الكلي
+const realShort = T => T.uncountedQty === undefined ? null : Math.max(0, (T.shortQty || 0) - (T.uncountedQty || 0));
+const supVal = x => ({ prog: -pct(x.totals.done, x.totals.units), short: realShort(x.totals) === null ? x.totals.shortQty : realShort(x.totals), over: x.totals.overQty })[supSort];
 function renderSup() {
-  $('supBody').innerHTML = supData.map(x => {
-    if (x.err) return '<div class="rule"><span>' + esc(x.n) + '</span><b>خطأ: ' + esc(x.err) + '</b></div>';
-    const T = x.totals, p = pct(T.done, T.units);
-    return '<div class="rule" data-sb="' + esc(x.c) + '"><span>' + esc(x.n) + '</span><b>' + T.done + ' / ' + T.units + ' (' + p + '%)</b>' +
+  const live = supData.filter(x => !x.err && x.totals && x.totals.units > 0), idle = supData.filter(x => x.err || !x.totals || !(x.totals.units > 0));
+  const sd = live.reduce((a, x) => a + x.totals.done, 0), su = live.reduce((a, x) => a + x.totals.units, 0);
+  const sShort = live.reduce((a, x) => a + (supVal0(x)), 0), sOver = live.reduce((a, x) => a + (x.totals.overQty || 0), 0);
+  function supVal0(x) { const r = realShort(x.totals); return r === null ? (x.totals.shortQty || 0) : r; }
+  $('supKpi').innerHTML = live.length || idle.length
+    ? '<div class="kpi"><div class="g"><b>' + pct(sd, su) + '%</b><span>متوسط الإنجاز</span></div><div class="r"><b>' + sShort + '</b><span>عجز فعلي</span></div><div class="w"><b>' + sOver + '</b><span>زيادة</span></div></div>' +
+      '<p class="note">' + live.length + ' فرع فيه جرد · ' + idle.length + ' من غير جرد اليوم أو فيه خطأ</p>'
+    : '';
+  $('supSort').innerHTML = Object.keys(SUP_SORTS).map(k => '<span class="chip' + (k === supSort ? ' on' : '') + '" data-ss="' + k + '">' + SUP_SORTS[k] + '</span>').join('');
+  const sorted = live.slice().sort((a, b) => supSort === 'name' ? String(a.n).localeCompare(String(b.n), 'ar') : (supSort === 'prog' ? 0 : supVal(b) - supVal(a)));
+  if (supSort === 'prog') sorted.sort((a, b) => pct(a.totals.done, a.totals.units) - pct(b.totals.done, b.totals.units));
+  const row = (x, i) => {
+    const T = x.totals, p = pct(T.done, T.units), rs = realShort(T), top = supSort !== 'name' && i < 3;
+    const main = supSort === 'short' ? 'عجز فعلي ' + (rs === null ? T.shortQty : rs) : supSort === 'over' ? 'زيادة ' + T.overQty : T.done + ' / ' + T.units + ' (' + p + '%)';
+    return '<div class="rule' + (top ? ' top' : '') + '" data-sb="' + esc(x.c) + '"><span>' + (supSort !== 'name' ? '<span class="tag' + (top ? ' warn' : '') + '">#' + (i + 1) + '</span> ' : '') + esc(x.n) + '</span><b>' + main + '</b>' +
       '<div class="pbar"><i style="width:' + p + '%"></i></div>' +
-      '<span class="note">ناقص ' + T.shortQty + ' · زيادة ' + T.overQty + ' · ' + x.emps + ' موظف · استوك: ' + esc(x.stockAt || '—') + '</span></div>';
-  }).join('') || '<p class="note">مفيش فروع.</p>';
+      '<span class="note">' + T.done + '/' + T.units + ' (' + p + '%) · عجز فعلي ' + (rs === null ? '—' : rs) + ' · لسه ما اتعدش ' + (T.uncounted || 0) + ' · زيادة ' + T.overQty + ' · ' + x.emps + ' موظف · استوك: ' + esc(x.stockAt || '—') + '</span></div>';
+  };
+  const idleRow = x => x.err
+    ? '<div class="rule" data-sb="' + esc(x.c) + '"><span>' + esc(x.n) + '</span><b>خطأ: ' + esc(x.err) + '</b></div>'
+    : '<div class="rule" data-sb="' + esc(x.c) + '"><span>' + esc(x.n) + '</span><b>مفيش جرد النهاردة</b></div>';
+  $('supBody').innerHTML = (sorted.map(row).join('') + idle.map(idleRow).join('')) || '<p class="note">مفيش فروع.</p>';
+  if (!$('supSendBox').classList.contains('hide')) renderSend();
 }
+/* ---- one-tap WhatsApp reports (free: opens WhatsApp with the text ready; the supervisor presses Send) ---- */
+const todayTxt = () => new Date().toLocaleDateString('en-CA');
+function waTextBranch(x) {
+  const T = x.totals, rs = realShort(T);
+  return ['📋 تقرير جرد Dream 2000', 'فرع ' + x.n + ' · ' + todayTxt(), 'الإنجاز: ' + pct(T.done, T.units) + '% (' + T.done + '/' + T.units + ')', 'مطابق: ' + (T.match || 0) + ' صنف',
+    'عجز فعلي: ' + (rs === null ? T.shortQty : rs) + ' قطعة', 'زيادة: ' + (T.overQty || 0) + ' قطعة', 'لم يُجرد بعد: ' + (T.uncounted || 0) + ' صنف', 'آخر استوك: ' + (x.stockAt || '—')].join('\n');
+}
+function waTextAll(live) {
+  let sd = 0, su = 0, ss = 0, so = 0;
+  live.forEach(x => { sd += x.totals.done; su += x.totals.units; const r = realShort(x.totals); ss += r === null ? (x.totals.shortQty || 0) : r; so += x.totals.overQty || 0; });
+  return ['📊 ملخص جرد Dream 2000 · ' + todayTxt(), 'متوسط الإنجاز: ' + pct(sd, su) + '% · عجز فعلي: ' + ss + ' · زيادة: ' + so, ''].concat(live.map(x => {
+    const r = realShort(x.totals);
+    return '• ' + x.n + ': ' + pct(x.totals.done, x.totals.units) + '% · عجز فعلي ' + (r === null ? x.totals.shortQty : r) + ' · زيادة ' + (x.totals.overQty || 0);
+  })).join('\n');
+}
+const supLive = () => supData.filter(x => !x.err && x.totals && x.totals.units > 0).sort((a, b) => String(a.n).localeCompare(String(b.n), 'ar'));
+function renderSend() {
+  const live = supLive();
+  if (!live.length) { $('supSendBox').innerHTML = '<p class="note">مفيش فروع فيها جرد النهاردة.</p>'; return; }
+  $('supSendBox').innerHTML = '<p class="note">دوس على زرار الفرع هيفتح واتساب والتقرير جاهز، وإنت بس بتدوس إرسال.</p>' +
+    live.map(x => {
+      const nums = String(supWa[x.c] || '').split(',').filter(Boolean);
+      const btns = nums.length ? nums.map((n, i) => '<button class="pri" data-sw="' + esc(x.c) + '" data-n="' + esc(n) + '">' + (nums.length > 1 ? 'إرسال لرقم ' + (i + 1) : 'إرسال لمدير الفرع') + '</button>').join('') : '<span class="note">مفيش رقم للفرع، السوبر أدمن يضيفه</span>';
+      return '<div class="rule" style="cursor:default"><span>' + esc(x.n) + '</span><b>' + pct(x.totals.done, x.totals.units) + '%</b><div class="row" style="margin:6px 0 0;flex-wrap:wrap">' + btns + '</div></div>';
+    }).join('') +
+    '<div class="rule" style="cursor:default"><span>ملخص كل الفروع</span><div class="row" style="margin:6px 0 0"><button id="swAll"><i data-ic="send"></i>فتح واتساب</button><button id="swCopy"><i data-ic="copy"></i>نسخ</button></div></div>';
+  $('supSendBox').querySelectorAll('i[data-ic]').forEach(e => { e.outerHTML = ic(e.dataset.ic); });
+}
+$('supSendBtn').onclick = () => { const b = $('supSendBox'); b.classList.toggle('hide'); if (!b.classList.contains('hide')) renderSend(); };
+$('supSendBox').addEventListener('click', async e => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.dataset.sw) {
+    const x = supData.find(v => v.c === t.dataset.sw);
+    if (x) window.open('https://wa.me/' + t.dataset.n + '?text=' + encodeURIComponent(waTextBranch(x)), '_blank');
+  } else if (t.id === 'swAll') window.open('https://wa.me/?text=' + encodeURIComponent(waTextAll(supLive())), '_blank');
+  else if (t.id === 'swCopy') toast((await copyText(waTextAll(supLive()))) ? 'اتنسخ الملخص ✓' : 'مقدرتش أنسخ');
+});
+$('supSort').addEventListener('click', e => { const c = e.target.closest('[data-ss]'); if (!c) return; supSort = c.dataset.ss; LS.set('supSort', supSort); renderSup(); });
 $('supBody').addEventListener('click', async e => {
   const el = e.target.closest('[data-sb]'); if (!el) return;
   supBranch = el.dataset.sb; $('supMsg').textContent = 'جاري تحميل التقرير...';
@@ -1608,7 +1920,7 @@ $('supBody').addEventListener('click', async e => {
     lastRep = r.report; renderRep(); $('rep').classList.remove('hide'); $('supMsg').textContent = '';
   } catch (e2) { $('supMsg').textContent = 'فشل: ' + e2.message; }
 });
-$('supRefresh').onclick = loadOverview;
+$('supRefresh').onclick = () => loadOverview(true);
 $('supOut').onclick = () => { supBranch = ''; token = ''; emp = ''; role = ''; $('sup').classList.add('hide'); $('login').classList.remove('hide'); };
 
 
@@ -1631,6 +1943,7 @@ document.querySelectorAll('.logoImg').forEach(i => {
   i.src = 'logo.png';
 });
 
+document.querySelectorAll('i[data-ic]').forEach(e => { e.outerHTML = ic(e.dataset.ic); });
 applyTheme();
 cat = null; LS.set('cat', null); // مفيش دخول أوتوماتيك ولا كتالوج متخزن على الجهاز قبل تسجيل الدخول
 </script>
