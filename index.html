@@ -184,7 +184,7 @@ html.light .pc.ok{color:#14532d;background:rgba(124,184,47,.3)}
   <div class="row"><button id="stkBtn"><i data-ic="upload"></i>رفع / تحديث شيت الاستوك</button></div>
   <p class="note">اختار اللي هتجرده (واحد أو أكتر):</p>
   <div id="pickList"></div>
-  <div class="row"><button id="pickAll">الكل</button><button class="pri" id="pickGo">ابدأ الجرد</button></div>
+  <div class="row"><button id="pickAll">الكل</button><button id="pickNone">مسح الكل</button><button class="pri" id="pickGo">ابدأ الجرد</button></div>
   <div class="row"><button id="pickOut">رجوع</button></div>
 </section>
 
@@ -353,6 +353,7 @@ html.light .pc.ok{color:#14532d;background:rgba(124,184,47,.3)}
     <div class="row"><button id="resClrBtn">فك كل حجوزات التصنيفات</button></div>
 
     <h3>6) الموظفين</h3>
+    <div class="row"><select id="eFilt" class="hide" aria-label="فلتر الفرع"></select></div>
     <div id="empList"></div>
     <div class="row"><input id="eId" type="text" autocomplete="off" placeholder="رقم الموظف"><input id="eName" type="text" autocomplete="off" placeholder="الاسم"></div>
     <div class="row"><select id="eBr" class="hide" aria-label="الفرع"></select><select id="eRole" aria-label="الدور"><option value="staff">موظف جرد</option><option value="stock">مسؤول استوك (زي الموظف، الرفع متاح لكل الموظفين)</option><option value="supervisor">Supervisor (مراقب كل الفروع)</option></select></div>
@@ -1164,6 +1165,7 @@ $('pickList').addEventListener('click', e => {
   el.classList.toggle('on');
 });
 $('pickAll').onclick = () => { if (isValidCat(cat)) { myRules = cat.rules.map(ruleKey); myBrands = {}; LS.set('myBrands', myBrands); showPick(); } };
+$('pickNone').onclick = () => { if (isValidCat(cat)) { myRules = []; myBrands = {}; LS.set('myRules', myRules); LS.set('myBrands', myBrands); showPick(); } };   // clear the selection (starting with nothing selected still means all, as before)
 $('pickGo').onclick = () => {
   if (!isValidCat(cat)) return;
   if (!myRules.length) myRules = cat.rules.map(ruleKey);
@@ -1626,12 +1628,29 @@ async function loadEmps() {
   if (r) { emps = r.list; renderEmps(); }
 }
 function renderEmps() {
-  $('empList').innerHTML = emps.length ? emps.map((x, i) =>
+  const fsel = $('eFilt'), sup = adminScope === 'super';
+  fsel.classList.toggle('hide', !sup);
+  if (sup) {   // branch filter (super admin only): all / one branch / supervisors
+    const cur = fsel.value || '*', cnt = {};
+    emps.forEach(x => { const k = x.role === 'supervisor' ? '#sup' : x.branch; cnt[k] = (cnt[k] || 0) + 1; });
+    fsel.innerHTML = '<option value="*">كل الفروع (' + emps.length + ')</option>' +
+      branchesList.map(b => '<option value="' + esc(b.c) + '">' + esc(b.n) + ' (' + (cnt[b.c] || 0) + ')</option>').join('') +
+      '<option value="#sup">Supervisor (' + (cnt['#sup'] || 0) + ')</option>';
+    fsel.value = Array.prototype.some.call(fsel.options, o => o.value === cur) ? cur : '*';
+  }
+  const f = sup ? fsel.value : '*';
+  const shown = emps.map((x, i) => ({ x, i })).filter(o => f === '*' || (f === '#sup' ? o.x.role === 'supervisor' : (o.x.role !== 'supervisor' && o.x.branch === f)));
+  $('empList').innerHTML = shown.length ? shown.map(({ x, i }) =>
     '<div class="rule" data-ei="' + i + '"><span>' + esc(x.id) + ' · ' + esc(x.name) + ' · ' + esc(brName(x.branch)) + ' · ' + (ROLE_AR[x.role] || '') + (x.active ? '' : ' (موقوف)') + '</span>' +
     '<button class="remBtn" data-tg="' + i + '">' + (x.active ? 'إيقاف' : 'تفعيل') + '</button>' +
     '<button class="danger remBtn" data-del="' + i + '">حذف</button></div>').join('')
-    : '<p class="note">مفيش موظفين.</p>';
+    : '<p class="note">' + (emps.length ? 'مفيش موظفين في الفلتر ده.' : 'مفيش موظفين.') + '</p>';
 }
+$('eFilt').onchange = () => {
+  const v = $('eFilt').value;
+  if (adminScope === 'super' && v && v !== '*' && v !== '#sup' && Array.prototype.some.call($('eBr').options, o => o.value === v)) $('eBr').value = v;   // new employee defaults to the filtered branch
+  renderEmps();
+};
 $('empList').addEventListener('click', async e => {
   const t = e.target.closest('[data-tg]'), d = e.target.closest('[data-del]'), row = e.target.closest('[data-ei]');
   if (t) { const x = emps[Number(t.dataset.tg)]; if (await adm({ action: 'empSave', id: x.id, name: x.name, active: !x.active }, () => 'اتحفظ ✓')) loadEmps(); return; }
