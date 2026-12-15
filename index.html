@@ -496,7 +496,10 @@ const STATUS = {
   'Other category': ['من كاتيجوري أو براند غير اللي اخترته (اتحسب)', 'warn'],
   'Not today': ['مش من جرد النهارده (اتحسب)', 'warn'],
   'Duplicate serial': ['سيريال متكرر (اتسكن قبل كده)', 'warn'],
-  'Needs serial': ['الصنف ده بسيريال: اسكان السيريال', 'warn']
+  'Needs serial': ['الصنف ده بسيريال: اسكان السيريال', 'warn'],
+  'Excess': ['منتج زائد: ما اتعدش، خليه على جنب لحد المراجعة', 'bad'],
+  'Dismissed': ['زيادة مستبعدة', 'warn'],
+  'Approved': ['زيادة معتمدة', '']
 };
 
 /* ====== catalog ====== */
@@ -574,6 +577,7 @@ function resolve(type, value) {
 
 /* ====== progress (per category) ====== */
 let srvDone = {}, localDone = {}, progAt = '', progT = null, remKeys = [], rcMap = {};
+let qtyNow = {};   // counted qty per non-serial item (server total at last refresh + this phone's unsent scans): used to warn about excess instantly
 const isDone = k => !!(srvDone[k] || localDone[k]);
 const selRules = () => { const s = cat.rules.filter(r => myRules.indexOf(ruleKey(r)) >= 0); return s.length ? s : cat.rules; };
 let unitCache = {}, unitCacheFor = null;
@@ -627,10 +631,15 @@ async function loadProgress() {
   if (!isValidCat(cat)) return;
   try {
     const p = await apiRead({ action: 'progress' });
-    if (p && p.ok && Array.isArray(p.keys)) { srvDone = {}; p.keys.forEach(k => { srvDone[k] = 1; }); progAt = p.at || ''; if (p.res) resMap = p.res; rcMap = p.rc || {}; reconcileSeen(); }
+    if (p && p.ok && Array.isArray(p.keys)) { srvDone = {}; p.keys.forEach(k => { srvDone[k] = 1; }); qtyNow = Object.assign({}, p.qs || {}); progAt = p.at || ''; if (p.res) resMap = p.res; rcMap = p.rc || {}; reconcileSeen(); }
   } catch (e) { /* offline: keep what we have */ }
   localDone = {};
   queue.forEach(q => { const k = lookupKey(q.type, q.value); if (k) localDone[k] = 1; });
+  queue.forEach(q => {   // scans not yet acknowledged by the server count toward the running total too
+    if (q.x || q.type === 'serial') return;
+    const r = resolve(q.type, q.value);
+    if (r.item && !r.serial && ['OK', 'Not today', 'Other category'].indexOf(r.status) >= 0) { const k = r.item.i.toUpperCase(); qtyNow[k] = (qtyNow[k] || 0) + (Number(q.qty) || 1); }
+  });
   renderProgAll();
 }
 function scheduleProg() { clearTimeout(progT); progT = setTimeout(loadProgress, 2500); }
@@ -788,22 +797,30 @@ function handleScan(value, qOverride) {
   if (linkMode) { doLink(value); return; }
   const q = qOverride || qty;
   const r = resolve(mode, value);
+  let pred = false;   // instant excess check: counted so far + this scan > system qty
+  if (r.item && !r.serial && r.item.o !== undefined && ['OK', 'Not today', 'Other category'].indexOf(r.status) >= 0) {
+    const k = r.item.i.toUpperCase();
+    if ((qtyNow[k] || 0) + q > Number(r.item.o)) { r.status = 'Excess'; pred = true; }
+    else qtyNow[k] = (qtyNow[k] || 0) + q;
+  }
   const id = Date.now() + '-' + Math.random().toString(36).slice(2, 7);
-  const finalQty = r.status === 'Duplicate serial' || r.status === 'Needs serial' ? 0 : (r.serial ? 1 : q);
+  const finalQty = r.status === 'Duplicate serial' || r.status === 'Needs serial' || r.status === 'Excess' ? 0 : (r.serial ? 1 : q);
   addCount(finalQty);
   const type = r.serial ? 'serial' : mode;
   const entry = { id, ts: Date.now(), type, value, qty: q, emp };
+  if (pred) entry.x = 1;
   queue.push(entry); LS.set('queue', queue);
   if (r.serial && r.status !== 'Duplicate serial') { seenSerials[r.serial.toUpperCase()] = Date.now(); LS.set('seenSerials', seenSerials); }
   const kind = STATUS[r.status][1];
   feedback(kind);
-  const row = { id, serial: r.serial || '', value, desc: r.item ? r.item.d : '', qty: finalQty, status: r.status, kind, wait: true, mode };
+  const row = { id, serial: r.serial || '', value, desc: r.item ? r.item.d : '', qty: finalQty, status: r.status, kind, wait: true, mode, inv: r.item ? r.item.i : '', held: pred ? q : 0 };
   if (r.item && finalQty > 0) { row.key = r.item.i.toUpperCase() + '|' + (r.serial ? r.serial.toUpperCase() : ''); localDone[row.key] = 1; }
   renderProgAll();
   recent.unshift(row); if (recent.length > 40) recent.pop();
   lastScan = { value, type };
   showRes(row, r);
-  if (r.status === 'Not in system') { showLinkOptions(row, value); showOver('مش على السيستم', value, false); }
+  if (pred) { row.warned = true; showOver('منتج زائد، ما اتعدش', (row.desc || value) + ' · × ' + q, true); }
+  if (r.status === 'Not in system') { showLinkOptions(row, value); showOver('منتج مش على السيستم', value, false); }
   renderList();
   if (!keepQty) { qty = 1; renderQty(); }
   flush();
@@ -811,7 +828,7 @@ function handleScan(value, qOverride) {
 function showRes(row, r) {
   const col = row.kind === 'bad' ? '#dc2626' : row.kind === 'warn' ? '#d97706' : '#16a34a';
   $('res').style.borderInlineStart = '6px solid ' + col;
-  $('res').innerHTML = '<b>' + esc(row.value) + '</b> × ' + row.qty +
+  $('res').innerHTML = '<b>' + esc(row.value) + '</b> × ' + (row.status === 'Excess' ? (row.held || 0) + ' (ما اتعدش)' : row.qty) +
     '<small>' + esc(row.desc || '') + (r.serial ? ' · ' + esc(r.serial) : '') + '</small>' +
     '<small style="color:' + col + '">' + STATUS[row.status][0] + '</small>';
 }
@@ -868,7 +885,7 @@ $('res').addEventListener('click', e => {
 function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 function renderList() {
   $('list').innerHTML = recent.map(r =>
-    '<div class="it ' + r.kind + (r.wait ? ' wait' : '') + '"><div class="v">' + esc(r.value) + ' × ' + r.qty + '</div>' +
+    '<div class="it ' + r.kind + (r.wait ? ' wait' : '') + '"><div class="v">' + esc(r.value) + ' × ' + (r.status === 'Excess' ? (r.held || r.qty || 0) + ' (ما اتعدش)' : r.qty) + '</div>' +
     '<div class="m">' + esc(r.desc) + '</div><div class="m">' + STATUS[r.status][0] + (r.over ? ' · ⚠ زيادة عن السيستم' : '') + (r.wait ? ' · في انتظار الإرسال' : ' · اتبعت ✓') + '</div></div>').join('');
   const pend = queue.length + undoQ.length;
   $('syncLbl').textContent = pend ? 'في الانتظار: ' + pend : 'متزامن ✓';
@@ -880,6 +897,7 @@ function undoLast() {
   if (!row) return;
   row.undone = true;
   if (row.qty > 0) addCount(-row.qty);
+  if (row.qty > 0 && row.inv && !row.serial) { const k = row.inv.toUpperCase(); qtyNow[k] = Math.max(0, (qtyNow[k] || 0) - row.qty); }
   if (row.key && !recent.some(x => x !== row && x.key === row.key)) { delete localDone[row.key]; delete srvDone[row.key]; renderProgAll(); }
   recent = recent.filter(x => x !== row);
   if (row.serial) { delete seenSerials[row.serial.toUpperCase()]; LS.set('seenSerials', seenSerials); }
@@ -907,12 +925,18 @@ async function flush() {
         const x = done[row.id];
         if (x) {
           row.wait = false;
+          if (row.inv && !row.serial) {   // keep the running total in step with the server's final decision
+            const k = row.inv.toUpperCase(), wasEx = row.status === 'Excess', nowEx = x.status === 'Excess';
+            if (!wasEx && nowEx) qtyNow[k] = Math.max(0, (qtyNow[k] || 0) - row.qty);
+            else if (wasEx && !nowEx && x.qty > 0) qtyNow[k] = (qtyNow[k] || 0) + x.qty;
+          }
           if (x.status !== row.status && !(row.status === 'Other category' && x.status === 'OK')) { row.status = x.status; row.kind = STATUS[x.status] ? STATUS[x.status][1] : 'warn'; addCount(x.qty - row.qty); row.qty = x.qty; }
+          if (x.status === 'Excess') { row.held = x.held || 0; row.desc = row.desc || x.desc || ''; if (row.key && !srvDone[row.key]) delete localDone[row.key]; }
           if (x.over) { row.over = true; if (!row.kind) row.kind = 'warn'; }
         }
       });
-      const ov = r.results.filter(x => x.over);
-      if (ov.length) showOver('منتج زائد' + (ov.length > 1 ? ' (' + ov.length + ')' : ''), ov[0].desc || ov[0].inv, true);
+      const ov = r.results.filter(x => (x.status === 'Excess' || x.over) && !(recent.find(w => w.id === x.id) || {}).warned);
+      if (ov.length) { ov.forEach(x => { const w = recent.find(z => z.id === x.id); if (w) w.warned = true; }); showOver('منتج زائد، ما اتعدش' + (ov.length > 1 ? ' (' + ov.length + ')' : ''), (ov[0].desc || ov[0].inv || '') + (ov[0].held ? ' · × ' + ov[0].held : ''), true); renderProgAll(); }
     }
     if (undoQ.length) {
       const ids = undoQ.slice();
@@ -1531,6 +1555,7 @@ function repText(R, full) {
   L.push('التقدم: ' + T.done + '/' + T.units + ' (' + pct(T.done, T.units) + '%)');
   if (R.day === 'Week' && R.days.length) L.push('حسب اليوم: ' + R.days.map(d => (DAY_AR[d.d] || d.d) + ' ' + d.done + '/' + d.total).join(' | '));
   L.push('✅ مطابق: ' + T.match + ' | ❌ عجز: ' + T.short + ' (' + T.shortQty + ' قطعة، منها ' + T.uncounted + ' لم يُجرد) | ⚠️ زيادة: ' + T.over + ' (' + T.overQty + ' قطعة)');
+  if (R.held && R.held.n) L.push('🟠 زيادة محجوزة للمراجعة (ما اتعدتش): ' + R.held.q + ' قطعة في ' + R.held.n + ' سكان (' + R.held.items + ' صنف)');
   L.push('');
   L.push('— حسب التصنيف —');
   R.groups.forEach(g => {
@@ -1561,6 +1586,7 @@ function renderRep() {
     '<div class="g"><b>' + T.match + '</b><span>مطابق</span></div>' +
     '<div class="r"><b>' + T.shortQty + '</b><span>ناقص (' + T.uncounted + ' لم يُجرد)</span></div>' +
     '<div class="w"><b>' + T.overQty + '</b><span>زيادة (' + T.over + ' صنف)</span></div>' +
+    '<div class="w"><b>' + (R.held ? R.held.q : 0) + '</b><span>زائد محجوز للمراجعة (' + (R.held ? R.held.n : 0) + ' سكان)</span></div>' +
     '<div><b>' + R.notInSystem.length + '</b><span>مش في السيستم</span></div>' +
     '<div><b>' + R.emps.length + '</b><span>موظف</span></div></div>';
   if (R.days.length) h += '<div class="sub">التقدم حسب اليوم (الأسبوع كله)</div><div>' + R.days.map(d => '<span class="pc' + (d.total && d.done >= d.total ? ' ok' : '') + '">' + (DAY_AR[d.d] || d.d) + ' ' + d.done + '/' + d.total + '</span>').join('') + '</div>';
@@ -1647,8 +1673,8 @@ $('bPinBtn').onclick = async () => {
 
 
 /* ====== review & corrections (admin / branch manager / supervisor) ====== */
-const RV_ACT = { ignore: 'تجاهل', correct: 'تصحيح', add: 'إضافة', recount: 'إعادة جرد', restore: 'استرجاع' };
-const RV_ST = { Ignored: 'متجاهل', Recount: 'إعادة جرد', Corrected: 'مصحّح', Manual: 'يدوي' };
+const RV_ACT = { ignore: 'تجاهل', correct: 'تصحيح', add: 'إضافة', recount: 'إعادة جرد', restore: 'استرجاع', approve: 'اعتماد زيادة' };
+const RV_ST = { Ignored: 'متجاهل', Recount: 'إعادة جرد', Corrected: 'مصحّح', Manual: 'يدوي', Excess: 'زائد محجوز للمراجعة', Dismissed: 'زيادة مستبعدة', Approved: 'زيادة معتمدة' };
 const RV_REASONS = ['سكان غلط', 'منتج تاني', 'كود تالف', 'اتعد مرتين', 'سبب تاني'];
 let rvScans = [], rvItem = null, rvAct = null, rvLog = null, rvType = 'all', rvPeriod = 'today', rvTabNow = 'scans';
 async function rvApi(body) { const r = await apiRead(body); if (!r || !r.ok) throw new Error((r && r.error) || 'فشل'); return r.result; }
@@ -1678,8 +1704,10 @@ function rvRender() {
     const dead = s.q <= 0, label = RV_ST[s.st] || (STATUS[s.st] ? STATUS[s.st][0] : s.st);
     let b = '';
     if (!dead) b = '<button class="danger" data-ra="ignore" data-id="' + esc(s.id) + '">' + ic('ban') + 'تجاهل</button>' + (!s.s && s.i ? '<button data-ra="correct" data-id="' + esc(s.id) + '">' + ic('edit') + 'تصحيح</button>' : '');
+    else if (s.st === 'Excess') b = '<button data-ra="approve" data-id="' + esc(s.id) + '">' + ic('plus') + 'اعتماد الزيادة</button><button class="danger" data-ra="ignore" data-id="' + esc(s.id) + '">' + ic('ban') + 'استبعاد</button>';
+    else if (s.st === 'Dismissed' && s.h > 0) b = '<button data-ra="approve" data-id="' + esc(s.id) + '">' + ic('plus') + 'اعتماد الزيادة</button>';
     else if (s.st === 'Ignored' || s.st === 'Recount') b = '<button data-ra="restore" data-id="' + esc(s.id) + '">' + ic('undo') + 'استرجاع</button>';
-    return '<div class="rule" style="cursor:default' + (dead ? ';opacity:.65' : '') + '"><span>' + esc(s.d || s.v) + '</span><b>' + (dead ? 'متجاهل' : 'الكمية ' + s.q) + '</b>' +
+    return '<div class="rule" style="cursor:default' + (dead ? ';opacity:.65' : '') + '"><span>' + esc(s.d || s.v) + '</span><b>' + (s.st === 'Excess' ? 'زائد × ' + s.h : s.st === 'Dismissed' && s.h ? 'مستبعد × ' + s.h : dead ? 'متجاهل' : 'الكمية ' + s.q) + '</b>' +
       '<span class="note">' + esc(s.t) + ' · ' + esc(s.e) + ' · ' + esc(s.v) + (s.s ? ' · سيريال ' + esc(s.s) : '') + ' · ' + esc(label) + '</span>' +
       (b ? '<div class="row" style="margin:6px 0 0;flex-wrap:wrap">' + b + '</div>' : '') + '</div>';
   }).join('');
@@ -1689,8 +1717,9 @@ function raOpen(kind, id) {
   const s = rvScans.find(x => x.id === id) || null;
   rvAct = { kind: kind, id: id, reason: '' };
   const code = kind === 'correct' ? (s ? s.i : '') : (rvItem ? rvItem.i : (s ? s.i : ''));
-  $('raTitle').textContent = { ignore: 'تجاهل السكان', correct: 'تصحيح السكان', add: 'إضافة عدد يدوي', recount: 'إعادة جرد للكود' }[kind];
-  $('raInfo').textContent = kind === 'ignore' ? (s.d || s.v) + ' · الكمية ' + s.q + ' · ' + s.e + '. هيتشال من الحساب ويفضل في السجل وتقدر تسترجعه.'
+  $('raTitle').textContent = kind === 'ignore' && s && s.st === 'Excess' ? 'استبعاد الزيادة' : { ignore: 'تجاهل السكان', correct: 'تصحيح السكان', add: 'إضافة عدد يدوي', recount: 'إعادة جرد للكود' }[kind];
+  $('raInfo').textContent = kind === 'ignore' && s.st === 'Excess' ? (s.d || s.v) + ' · زيادة ' + s.h + ' · ' + s.e + '. هتفضل برة العدد، وتقدر تعتمدها بعدين لو اتضح إنها صح.'
+    : kind === 'ignore' ? (s.d || s.v) + ' · الكمية ' + s.q + ' · ' + s.e + '. هيتشال من الحساب ويفضل في السجل وتقدر تسترجعه.'
     : kind === 'correct' ? 'غيّر الكمية أو كود الصنف. السكان الأصلي بيتسجل في تقرير المراجعة.'
     : kind === 'recount' ? 'هيتجاهل كل سكانات الكود ده' + (rvItem ? ' (' + rvItem.scans + ' سكان · ' + rvItem.act + ' قطعة)' : '') + ' ويرجع للمتبقي من الصفر.'
     : 'ضيف عدد لصنف من غير سكان. لو الصنف بسيريال اكتب السيريال بس.';
@@ -1736,7 +1765,7 @@ const rvRows = () => !rvLog ? [] : (rvType === 'all' ? rvLog.rows : rvLog.rows.f
 function rvRenderLog() {
   const L = rvLog; if (!L) return;
   $('rvPeriod').innerHTML = [['today', 'اليوم'], ['week', 'آخر 7 أيام'], ['all', 'الكل']].map(p => '<span class="chip' + (p[0] === rvPeriod ? ' on' : '') + '" data-rpd="' + p[0] + '">' + p[1] + '</span>').join('');
-  $('rvType').innerHTML = ['all', 'ignore', 'correct', 'add', 'recount', 'restore'].map(t => '<span class="chip' + (t === rvType ? ' on' : '') + '" data-rtp="' + t + '">' + (t === 'all' ? 'الكل' : RV_ACT[t] + (L.sum[t] ? ' (' + L.sum[t].n + ')' : '')) + '</span>').join('');
+  $('rvType').innerHTML = ['all', 'ignore', 'correct', 'add', 'recount', 'restore', 'approve'].map(t => '<span class="chip' + (t === rvType ? ' on' : '') + '" data-rtp="' + t + '">' + (t === 'all' ? 'الكل' : RV_ACT[t] + (L.sum[t] ? ' (' + L.sum[t].n + ')' : '')) + '</span>').join('');
   const rows = rvRows(), net = rows.reduce((a, r) => a + ((Number(r.qa) || 0) - (Number(r.qb) || 0)), 0);
   $('rvSum').innerHTML = '<p class="note">' + rows.length + ' تعديل · الأثر الصافي على العدد: ' + (net > 0 ? '+' : '') + net + ' قطعة' + (L.rows.length >= 400 ? ' · ظاهر آخر 400' : '') + '</p>';
   $('rvLogList').innerHTML = rows.length ? rows.map(r => '<div class="it"><div class="v"><span class="tag">' + esc(RV_ACT[r.a] || r.a) + '</span> ' + esc(r.i || '—') + (r.ib ? ' (كان ' + esc(r.ib) + ')' : '') + '</div><div class="m">' + esc(r.t) + ' · ' + esc(r.by) + (r.sc ? ' · السكان من ' + esc(r.sc) : '') +
@@ -1753,9 +1782,9 @@ $('rvGo').onclick = rvSearch;
 $('rvQ').addEventListener('keydown', e => { if (e.key === 'Enter') rvSearch(); });
 $('rvList').addEventListener('click', async e => {
   const b = e.target.closest('[data-ra]'); if (!b) return;
-  if (b.dataset.ra === 'restore') {
-    if (!confirm('تسترجع السكان ده؟')) return;
-    try { const r = await rvApi({ action: 'scanRestore', ids: [b.dataset.id] }); toast('اتسترجع ✓ (' + (r.changed || 0) + ')'); rvSearch(); } catch (err) { rvMsg('فشل: ' + err.message); }
+  if (b.dataset.ra === 'restore' || b.dataset.ra === 'approve') {
+    if (!confirm(b.dataset.ra === 'approve' ? 'تعتمد الزيادة دي وتتحسب في العدد؟' : 'تسترجع السكان ده؟')) return;
+    try { const r = await rvApi({ action: 'scanRestore', ids: [b.dataset.id] }); toast((b.dataset.ra === 'approve' ? 'اتعتمدت الزيادة ✓ (' : 'اتسترجع ✓ (') + (r.changed || 0) + ')'); rvSearch(); } catch (err) { rvMsg('فشل: ' + err.message); }
   } else raOpen(b.dataset.ra, b.dataset.id);
 });
 $('rvPeriod').addEventListener('click', e => { const c = e.target.closest('[data-rpd]'); if (c) { rvPeriod = c.dataset.rpd; rvLoadLog(); } });
