@@ -337,42 +337,34 @@ html.light .pc.ok{color:#14532d;background:rgba(124,184,47,.3)}
     <div class="row"><input id="selKw" type="text" placeholder="كلمة في اسم الصنف (اختياري) مثلًا DEVIA"></div>
     <div class="row"><button id="addRule">+ إضافة لليوم المحدد</button><button class="pri" id="saveSched">حفظ الجدول</button></div>
 
-    <h3>3) ربط الـ Inventory Class (اختياري)</h3>
-    <p class="note" id="mapAt"></p>
-    <input id="mapFile" type="file" accept=".xlsx,.xls">
-    <div class="row"><button id="mapBtn">رفع ملف الـ Class</button></div>
-
-    <h3>4) اليوم المستخدم في الجرد</h3>
+    <h3>3) اليوم المستخدم في الجرد</h3>
     <div class="row"><select id="selDay" aria-label="اليوم"></select><button id="dayBtn" style="flex:0 0 auto">حفظ</button></div>
 
-    <h3>5) أدوات</h3>
+    <h3>4) أدوات</h3>
     <div class="row"><button id="refBtn">تحديث المقارنة</button></div>
     <div class="row"><button class="pri" id="dcBtn">إنهاء جرد اليوم وحفظ التقرير</button></div>
     <div class="row"><button class="pri" id="wkBtn">إغلاق الأسبوع وحفظ في History</button></div>
     <div class="row"><button class="danger" id="clrBtn">مسح كل السكانات</button></div>
     <div class="row"><button id="resClrBtn">فك كل حجوزات التصنيفات</button></div>
 
-    <h3>6) الموظفين</h3>
+    <h3>5) الموظفين</h3>
     <div class="row"><select id="eFilt" class="hide" aria-label="فلتر الفرع"></select></div>
     <div id="empList"></div>
     <div class="row"><input id="eId" type="text" autocomplete="off" placeholder="رقم الموظف"><input id="eName" type="text" autocomplete="off" placeholder="الاسم"></div>
-    <div class="row"><select id="eBr" class="hide" aria-label="الفرع"></select><select id="eRole" aria-label="الدور"><option value="staff">موظف جرد</option><option value="stock">مسؤول استوك (زي الموظف، الرفع متاح لكل الموظفين)</option><option value="supervisor">Supervisor (مراقب كل الفروع)</option></select></div>
+    <div class="row"><select id="eBr" class="hide" aria-label="الفرع"></select><select id="eRole" aria-label="الدور"><option value="staff">موظف جرد</option><option value="supervisor">Supervisor (مراقب كل الفروع)</option></select></div>
     <div class="row"><input id="ePin" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN (4 إلى 8 أرقام)"><button class="pri" id="eSave" style="flex:0 0 auto">حفظ</button></div>
     <p class="note">لتعديل موظف اضغط عليه. سيب الـ PIN فاضي لو مش عايز تغيّره. تغيير الـ PIN أو الإيقاف بيفصل جلسته فورًا.</p>
 
-    <h3>7) تغيير PIN الأدمن</h3>
+    <h3>6) تغيير PIN الأدمن</h3>
     <div class="row"><input id="newAdm" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN جديد (6 أرقام على الأقل)"><button id="admPinBtn" style="flex:0 0 auto">تغيير</button></div>
     <div id="superBox" class="hide">
-      <h3>8) الفروع (سوبر أدمن)</h3>
+      <h3>7) الفروع (سوبر أدمن)</h3>
       <p class="note">فرع جديد: اعمل Google Sheet فاضي بحسابك (نفس حساب الـ Script)، وانسخ رابطه هنا. هيتجهز تلقائي.</p>
       <div class="row"><input id="bCode" type="text" autocomplete="off" placeholder="كود الفرع (مثال MIAMI)"><input id="bName" type="text" autocomplete="off" placeholder="اسم الفرع"></div>
       <div class="row"><input id="bSheet" type="text" autocomplete="off" placeholder="رابط شيت الفرع"><button class="pri" id="bAdd" style="flex:0 0 auto">إضافة</button></div>
       <p class="note">PIN أدمن الفرع (مدير الفرع يدخل بيه على فرعه بس):</p>
       <div class="row"><select id="bPinBr"></select><input id="bPin" type="password" inputmode="numeric" autocomplete="off" placeholder="6 إلى 12 رقم"><button id="bPinBtn" style="flex:0 0 auto">تعيين</button></div>
-      <h3>9) أرقام واتساب مديري الفروع</h3>
-      <p class="note">بتتستخدم في زرار "إرسال التقارير بالواتساب" في شاشة الـ Supervisor (ببلاش ومن غير إرسال تلقائي). اكتب الرقم بكود الدولة (مثال 201001234567) أو 01001234567. أكتر من رقم بفاصلة (5 بحد أقصى).</p>
-      <div id="waList"></div>
-      <h3>10) شيت التحكم الخاص (فصل بيانات الفروع)</h3>
+      <h3>8) شيت التحكم الخاص (فصل بيانات الفروع)</h3>
       <p class="note" id="ctlNote"></p>
       <div id="ctlMove" class="hide">
         <p class="note">الموظفين (بالـ PIN) وملخص كل الفروع وسجل العمليات متخزنين دلوقتي في شيت السيوف، فأي حد بيفتحه يقدر يشوفهم. اعمل Google Sheet جديد فاضي بحسابك وماتشاركوش مع حد، والصق رابطه هنا.</p>
@@ -1207,7 +1199,7 @@ let adminBranch = '', adminScope = '';
 let adminPin = '', sched = [], selDay = 'Sat';
 async function loadBranches() { try { const r = await apiPost({ action: 'branches' }); if (r && r.ok) branchesList = r.list; } catch (e) {} }
 const brName = c => (branchesList.find(b => b.c === c) || {}).n || c;
-const ROLE_AR = { staff: 'جرد', stock: 'مسؤول استوك', supervisor: 'Supervisor' };
+const ROLE_AR = { staff: 'جرد', stock: 'جرد', supervisor: 'Supervisor' };   // 'stock' is legacy: same permissions as staff
 async function openAdmin() {
   $('admin').classList.remove('hide'); $('pinBox').classList.remove('hide'); $('admBox').classList.add('hide'); $('admMsg').textContent = '';
   await loadBranches();
@@ -1246,7 +1238,6 @@ function renderAdmin() {
   $('modeNote').textContent = isFull ? 'الجرد الشامل شغال: كل أصناف الفرع في النطاق، والموظفين بيقسموها حسب الـ Inventory Class. الجدول الأسبوعي متوقف مؤقتًا ومحفوظ زي ما هو.' : 'الوضع الحالي: جرد أسبوعي حسب الجدول. الجرد الشامل بيحط كل الفرع في نطاق واحد ويتقفل في سطر منفصل في History.';
   $('fullStart').classList.toggle('hide', isFull); $('fullEnd').classList.toggle('hide', !isFull); $('fullCancel').classList.toggle('hide', !isFull);
   $('stockAt').textContent = 'آخر استيراد استوك: ' + (cat.stockAt || 'لسه محصلش');
-  $('mapAt').textContent = (cat.hasMap ? 'ملف الـ Class اترفع: ' + cat.mapAt + '. ' : 'الـ Inventory Class مربوط تلقائي من شيت الاستوك. ارفع ملف Stock Items لو عايز التخصيص اليدوي. ') + (cat.unmatched ? 'أصناف من غير Class: ' + cat.unmatched : '');
   const cnt = {}; cat.items.forEach(it => { if (it.y) cnt[it.y] = (cnt[it.y] || 0) + 1; });
   $('dayChips').innerHTML = ADM_DAYS.map(d => '<span class="chip' + (d === selDay ? ' on' : '') + '" data-d="' + d + '">' + DAY_AR[d] + ' (' + (cnt[d] || 0) + ')</span>').join('');
   renderRules();
@@ -1289,7 +1280,7 @@ $('pinOk').onclick = async () => {
     await loadCatalog();
     if (!isValidCat(cat)) throw new Error('فشل تحميل البيانات من الشيت');
     $('pinBox').classList.add('hide'); $('admBox').classList.remove('hide'); $('admMsg').textContent = '';
-    sched = (cat.schedule || []).slice(); renderAdmin(); applyScope(); loadEmps(); if (adminScope === 'super') { loadWa(); loadCtl(); }
+    sched = (cat.schedule || []).slice(); renderAdmin(); applyScope(); loadEmps(); if (adminScope === 'super') { loadCtl(); }
   } catch (e) { $('admMsg').textContent = 'PIN غلط أو مفيش اتصال: ' + e.message; }
 };
 
@@ -1309,7 +1300,6 @@ function sendFile(inputId, action, okMsg) {
 }
 
 $('upBtn').onclick = () => sendFile('file', 'import', s => 'تم ✓ ' + s.items + ' صنف، منهم ' + s.serialItems + ' بسيريال، ' + s.categories + ' كاتيجوري' + (s.supplies ? ' · ' + s.supplies + ' كود IT مستبعد من الجرد' : ''));
-$('mapBtn').onclick = () => sendFile('mapFile', 'importMap', s => 'تم ربط ' + s.mapped + ' صنف بالـ Inventory Class ✓');
 $('dayBtn').onclick = async () => { if (await adm({ action: 'setDay', day: $('selDay').value }, () => 'اتحفظ ✓ (بيسري على السكان الجاي)')) loadCatalog(); };
 $('refBtn').onclick = () => adm({ action: 'refresh' }, () => 'المقارنة اتحدثت ✓');
 $('dcBtn').onclick = () => {
@@ -1655,7 +1645,7 @@ $('empList').addEventListener('click', async e => {
   const t = e.target.closest('[data-tg]'), d = e.target.closest('[data-del]'), row = e.target.closest('[data-ei]');
   if (t) { const x = emps[Number(t.dataset.tg)]; if (await adm({ action: 'empSave', id: x.id, name: x.name, active: !x.active }, () => 'اتحفظ ✓')) loadEmps(); return; }
   if (d) { const x = emps[Number(d.dataset.del)]; if (confirm('حذف الموظف ' + x.id + '؟') && await adm({ action: 'empDelete', id: x.id }, () => 'اتحذف ✓')) loadEmps(); return; }
-  if (row) { const x = emps[Number(row.dataset.ei)]; $('eId').value = x.id; $('eName').value = x.name; $('ePin').value = ''; if (adminScope === 'super') $('eBr').value = x.branch; $('eRole').value = x.role; }
+  if (row) { const x = emps[Number(row.dataset.ei)]; $('eId').value = x.id; $('eName').value = x.name; $('ePin').value = ''; if (adminScope === 'super') $('eBr').value = x.branch; $('eRole').value = x.role === 'stock' ? 'staff' : x.role; }
 });
 $('eSave').onclick = async () => {
   const id = $('eId').value.trim(), name = $('eName').value.trim(), pin = $('ePin').value.trim();
@@ -1811,19 +1801,6 @@ $('rvType').addEventListener('click', e => { const c = e.target.closest('[data-r
 $('rvCopy').onclick = async () => toast((await copyText(rvText())) ? 'اتنسخ التقرير ✓' : 'مقدرتش أنسخ');
 $('rvWa').onclick = () => { window.open('https://wa.me/?text=' + encodeURIComponent(rvText()), '_blank'); };
 
-/* ====== WhatsApp numbers of branch managers (super admin) ====== */
-async function loadWa() {
-  try {
-    const r = await apiPost({ action: 'branchWa', pin: adminPin, branch: adminBranch });
-    if (!r.ok) throw new Error(r.error);
-    $('waList').innerHTML = r.result.map(b => '<div class="row"><span style="flex:0 0 84px;font-size:14px">' + esc(b.n) + '</span><input type="text" inputmode="tel" autocomplete="off" dir="ltr" data-wai="' + esc(b.c) + '" value="' + esc(b.wa) + '" placeholder="رقم مدير الفرع"><button data-was="' + esc(b.c) + '" style="flex:0 0 auto">حفظ</button></div>').join('');
-  } catch (e) { $('admMsg').textContent = 'فشل تحميل أرقام الواتساب: ' + e.message; }
-}
-$('waList').addEventListener('click', async e => {
-  const b = e.target.closest('[data-was]'); if (!b) return;
-  const c = b.dataset.was, inp = $('waList').querySelector('[data-wai="' + c + '"]');
-  if (await adm({ action: 'setBranchWa', target: c, wa: inp.value }, () => 'اتحفظ رقم فرع ' + brName(c) + ' ✓')) loadWa();
-});
 
 /* ====== private control sheet (super admin) ====== */
 async function loadCtl() {
@@ -1885,12 +1862,11 @@ async function loadOverview(force) {
   try {
     const r = await apiRead({ action: 'overview', force: force === true });
     if (!r || !r.ok) throw new Error((r && r.error) || 'error');
-    supData = r.list; supWa = r.wa || {}; renderSup();
+    supData = r.list; renderSup();
     const t = r.at ? new Date(r.at) : null, hh = t ? String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0') : '';
     $('supMsg').textContent = t ? 'آخر تحديث للملخص: ' + hh + (r.cached ? ' (من الشيت الرئيسي). اضغط تحديث الآن لو عايز أحدث أرقام' : ' (لحظي)') : '';
   } catch (e) { $('supMsg').textContent = 'فشل: ' + e.message; }
 }
-let supWa = {};
 const SUP_SORTS = { name: 'الاسم', prog: 'الأقل إنجازًا', short: 'أعلى عجز فعلي', over: 'أعلى زيادة' };
 let supSort = LS.get('supSort', 'name'); if (!SUP_SORTS[supSort]) supSort = 'name';
 // عجز فعلي = الناقص من اللي اتعد فعلًا (من غير الأصناف اللي لسه ما اتعدتش). لو الملخص قديم ومفيهوش الرقم ده نرجع للناقص الكلي
@@ -1940,10 +1916,9 @@ const supLive = () => supData.filter(x => !x.err && x.totals && x.totals.units >
 function renderSend() {
   const live = supLive();
   if (!live.length) { $('supSendBox').innerHTML = '<p class="note">مفيش فروع فيها جرد النهاردة.</p>'; return; }
-  $('supSendBox').innerHTML = '<p class="note">دوس على زرار الفرع هيفتح واتساب والتقرير جاهز، وإنت بس بتدوس إرسال.</p>' +
+  $('supSendBox').innerHTML = '<p class="note">دوس على زرار الفرع هيفتح واتساب والتقرير جاهز، وإنت بتختار المدير وتدوس إرسال.</p>' +
     live.map(x => {
-      const nums = String(supWa[x.c] || '').split(',').filter(Boolean);
-      const btns = nums.length ? nums.map((n, i) => '<button class="pri" data-sw="' + esc(x.c) + '" data-n="' + esc(n) + '">' + (nums.length > 1 ? 'إرسال لرقم ' + (i + 1) : 'إرسال لمدير الفرع') + '</button>').join('') : '<span class="note">مفيش رقم للفرع، السوبر أدمن يضيفه</span>';
+      const btns = '<button class="pri" data-sw="' + esc(x.c) + '"><i data-ic="send"></i>فتح واتساب</button>';
       return '<div class="rule" style="cursor:default"><span>' + esc(x.n) + '</span><b>' + pct(x.totals.done, x.totals.units) + '%</b><div class="row" style="margin:6px 0 0;flex-wrap:wrap">' + btns + '</div></div>';
     }).join('') +
     '<div class="rule" style="cursor:default"><span>ملخص كل الفروع</span><div class="row" style="margin:6px 0 0"><button id="swAll"><i data-ic="send"></i>فتح واتساب</button><button id="swCopy"><i data-ic="copy"></i>نسخ</button></div></div>';
@@ -1954,7 +1929,7 @@ $('supSendBox').addEventListener('click', async e => {
   const t = e.target.closest('button'); if (!t) return;
   if (t.dataset.sw) {
     const x = supData.find(v => v.c === t.dataset.sw);
-    if (x) window.open('https://wa.me/' + t.dataset.n + '?text=' + encodeURIComponent(waTextBranch(x)), '_blank');
+    if (x) window.open('https://wa.me/?text=' + encodeURIComponent(waTextBranch(x)), '_blank');
   } else if (t.id === 'swAll') window.open('https://wa.me/?text=' + encodeURIComponent(waTextAll(supLive())), '_blank');
   else if (t.id === 'swCopy') toast((await copyText(waTextAll(supLive()))) ? 'اتنسخ الملخص ✓' : 'مقدرتش أنسخ');
 });
