@@ -212,6 +212,7 @@ html.light .pc.ok{color:#14532d;background:rgba(124,184,47,.3)}
     <button id="camBtn">إيقاف الكاميرا</button>
     <button id="torchBtn"><i data-ic="zap"></i>كشاف</button>
   </div>
+  <div class="row hide" id="zmRow"><button data-z="1">1×</button><button data-z="2">2×</button><button data-z="3">3×</button></div>
   <div class="row"><button id="ocrBtn"><i data-ic="hash"></i>اقرأ الرقم المطبوع بالكاميرا (لو الباركود تالف)</button></div>
 
   <div id="res"><span class="note">وجّه الكاميرا على الباركود</span></div>
@@ -346,6 +347,8 @@ html.light .pc.ok{color:#14532d;background:rgba(124,184,47,.3)}
     <div class="row"><button class="pri" id="wkBtn">إغلاق الأسبوع وحفظ في History</button></div>
     <div class="row"><button class="danger" id="clrBtn">مسح كل السكانات</button></div>
     <div class="row"><button id="resClrBtn">فك كل حجوزات التصنيفات</button></div>
+    <div class="row hide" id="lkRow"><button id="lkBtn">قياس أداء القفل (سوبر أدمن)</button></div>
+    <p class="note hide" id="lkOut" style="white-space:pre-wrap"></p>
 
     <h3>5) الموظفين</h3>
     <div class="row"><select id="eFilt" class="hide" aria-label="فلتر الفرع"></select></div>
@@ -948,54 +951,86 @@ window.addEventListener('online', flush);
 
 /* ====== camera + scan-on-button ====== */
 let camOn = false, torch = false, armed = false, loopT = null;
-let detector = null, zxr = null, zxHints = null, scCv = null;
-const SCAN_TIMEOUT = 10000;
+let detector = null, zxr = null, zxHints = null, scCv = null, icap = null, zoomCaps = null, camZoom = LS.get('camZoom', 1);
+const SCAN_TIMEOUT = 12000;
+const FMT_NATIVE = ['code_128', 'ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_39', 'code_93', 'itf', 'codabar', 'qr_code', 'data_matrix', 'pdf417', 'aztec'];
 
 async function initDecoder() {
   if (detector || zxr) return;
   if ('BarcodeDetector' in window) { // القارئ الأصلي في كروم أندرويد: أسرع وأدق من ZXing
     try {
       const sup = await BarcodeDetector.getSupportedFormats();
-      const want = ['code_128', 'ean_13', 'ean_8', 'upc_a', 'code_39', 'qr_code', 'data_matrix'].filter(f => sup.indexOf(f) >= 0);
-      if (want.length) { detector = new BarcodeDetector({ formats: want }); return; }
-    } catch (e) { /* fall back to ZXing */ }
+      const want = FMT_NATIVE.filter(f => sup.indexOf(f) >= 0);
+      if (want.length) detector = new BarcodeDetector({ formats: want });
+    } catch (e) { /* ZXing only */ }
   }
-  if (typeof ZXing !== 'undefined') {
+  if (typeof ZXing !== 'undefined') { // رأي تاني: ZXing بيشتغل لما القارئ الأصلي مايلاقيش حاجة
+    const BF = ZXing.BarcodeFormat, fm = ['CODE_128', 'EAN_13', 'EAN_8', 'UPC_A', 'UPC_E', 'CODE_39', 'CODE_93', 'ITF', 'CODABAR', 'QR_CODE', 'DATA_MATRIX', 'PDF_417', 'AZTEC'].map(k => BF[k]).filter(x => x !== undefined);
     zxHints = new Map();
-    zxHints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS, [
-      ZXing.BarcodeFormat.CODE_128, ZXing.BarcodeFormat.EAN_13, ZXing.BarcodeFormat.EAN_8,
-      ZXing.BarcodeFormat.UPC_A, ZXing.BarcodeFormat.CODE_39, ZXing.BarcodeFormat.QR_CODE, ZXing.BarcodeFormat.DATA_MATRIX
-    ]);
+    zxHints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS, fm);
     zxHints.set(ZXing.DecodeHintType.TRY_HARDER, true);
+    if (ZXing.DecodeHintType.ALSO_INVERTED !== undefined) zxHints.set(ZXing.DecodeHintType.ALSO_INVERTED, true);
     zxr = new ZXing.MultiFormatReader();
   }
 }
-function scanCanvas() { // يقص منطقة الإطار بس (أسرع، ويتجاهل الباركودات اللي جنب)
+/** mode 'crop' = منطقة الإطار بس (أسرع، ويتجاهل الباركودات اللي جنب) · 'full' = الصورة كلها · filter = تباين للأسطح اللامعة/الباهتة */
+function frameCanvas(mode, filter) {
   const v = $('vid'), vw = v.videoWidth, vh = v.videoHeight;
   if (!vw || !vh) return null;
-  const ca = 4 / 3, va = vw / vh;
-  let sx = 0, sy = 0, sw = vw, sh = vh;
-  if (va > ca) { sw = vh * ca; sx = (vw - sw) / 2; } else { sh = vw / ca; sy = (vh - sh) / 2; }
-  const x = sx + sw * 0.04, y = sy + sh * 0.15, w = sw * 0.92, hh = sh * 0.7;
-  const sc = Math.min(1, 1400 / w), cw = Math.round(w * sc), ch = Math.round(hh * sc);
+  let x = 0, y = 0, w = vw, hh = vh, maxW = 1600;
+  if (mode === 'crop') {
+    const ca = 4 / 3, va = vw / vh;
+    let sx = 0, sy = 0, sw = vw, sh = vh;
+    if (va > ca) { sw = vh * ca; sx = (vw - sw) / 2; } else { sh = vw / ca; sy = (vh - sh) / 2; }
+    x = sx + sw * 0.04; y = sy + sh * 0.15; w = sw * 0.92; hh = sh * 0.7; maxW = 1800;
+  }
+  const sc = Math.min(1, maxW / w), cw = Math.round(w * sc), ch = Math.round(hh * sc);
   scCv = scCv || document.createElement('canvas');
   if (scCv.width !== cw || scCv.height !== ch) { scCv.width = cw; scCv.height = ch; }
-  scCv.getContext('2d', { willReadFrequently: true }).drawImage(v, x, y, w, hh, 0, 0, cw, ch);
+  const g = scCv.getContext('2d', { willReadFrequently: true });
+  g.filter = filter || 'none'; g.drawImage(v, x, y, w, hh, 0, 0, cw, ch); g.filter = 'none';
   return scCv;
 }
-async function decodeOnce() {
-  const c = scanCanvas(); if (!c) return '';
+async function decodeCanvas(c, useZx) {
   if (detector) {
-    const r = await detector.detect(c);
-    if (!r.length) return '';
-    let best = r[0], bd = Infinity; // الأقرب لنص الإطار
-    r.forEach(b => { const bb = b.boundingBox; if (!bb) return; const d = Math.hypot(bb.x + bb.width / 2 - c.width / 2, bb.y + bb.height / 2 - c.height / 2); if (d < bd) { bd = d; best = b; } });
-    return best.rawValue || '';
+    try {
+      const r = await detector.detect(c);
+      if (r.length) {
+        let best = r[0], bd = Infinity; // الأقرب لنص الصورة
+        r.forEach(b => { const bb = b.boundingBox; if (!bb) return; const d = Math.hypot(bb.x + bb.width / 2 - c.width / 2, bb.y + bb.height / 2 - c.height / 2); if (d < bd) { bd = d; best = b; } });
+        if (best.rawValue) return best.rawValue;
+      }
+    } catch (e) { /* try ZXing */ }
   }
+  if (zxr && (useZx || !detector)) {
+    try {
+      const bm = new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(new ZXing.HTMLCanvasElementLuminanceSource(c)));
+      return zxr.decode(bm, zxHints).getText();
+    } catch (e) { /* nothing found */ }
+  }
+  return '';
+}
+/** بيقرأ فريم واحد. المراحل: 0-2.5ث قص الإطار، 2.5-5ث الصورة كلها، بعد كده تباين عالي بالتبادل. ZXing كرأي تاني كل 3 فريمات */
+async function decodeOnce(el, n) {
+  let mode = 'crop', filter = '';
+  if (el >= 2500 && el < 5000) mode = 'full';
+  else if (el >= 5000) { mode = n % 2 ? 'full' : 'crop'; filter = 'grayscale(1) contrast(1.7) brightness(1.05)'; }
+  const c = frameCanvas(mode, filter);
+  return c ? decodeCanvas(c, n % 3 === 0) : '';
+}
+/** صورة ثابتة بدقة الكاميرا الكاملة (بتركّز لوحدها): للباركودات الصغيرة والمزدحمة */
+async function stillDecode() {
+  const s = $('vid').srcObject, t = s && s.getVideoTracks()[0];
+  if (!t || typeof ImageCapture === 'undefined') return '';
   try {
-    const bm = new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(new ZXing.HTMLCanvasElementLuminanceSource(c)));
-    return zxr.decode(bm, zxHints).getText();
-  } catch (e) { return ''; }
+    icap = icap || new ImageCapture(t);
+    const blob = await icap.takePhoto({ fillLightMode: 'off' }), bm = await createImageBitmap(blob);
+    const sc = Math.min(1, 2800 / Math.max(bm.width, bm.height)), c = document.createElement('canvas');
+    c.width = Math.round(bm.width * sc); c.height = Math.round(bm.height * sc);
+    c.getContext('2d').drawImage(bm, 0, 0, c.width, c.height);
+    if (bm.close) bm.close();
+    return await decodeCanvas(c, true);
+  } catch (e) { return ''; } finally { if (camZoom > 1) applyZoom(camZoom); }   // بعض الأجهزة بترجّع الزوم بعد التصوير
 }
 function setScanBtn() {
   const b = $('scanBtn');
@@ -1013,18 +1048,24 @@ async function armScan() {
   armed = true; setScanBtn();
   $('res').innerHTML = '<span class="note">وجّه الباركود جوه الإطار...</span>';
   const t0 = Date.now();
-  let busy = false;
+  let busy = false, n = 0, photos = 0, hint = 0;
+  const say = m => { $('res').innerHTML = '<span class="note">' + m + '</span>'; };
   const tick = async () => {
     if (!armed) return;
-    if (Date.now() - t0 > SCAN_TIMEOUT) {
+    const el = Date.now() - t0;
+    if (el > SCAN_TIMEOUT) {
       disarm(); feedback('warn');
-      $('res').innerHTML = '<span class="note">ما لقيتش باركود. قرّب الكاميرا أو زوّد الإضاءة وجرّب تاني، أو استخدم البحث / قراءة الرقم المطبوع.</span>';
+      say('ما لقيتش باركود. قرّب أو بعّد شوية لحد ما يبقى واضح، زوّد الإضاءة (أو طفّي الكشاف لو الباركود لامع)، أو استخدم البحث / قراءة الرقم المطبوع.');
       return;
     }
+    if (hint < 1 && el > 3000) { hint = 1; say('لسه بدوّر... قرّب أو بعّد الكاميرا شوية وثبّتها.'); }
+    else if (hint < 2 && el > 6000) { hint = 2; say('لو الباركود لامع: طفّي الكشاف وغيّر الزاوية. لو صغير: استخدم زرار التقريب.'); }
     if (!busy) {
       busy = true;
       try {
-        const txt = await decodeOnce();
+        let txt = '';
+        if (photos < 2 && el >= (photos ? 7000 : 3500)) { photos++; txt = await stillDecode(); }   // صورة بدقة كاملة مرتين
+        else txt = await decodeOnce(el, n++);
         if (txt && armed) { disarm(); handleScan(txt); return; }
       } catch (e) { /* keep trying */ }
       busy = false;
@@ -1032,6 +1073,29 @@ async function armScan() {
     loopT = setTimeout(tick, 50);
   };
   tick();
+}
+async function applyZoom(z) {
+  const s = $('vid').srcObject, t = s && s.getVideoTracks()[0];
+  if (!t || !zoomCaps) return;
+  z = Math.min(zoomCaps.max, Math.max(zoomCaps.min || 1, z));
+  try { await t.applyConstraints({ advanced: [{ zoom: z }] }); camZoom = z; LS.set('camZoom', z); } catch (e) { /* not supported */ }
+  document.querySelectorAll('#zmRow button').forEach(b => b.classList.toggle('on', Math.abs(Number(b.dataset.z) - camZoom) < 0.06));
+}
+function setupZoom() {
+  const ok = !!(zoomCaps && zoomCaps.max > 1.2);
+  $('zmRow').classList.toggle('hide', !ok);
+  if (!ok) return;
+  document.querySelectorAll('#zmRow button').forEach(b => b.classList.toggle('hide', Number(b.dataset.z) > zoomCaps.max + 0.01));
+  applyZoom(camZoom);
+}
+async function tapFocus(e) {   // ضغطة على الصورة = تركيز على النقطة دي (لو الجهاز بيدعم)
+  const s = $('vid').srcObject, t = s && s.getVideoTracks()[0];
+  if (!t || !camOn) return;
+  const r = $('vid').getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+  try {
+    await t.applyConstraints({ advanced: [{ focusMode: 'single-shot', pointsOfInterest: [{ x: x, y: y }] }] });
+    setTimeout(() => { try { t.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }); } catch (e2) {} }, 1800);
+  } catch (e3) { /* not supported */ }
 }
 async function startCam() {
   if (camOn) return;
@@ -1042,7 +1106,9 @@ async function startCam() {
     try {
       const t = stream.getVideoTracks()[0], caps = t.getCapabilities ? t.getCapabilities() : {};
       if (caps.focusMode && caps.focusMode.indexOf('continuous') >= 0) await t.applyConstraints({ advanced: [{ focusMode: 'continuous' }] });
-    } catch (e) {}
+      zoomCaps = caps.zoom || null;
+    } catch (e) { zoomCaps = null; }
+    setupZoom();
     camOn = true; $('camBtn').textContent = 'إيقاف الكاميرا';
     initDecoder();
   } catch (e) {
@@ -1054,7 +1120,7 @@ function stopCam() {
   disarm();
   const v = $('vid'), s = v.srcObject;
   if (s) { try { s.getTracks().forEach(t => t.stop()); } catch (e) {} }
-  v.srcObject = null; torch = false; $('torchBtn').classList.remove('on');
+  v.srcObject = null; torch = false; $('torchBtn').classList.remove('on'); icap = null; zoomCaps = null; $('zmRow').classList.add('hide');
   camOn = false; $('camBtn').textContent = 'تشغيل الكاميرا';
 }
 async function toggleTorch() {
@@ -1080,6 +1146,8 @@ $('keepBtn').onclick = () => { keepQty = !keepQty; renderQty(); };
 $('camBtn').onclick = () => camOn ? stopCam() : startCam();
 $('scanBtn').onclick = armScan;
 $('torchBtn').onclick = toggleTorch;
+document.querySelectorAll('#zmRow button').forEach(b => { b.onclick = () => applyZoom(Number(b.dataset.z)); });
+$('vid').parentElement.addEventListener('click', tapFocus);
 $('addBtn').onclick = () => { const v = $('manual').value; $('manual').value = ''; handleScan(v); };
 $('manual').addEventListener('keydown', e => { if (e.key === 'Enter') $('addBtn').click(); });
 $('undoBtn').onclick = undoLast;
@@ -1280,7 +1348,7 @@ $('pinOk').onclick = async () => {
     await loadCatalog();
     if (!isValidCat(cat)) throw new Error('فشل تحميل البيانات من الشيت');
     $('pinBox').classList.add('hide'); $('admBox').classList.remove('hide'); $('admMsg').textContent = '';
-    sched = (cat.schedule || []).slice(); renderAdmin(); applyScope(); loadEmps(); if (adminScope === 'super') { loadCtl(); }
+    sched = (cat.schedule || []).slice(); renderAdmin(); applyScope(); loadEmps(); $('lkRow').classList.toggle('hide', adminScope !== 'super'); if (adminScope !== 'super') $('lkOut').classList.add('hide'); if (adminScope === 'super') { loadCtl(); }
   } catch (e) { $('admMsg').textContent = 'PIN غلط أو مفيش اتصال: ' + e.message; }
 };
 
@@ -1308,7 +1376,7 @@ $('dcBtn').onclick = () => {
 };
 $('wkBtn').onclick = async () => {
   if (!confirm('هتحفظ مقارنة وسكانات الأسبوع في History وتفضّي تاب Scans للأسبوع الجديد. متأكد؟')) return;
-  const r = await adm({ action: 'closeWeek', clear: true }, x => 'اتحفظ أسبوع ' + x.summary.week + ' ✓ (تمام ' + x.summary.match + '، ناقص ' + x.summary.missing + '، زيادة ' + x.summary.over + ')');
+  const r = await adm({ action: 'closeWeek', clear: true }, x => 'اتحفظ أسبوع ' + x.summary.week + ' ✓ (تمام ' + x.summary.match + '، ناقص ' + x.summary.missing + '، زيادة ' + x.summary.over + ')' + (x.summary.backup ? ' · ' + x.summary.backup : ''));
   if (r) { seenSerials = {}; LS.set('seenSerials', {}); recent = []; renderList(); }
 };
 async function setFullMode(mode, closeFirst, msg) {
@@ -1323,7 +1391,7 @@ $('fullStart').onclick = () => {
 $('fullCancel').onclick = () => { if (confirm('هترجع للجدول الأسبوعي من غير ما تحفظ الجرد الشامل، والسكانات هتفضل في الشيت. متأكد؟')) setFullMode('', false, 'رجعنا للجرد الأسبوعي ✓'); };
 $('fullEnd').onclick = async () => {
   if (!confirm('هتحفظ نتيجة الجرد الشامل في History وتفضّي السكانات وترجع للجرد الأسبوعي. متأكد؟')) return;
-  const r = await adm({ action: 'closeWeek', clear: true }, x => 'اتحفظ ' + x.summary.week + ' ✓ (تمام ' + x.summary.match + '، ناقص ' + x.summary.missing + '، زيادة ' + x.summary.over + ')');
+  const r = await adm({ action: 'closeWeek', clear: true }, x => 'اتحفظ ' + x.summary.week + ' ✓ (تمام ' + x.summary.match + '، ناقص ' + x.summary.missing + '، زيادة ' + x.summary.over + ')' + (x.summary.backup ? ' · ' + x.summary.backup : ''));
   if (r) { seenSerials = {}; LS.set('seenSerials', {}); recent = []; renderList(); await loadCatalog(); if (isValidCat(cat)) renderAdmin(); }
 };
 $('clrBtn').onclick = async () => {
@@ -1662,6 +1730,16 @@ $('admPinBtn').onclick = async () => {
   if (!/^\d{6,12}$/.test(n)) { $('admMsg').textContent = 'PIN الأدمن 6 إلى 12 رقم'; return; }
   if (!confirm('تغيير PIN الأدمن؟')) return;
   if (await adm({ action: 'setAdminPin', newPin: n }, () => 'اتغير ✓')) { adminPin = n; $('newAdm').value = ''; }
+};
+$('lkBtn').onclick = async () => {
+  const r = await adm({ action: 'lockStats' }, x => x.stats.n ? 'تم ✓' : 'مفيش بيانات لسه، اشتغل بالتطبيق شوية وجرّب تاني');
+  if (!r || !r.stats) return;
+  const s = r.stats, ms = v => v + ' م.ث';
+  $('lkOut').textContent = s.n ? 'آخر ' + s.n + ' عملية (من ' + s.since + ')\nانتهت مهلة الانتظار: ' + s.timeouts +
+    '\nالانتظار: متوسط ' + ms(s.wait.avg) + ' · 95% ' + ms(s.wait.p95) + ' · أقصى ' + ms(s.wait.max) +
+    '\nالاحتجاز: متوسط ' + ms(s.hold.avg) + ' · 95% ' + ms(s.hold.p95) + ' · أقصى ' + ms(s.hold.max) +
+    '\nالأبطأ: ' + s.slow.map(x => x.tag + ' (' + x.n + ' مرة، متوسط ' + ms(x.avg) + '، أقصى ' + ms(x.max) + ')').join(' · ') : 'مفيش بيانات لسه';
+  $('lkOut').classList.remove('hide');
 };
 $('resClrBtn').onclick = async () => { if (await adm({ action: 'releaseAllRes' }, () => 'الحجوزات اتفكت ✓')) loadCatalog(); };
 
