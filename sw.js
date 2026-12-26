@@ -1,5 +1,6 @@
 /* Service worker: بيخلي التطبيق يتثبت ويفتح بسرعة، وبيجيب أحدث نسخة من النت الأول. مابيلمسش طلبات الـ API أبدًا. */
-const CACHE = 'dream-inv-v2';
+importScripts('https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js'); // الإشعارات (OneSignal)
+const CACHE = 'dream-inv-v3';
 const SHELL = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
