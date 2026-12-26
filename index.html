@@ -84,8 +84,13 @@ details.grp .pbar{margin:6px 0}
 .sub{margin:10px 0 4px;font-weight:bold;font-size:13px;color:var(--mut)}
 .it[data-id],.it[data-ser]{cursor:pointer}
 .it.dim{opacity:.45;pointer-events:none}
+.ck{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:15px;cursor:pointer}.ck input{width:26px;height:26px;flex:0 0 auto;accent-color:var(--ok)}.ck small{color:var(--mut)}
 .tag{display:inline-block;padding:2px 8px;border-radius:999px;background:var(--card2);font-size:11px;margin-inline-start:6px}
 .tag.warn{background:var(--warn);color:#111}.tag.ok{background:#3f6212;color:#fff}
+.wk{flex:0 0 100%;display:flex;gap:4px;flex-wrap:wrap}.wk span{font-size:11px;padding:2px 8px;border-radius:999px;background:var(--card2);border:1px solid var(--line)}.wk .ok{background:#3f6212;color:#fff;border-color:transparent}.wk .no{background:var(--warn);color:#111;border-color:transparent}.wk .now{outline:2px solid var(--pri)}
+input[type=date]{width:100%;padding:13px 14px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--tx);font-size:17px}
+.dl{display:grid;gap:8px;margin:8px 0}.dli{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:10px}.dli .t{font-weight:700;font-size:14px}.dli .c{font-size:12px;color:var(--mut);margin-top:2px}.dli .g{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px;align-items:end}.dli label{display:block;font-size:12px;color:var(--mut);margin-bottom:2px}.dli input{text-align:center;padding:10px 6px}.df{font-weight:800;font-size:18px;text-align:center;padding:8px 0}.df.bad{color:#c62828}.df.ok{color:#2e7d32}
+.sdb{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:10px;margin:8px 0}.sdw{overflow-x:auto}.dt{border-collapse:collapse;width:100%;font-size:12px}.dt th,.dt td{padding:4px 6px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}.dt td:nth-child(2){white-space:normal;text-align:right;min-width:140px}.dt tr.bad td{background:rgba(198,40,40,.16)}.dt tr.pend td{background:rgba(245,166,35,.18)}
 .toast{position:fixed;top:calc(env(safe-area-inset-top) + 10px);left:12px;right:12px;max-width:536px;margin:0 auto;background:var(--brand2);color:#14230a;padding:14px;border-radius:14px;text-align:center;font-size:17px;font-weight:bold;z-index:50;box-shadow:0 6px 20px rgba(0,0,0,.4)}
 .ovr{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;margin:6px 0}
 .ovr .t{display:flex;justify-content:space-between;gap:8px;font-size:14px;margin-bottom:6px}
@@ -168,6 +173,7 @@ html.light .pc.ok{color:#14532d;background:rgba(124,184,47,.3)}
   <p class="note">اكتب رقم الموظف والـ PIN عشان تبدأ.</p>
   <input id="empIn" type="text" inputmode="text" autocomplete="off" placeholder="رقم الموظف">
   <input id="empPin" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN الموظف" style="margin-top:8px">
+  <label class="ck" style="border:0"><input type="checkbox" id="remMe" checked><span>افتكرني على الموبايل ده (موبايلي الشخصي)</span></label>
   <div class="row"><button class="pri" id="goBtn">دخول</button></div>
   <div class="row"><button id="installBtn" class="pri hide"><i data-ic="download"></i>تثبيت التطبيق على الموبايل</button></div>
   <p id="iosHint" class="note hide">للتثبيت على الآيفون: افتح الرابط في Safari، اضغط زرار المشاركة (Share) ثم "إضافة إلى الشاشة الرئيسية" (Add to Home Screen).</p>
@@ -181,10 +187,14 @@ html.light .pc.ok{color:#14532d;background:rgba(124,184,47,.3)}
   <div class="brand sm"><img class="logoImg" alt="Dream 2000"></div>
   <h1 id="pickDay"></h1>
   <p class="note" id="pickNote"></p>
-  <div class="row"><button id="stkBtn"><i data-ic="upload"></i>رفع / تحديث شيت الاستوك</button></div>
+  <div id="tasks"></div>
+  <div class="row hide"><button id="stkBtn"><i data-ic="upload"></i>رفع / تحديث شيت الاستوك</button></div>
+  <div class="row hide"><button id="dlyBtn"><i data-ic="package"></i>تقرير جرد الاسكرين اليومي</button></div>
+  <p class="note hide" id="dlyStat"></p>
   <p class="note">اختار اللي هتجرده (واحد أو أكتر):</p>
   <div id="pickList"></div>
   <div class="row"><button id="pickAll">الكل</button><button id="pickNone">مسح الكل</button><button class="pri" id="pickGo">ابدأ الجرد</button></div>
+  <div class="row pushBtns hide"><button class="pushOn">🔔 فعّل الإشعارات</button><button class="pushTry">جرّب إشعار</button></div>
   <div class="row"><button id="pickOut">رجوع</button></div>
 </section>
 
@@ -213,8 +223,6 @@ html.light .pc.ok{color:#14532d;background:rgba(124,184,47,.3)}
     <button id="torchBtn"><i data-ic="zap"></i>كشاف</button>
   </div>
   <div class="row hide" id="zmRow"><button data-z="1">1×</button><button data-z="2">2×</button><button data-z="3">3×</button></div>
-  <div class="row"><button id="ocrBtn"><i data-ic="hash"></i>اقرأ الرقم المطبوع بالكاميرا (لو الباركود تالف)</button></div>
-
   <div id="res"><span class="note">وجّه الكاميرا على الباركود</span></div>
 
   <div class="note">الكمية للسكان الجاي (ترجع 1 بعد كل سكان)</div>
@@ -224,11 +232,15 @@ html.light .pc.ok{color:#14532d;background:rgba(124,184,47,.3)}
     <button id="keepBtn">ثبّت الكمية</button>
   </div>
 
+  <details class="grp" id="helpBox"><summary>الباركود مش بيقرا؟</summary>
+  <div class="row"><button id="ocrBtn"><i data-ic="hash"></i>اقرأ الرقم المطبوع بالكاميرا (لو الباركود تالف)</button></div>
+
   <div class="row"><button id="srBtn"><i data-ic="search"></i>بحث بالاسم / الرقم المطبوع (لو الباركود بايظ)</button></div>
   <div class="row">
     <input id="manual" type="text" autocomplete="off" placeholder="اكتب الكود/السيريال واضغط Enter">
     <button id="addBtn" style="flex:0 0 auto">+</button>
   </div>
+  </details>
   <div class="row"><button id="adminBtn">أدمن</button></div>
 
   <div id="list"></div>
@@ -256,6 +268,7 @@ html.light .pc.ok{color:#14532d;background:rgba(124,184,47,.3)}
 <!-- Remaining items -->
 <section id="rem" class="modal hide" style="z-index:10">
   <h1 id="remTitle"></h1>
+  <div class="chips" id="remTabs"></div>
   <p class="note" id="remNote"></p>
   <input id="remSearch" type="text" autocomplete="off" placeholder="ابحث بالاسم أو الكود أو السيريال">
   <div class="row"><button id="remRefresh">تحديث</button><button id="remGroup">تجميع بالبراند</button><button class="pri" id="remClose">رجوع</button></div>
@@ -316,6 +329,11 @@ html.light .pc.ok{color:#14532d;background:rgba(124,184,47,.3)}
     <h3><i data-ic="chart"></i>تقرير الجرد</h3>
     <p class="note">عجز / زيادة / لم يُجرد حسب التصنيف، مع نسخ جاهز للواتساب.</p>
     <div class="row"><select id="selRepDay" aria-label="يوم التقرير"></select><button class="pri" id="repBtn" style="flex:0 0 auto">عرض التقرير</button></div>
+
+    <h3><i data-ic="chart"></i>أداء الموظفين (أسبوعي)</h3>
+    <p class="note">التقييم من 100: دقة 60 + كمية 25 + سرعة 15. الدقة بتقل بس لو كود عدّه الموظف اتطلب له إعادة جرد. الكمية والسرعة مقارنة بأعلى موظف في الفرع.</p>
+    <div class="row"><select id="perfWeek" aria-label="الأسبوع"></select><button class="pri" id="perfBtn" style="flex:0 0 auto">عرض</button></div>
+    <div id="perfOut"></div>
 
     <h3><i data-ic="alert"></i>جرد شامل طارئ (الفرع كله)</h3>
     <p class="note" id="modeNote"></p>
@@ -379,6 +397,11 @@ html.light .pc.ok{color:#14532d;background:rgba(124,184,47,.3)}
         <div class="row"><button class="danger" id="ctlCleanBtn">مسح النسخ القديمة من شيت السيوف</button></div>
       </div>
     </div>
+    <h3>9) أصناف تقرير جرد الاسكرين اليومي</h3>
+    <p class="note">أصناف سريعة الحركة (زي خامات الشاشات) بتتعد كل يوم في "تقرير جرد الاسكرين اليومي": كمية السيستم + هالك + فعلي = فرق. حدّدها بكلمات في وصف الصنف، وبأكواد إضافية (الكود اللي مش في ملف اليوم بيظهر بكمية 0، وممكن تكتب اسمه بعد علامة =).</p>
+    <input id="dKw" type="text" autocomplete="off" dir="ltr" placeholder="كلمات بفاصلة: PROTECTION MATERIAL, ANTIBACTERIAL, SKIN BACK">
+    <input id="dIds" type="text" autocomplete="off" dir="ltr" placeholder="أكواد إضافية بفاصلة: 104D5872=SCREEN DEVIA SOFT, 104D5787">
+    <div class="row"><button class="pri" id="dCfgSave">حفظ قايمة الأصناف اليومية</button></div>
     <div class="row"><button id="admClose">رجوع</button></div>
   </div>
   <p id="admMsg" class="note"></p>
@@ -394,18 +417,52 @@ html.light .pc.ok{color:#14532d;background:rgba(124,184,47,.3)}
   <p id="stkMsg" class="note"></p>
 </section>
 
+<section id="dly" class="modal hide" style="z-index:11">
+  <h1><i data-ic="package"></i>تقرير جرد الاسكرين اليومي</h1>
+  <p class="note" id="dlyNote"></p>
+  <p class="note" id="dlyConf"></p>
+  <div class="sdb hide" id="dlyMonth"></div>
+  <input id="dlyFile" type="file" accept=".xlsx,.xls">
+  <div class="row"><button id="dlyGo">رفع ملف كميات النهارده</button></div>
+  <p class="note">تقرير مبيعات الاسكرين (Salesperson By QTY): اطلعه من السيستم بالفلتر السريع من أول الشهر لحد النهارده وارفعه هنا.</p>
+  <input id="dsFile" type="file" accept=".xlsx,.xls">
+  <div class="row"><button id="dsGo"><i data-ic="upload"></i>رفع تقرير مبيعات الاسكرين</button></div>
+  <div class="dl" id="dlyList"></div>
+  <div class="row"><button id="dlyAddX"><i data-ic="plus"></i>صنف زيادة (خارج السيستم)</button></div>
+  <div class="row"><button id="dlySave">حفظ</button><button class="pri" id="dlyConfirm">إنهاء وتأكيد التقرير</button></div>
+  <div class="row hide" id="dlyMakeRow"><button id="dlyMake"><i data-ic="send"></i>صورة التقرير للنشر على واتساب</button></div>
+  <div id="dlyRepBox" class="hide">
+    <img id="dlyImg" alt="" style="width:100%;border-radius:12px;border:1px solid var(--gline);margin-top:8px">
+    <div class="row"><button class="pri" id="dlyShare"><i data-ic="send"></i>إرسال على واتساب</button><button id="dlySaveImg"><i data-ic="download"></i>حفظ الصورة</button></div>
+    <div class="row"><button id="dlyCopyTxt"><i data-ic="copy"></i>نسخ النص</button></div>
+  </div>
+  <div class="row"><button id="dlyClose">رجوع</button></div>
+  <p id="dlyMsg" class="note"></p>
+</section>
+
+<section id="supDly" class="modal hide" style="z-index:11">
+  <h1><i data-ic="package"></i>تقرير جرد الاسكرين اليومي: كل الفروع</h1>
+  <div class="row"><input id="sdDay" type="date" aria-label="اليوم"><button class="pri" id="sdRefresh" style="flex:0 0 auto">تحديث</button></div>
+  <div id="sdList"></div>
+  <div class="row"><button id="sdWa"><i data-ic="send"></i>إرسال بالواتساب</button><button id="sdClose">رجوع</button></div>
+  <p id="sdMsg" class="note"></p>
+</section>
+
 <!-- Supervisor (read-only, all branches) -->
 <section id="sup" class="hide">
   <div class="brand sm"><img class="logoImg" alt="Dream 2000"></div>
   <h1><i data-ic="eye"></i>Supervisor</h1>
   <p class="note">متابعة الجرد في كل الفروع (قراءة فقط). اضغط على فرع لعرض تقريره.</p>
   <div class="row"><select id="supDay" aria-label="اليوم"></select><button class="pri" id="supRefresh" style="flex:0 0 auto">تحديث الآن</button></div>
+  <div id="supAlert"></div>
   <div id="supKpi"></div>
+  <div class="row"><button id="supDlyBtn"><i data-ic="package"></i>تقرير جرد الاسكرين اليومي (كل الفروع)</button></div>
   <div class="row"><button id="supSendBtn"><i data-ic="send"></i>إرسال التقارير بالواتساب</button></div>
   <div id="supSendBox" class="hide"></div>
   <div class="note">رتّب الفروع حسب:</div>
   <div class="chips" id="supSort" style="margin:6px 0 10px"></div>
   <div id="supBody"></div>
+  <div class="row pushBtns hide"><button class="pushOn">🔔 فعّل الإشعارات</button><button class="pushTry">جرّب إشعار</button></div>
   <div class="row"><button id="supOut">خروج</button></div>
   <p id="supMsg" class="note"></p>
 </section>
@@ -451,9 +508,10 @@ const LS = {
 function expired() {
   token = ''; emp = ''; stopCam();
   cat = null; LS.set('cat', null); resMap = {};
-  ['main', 'pick', 'rem', 'sup', 'stkUp'].forEach(i => $(i).classList.add('hide'));
+  ['main', 'pick', 'rem', 'sup', 'stkUp', 'dly', 'supDly', 'srch', 'brSel'].forEach(i => $(i).classList.add('hide'));
   $('login').classList.remove('hide');
   $('loginMsg').textContent = 'الجلسة انتهت. سجّل دخول تاني';
+  autoLogin();
 }
 async function apiPost(body) {
   if (token) body.token = token;
@@ -574,7 +632,35 @@ function resolve(type, value) {
 /* ====== progress (per category) ====== */
 let srvDone = {}, localDone = {}, progAt = '', progT = null, remKeys = [], rcMap = {};
 let qtyNow = {};   // counted qty per non-serial item (server total at last refresh + this phone's unsent scans): used to warn about excess instantly
-const isDone = k => !!(srvDone[k] || localDone[k]);
+const isDone = k => {   // صنف من غير سيريال: يخلص لما العدد يوصل كمية السيستم
+  if (k.charAt(k.length - 1) === '|') {
+    const id = k.slice(0, -1), it = cat && cat.byId && cat.byId[id];
+    if (it && it.o > 0) return (qtyNow[id] || 0) >= it.o;
+  }
+  return !!(srvDone[k] || localDone[k]);
+};
+/* تجميع الوحدات بالكود: الصنف بسيريال يخلص من أول جهاز (والباقي بيظهر كقطع ناقصة) */
+function codesOf(units) {
+  const m = new Map(), seen = {};
+  units.forEach(x => {
+    if (seen[x.k]) return; seen[x.k] = 1;
+    let c = m.get(x.it.i);
+    if (!c) { c = { it: x.it, units: [], total: 0, done: 0 }; m.set(x.it.i, c); }
+    c.units.push(x);
+    if (x.s) { c.total++; if (isDone(x.k)) c.done++; }
+    else {
+      const id = x.it.i.toUpperCase(), o = x.it.o > 0 ? x.it.o : 1;
+      c.total += o; c.done += x.it.o > 0 ? Math.min(o, qtyNow[id] || 0) : (isDone(x.k) ? 1 : 0);
+    }
+  });
+  const out = Array.from(m.values());
+  out.forEach(c => { c.ok = c.units[0].s ? c.done > 0 : c.done >= c.total; });
+  return out;
+}
+function statsOf(units) {
+  const l = codesOf(units);
+  return { total: l.length, done: l.filter(c => c.ok).length, left: l.reduce((a, c) => a + c.total - c.done, 0) };
+}
 const selRules = () => { const s = cat.rules.filter(r => myRules.indexOf(ruleKey(r)) >= 0); return s.length ? s : cat.rules; };
 let unitCache = {}, unitCacheFor = null;
 function unitsFull(r) {
@@ -599,12 +685,8 @@ function unitsCompute(r) {
   });
   return out;
 }
-function progOf(r) { const u = unitsOf(r); let d = 0; u.forEach(x => { if (isDone(x.k)) d++; }); return { total: u.length, done: d }; }
-function remainingUnits(rules) {
-  const seen = {}, out = [];
-  rules.forEach(r => unitsOf(r).forEach(x => { if (seen[x.k] || isDone(x.k)) return; seen[x.k] = 1; out.push(x); }));
-  return out;
-}
+function progOf(r) { return statsOf(unitsOf(r)); }
+const allUnits = rules => [].concat.apply([], rules.map(unitsOf));
 function lookupKey(type, value) {
   const key = value.trim().toUpperCase();
   let item = null, ser = null;
@@ -641,7 +723,7 @@ async function loadProgress() {
 function scheduleProg() { clearTimeout(progT); progT = setTimeout(loadProgress, 2500); }
 function renderPickList() {
   $('pickList').innerHTML = cat.rules.map(r => {
-    const p = progOf(r), fin = p.total > 0 && p.done >= p.total, left = p.total - p.done;
+    const p = progOf(r), fin = p.total > 0 && p.done >= p.total;
     const nBr = brandCount(r), key = ruleKey(r), own = resMap[key];
     return '<div class="rule' + (myRules.indexOf(key) >= 0 ? ' on' : '') + (fin ? ' done' : '') + '" data-k="' + esc(key) + '">' +
       '<span>' + (p.total ? (fin ? '✅ ' : '⏳ ') : '➖ ') + esc(ruleLabelB(r)) + '</span><b>' + p.done + ' / ' + p.total + '</b>' +
@@ -649,38 +731,73 @@ function renderPickList() {
       '<div class="pbar"><i style="width:' + (p.total ? Math.round(p.done * 100 / p.total) : 0) + '%"></i></div>' +
       '<button class="remBtn" data-res="' + esc(key) + '">' + (own === emp ? 'فك الحجز' : 'احجز') + '</button>' +
       (nBr > 1 ? '<button class="remBtn" data-br="' + esc(ruleKey(r)) + '">🏷 البراند (' + (brandsOfRule(r).length || 'الكل') + ')</button>' : '') +
-      (left > 0 ? '<button class="remBtn" data-rem="' + esc(ruleKey(r)) + '">المتبقي (' + left + ')</button>' : '') + '</div>';
+      (p.total ? '<button class="remBtn" data-rem="' + esc(ruleKey(r)) + '">' + (p.left ? 'المتبقي (' + (p.total - p.done) + ' كود · ' + p.left + ' قطعة)' : 'القايمة') + '</button>' : '') + '</div>';
   }).join('');
 }
 function renderProgBox() {
-  const rs = selRules();
-  const chips = rs.map(r => {
-    const p = progOf(r), fin = p.total > 0 && p.done >= p.total;
-    return '<span class="pc' + (fin ? ' ok' : '') + '">' + (fin ? '✅ ' : '⏳ ') + esc(ruleLabelB(r)) + ' ' + p.done + '/' + p.total + '</span>';
-  }).join('');
-  const left = remainingUnits(rs).length;
-  const o = overall(), op = o.t ? Math.round(o.d * 100 / o.t) : 0;
-  const ovr = '<div class="ovr"><div class="t"><span>التقدم العام: <b>' + op + '%</b> (' + o.d + '/' + o.t + ')</span><span>عدّيت النهارده: <b>' + myCount() + '</b></span></div><div class="pbar"><i style="width:' + op + '%"></i></div></div>';
-  $('progBox').innerHTML = ovr + chips + '<div class="row"><button id="remBtnMain">' + (left ? 'المتبقي (' + left + ')' : 'خلصت كل الأصناف ✅') + '</button></div>';
+  const s = statsOf(allUnits(selRules())), p = s.total ? Math.round(s.done * 100 / s.total) : 0, left = s.total - s.done;
+  $('progBox').innerHTML = '<div class="ovr"><div class="t"><span>خلصت <b>' + s.done + '</b> من ' + s.total + ' كود</span><span>عدّيت النهارده: <b>' + myCount() + '</b></span></div><div class="pbar"><i style="width:' + p + '%"></i></div></div>' +
+    '<div class="row"><button class="pri" id="remBtnMain">' + (left ? 'فاضل ' + left + ' كود · افتح القايمة' : s.left ? '✅ خلصت الأكواد · فاضل ' + s.left + ' قطعة' : 'خلصت كل الأصناف ✅') + '</button></div>';
+}
+/* ====== قايمة الجرد: المتبقي / اللي اتعد، وتشيك بوكس للايف ديمو ====== */
+const DEMO_IC = '11';
+let remView = 'left';
+let ticks = LS.get('ticks', {});   // k -> علامات الموظف على الجهاز ده (عشان يقدر يلغيها)
+const myTicks = k => (ticks[k] || []).filter(t => t.emp === emp && Date.now() - t.ts < 7 * 86400000);
+function dropTick(id) { Object.keys(ticks).forEach(k => { ticks[k] = ticks[k].filter(t => t.id !== id); if (!ticks[k].length) delete ticks[k]; }); LS.set('ticks', ticks); }
+function codeCard(c) {
+  const it = c.it, demo = it.n === DEMO_IC, serial = !!c.units[0].s, miss = c.total - c.done;
+  const tag = rcMap[it.i.toUpperCase()] ? ' <span class="tag warn">إعادة جرد</span>' : miss && c.ok ? ' <span class="tag warn">الكود خلص · فاضل ' + miss + '</span>' : !miss ? ' <span class="tag ok">كامل</span>' : '';
+  let body = '';
+  if (demo) {
+    const box = (k, s, on, label) => '<label class="ck"><input type="checkbox" data-ck="' + esc(k) + '" data-s="' + esc(s) + '"' + (on ? ' checked' : '') + (on && !myTicks(k).length ? ' disabled' : '') + '><span>' + label + '</span></label>';
+    if (serial) body = c.units.map((x, i) => box(x.k, x.s, isDone(x.k), 'جهاز ' + (i + 1) + ' <small dir="ltr">' + esc(x.s) + '</small>')).join('');
+    else for (let i = 0; i < Math.min(c.total, 30); i++) body += box(c.units[0].k, '', i < c.done, 'قطعة ' + (i + 1));
+  } else if (serial) {
+    body = c.units.filter(x => isDone(x.k) === (remView === 'done')).map(x => '<div class="m">سيريال: ' + esc(x.s) + '</div>').join('');
+  }
+  return '<div class="it ' + (miss ? 'warn' : '') + '"><div class="v">' + esc(it.d) + tag + '</div><div class="m">' + esc(it.i) + ' · اتعد ' + c.done + ' من ' + c.total + '</div>' + body + '</div>';
 }
 function renderRem() {
   const rules = cat.rules.filter(r => remKeys.indexOf(ruleKey(r)) >= 0);
-  const all = remainingUnits(rules), q = $('remSearch').value.trim().toUpperCase();
-  const list = (q ? all.filter(x => (x.it.d + ' ' + x.it.i + ' ' + x.s + ' ' + (x.it.b || '')).toUpperCase().indexOf(q) >= 0) : all.slice())
+  const all = codesOf(allUnits(rules)), q = $('remSearch').value.trim().toUpperCase();
+  const left = all.filter(c => c.done < c.total), done = all.filter(c => c.done > 0);
+  const list = (remView === 'left' ? left : done)
+    .filter(c => !q || (c.it.d + ' ' + c.it.i + ' ' + c.it.s.join(' ') + ' ' + (c.it.b || '')).toUpperCase().indexOf(q) >= 0)
     .sort((a, b) => (remByBrand ? brandOf(a.it).localeCompare(brandOf(b.it)) : 0) || a.it.d.localeCompare(b.it.d));
   $('remGroup').textContent = remByBrand ? 'بدون تجميع' : 'تجميع بالبراند';
-  $('remTitle').textContent = rules.length === 1 ? ruleLabelB(rules[0]) : 'المتبقي';
-  $('remNote').textContent = 'المتبقي: ' + all.length + ' · آخر تحديث من الشيت: ' + (progAt || '—');
-  const MAX = 300;
-  $('remList').innerHTML = list.length
-    ? remRows(list.slice(0, MAX)) +
-      (list.length > MAX ? '<p class="note">ظاهر أول ' + MAX + ' من ' + list.length + '، استخدم البحث.</p>' : '')
-    : '<p class="note">' + (all.length ? 'مفيش نتايج للبحث.' : 'خلصت كل الأصناف ✅') + '</p>';
+  $('remTitle').textContent = rules.length === 1 ? ruleLabelB(rules[0]) : 'قايمة الجرد';
+  $('remTabs').innerHTML = [['left', 'المتبقي (' + left.length + ')'], ['done', 'اللي اتعد (' + done.length + ')']].map(t => '<span class="chip' + (remView === t[0] ? ' on' : '') + '" data-rv="' + t[0] + '">' + t[1] + '</span>').join('');
+  $('remNote').textContent = 'فاضل ' + all.reduce((a, c) => a + c.total - c.done, 0) + ' قطعة · آخر تحديث من الشيت: ' + (progAt || '—');
+  const MAX = 200;
+  $('remList').innerHTML = list.length ? remRows(list.slice(0, MAX)) + (list.length > MAX ? '<p class="note">ظاهر أول ' + MAX + ' من ' + list.length + '، استخدم البحث.</p>' : '')
+    : '<p class="note">' + (q ? 'مفيش نتايج للبحث.' : remView === 'left' ? 'خلصت كل الأصناف ✅' : 'لسه ما اتعدش حاجة.') + '</p>';
 }
-function openRem(keys) { remKeys = keys; $('remSearch').value = ''; $('rem').classList.remove('hide'); renderRem(); }
+function tick(k, serial) {
+  const it = cat.byId[k.split('|')[0]]; if (!it) return;
+  const m = mode; linkMode = null; mode = serial ? 'serial' : 'code';
+  try { handleScan(serial || it.i, 1, true); } finally { mode = m; }
+  renderRem();
+}
+function untick(k, serial) {
+  const t = myTicks(k).pop(); if (!t) return;
+  const sent = queue.find(q => q.id === t.id);
+  if (sent && !sending) { queue = queue.filter(q => q.id !== t.id); LS.set('queue', queue); }
+  if (!sent || sending || sent.tried) { undoQ.push(t.id); LS.set('undoQ', undoQ); }
+  if (serial) { delete seenSerials[serial.toUpperCase()]; LS.set('seenSerials', seenSerials); delete localDone[k]; delete srvDone[k]; }
+  else { const id = k.split('|')[0]; qtyNow[id] = Math.max(0, (qtyNow[id] || 0) - 1); }
+  recent = recent.filter(x => x.id !== t.id); addCount(-1); dropTick(t.id);
+  renderList(); renderProgAll(); flush();
+}
+$('remList').addEventListener('change', e => {
+  const c = e.target.closest('[data-ck]'); if (!c) return;
+  (c.checked ? tick : untick)(c.dataset.ck, c.dataset.s);
+});
+$('remTabs').addEventListener('click', e => { const c = e.target.closest('[data-rv]'); if (c) { remView = c.dataset.rv; renderRem(); } });
+function openRem(keys) { remKeys = keys; remView = 'left'; $('remSearch').value = ''; $('rem').classList.remove('hide'); renderRem(); }
 function renderProgAll() {
   if (!isValidCat(cat)) return;
-  if (!$('pick').classList.contains('hide')) renderPickList();
+  if (!$('pick').classList.contains('hide')) { renderPickList(); renderTasks(); }
   if (!$('main').classList.contains('hide')) { renderProgBox(); checkComplete(); }
   if (!$('rem').classList.contains('hide')) renderRem();
 }
@@ -691,11 +808,7 @@ $('remClose').onclick = () => $('rem').classList.add('hide');
 setInterval(() => { if (emp && navigator.onLine && isValidCat(cat)) loadProgress(); }, 60000);
 
 /* ====== overall progress, personal counter, completion alert ====== */
-function overall() {
-  const seen = {}; let t = 0, d = 0;
-  cat.rules.forEach(r => unitsFull(r).forEach(x => { if (seen[x.k]) return; seen[x.k] = 1; t++; if (isDone(x.k)) d++; }));
-  return { t, d };
-}
+function overall() { const s = statsOf([].concat.apply([], cat.rules.map(unitsFull))); return { t: s.total, d: s.done }; }
 const todayStr = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
 function myCount() { const c = LS.get('myCnt', null); return c && c.emp === emp && c.d === todayStr() ? c.n : 0; }
 function addCount(n) { if (n) LS.set('myCnt', { emp, d: todayStr(), n: Math.max(0, myCount() + n) }); }
@@ -703,7 +816,8 @@ let announced = null;
 function toast(m) { const t = $('toast'); t.textContent = m; t.classList.remove('hide'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.add('hide'), 5000); }
 function fanfare() { [[660, 0], [880, 150], [1175, 300]].forEach(a => setTimeout(() => beep(a[0], 170), a[1])); }
 function celebrate(r) {
-  toast(r === 'all' ? '🎉 خلصت كل التصنيفات المختارة، تمام!' : '✅ خلّصت: ' + ruleLabelB(r));
+  const n = statsOf(allUnits(r === 'all' ? selRules() : [r])).left;
+  toast((r === 'all' ? '🎉 خلصت أكواد كل التصنيفات المختارة' : '✅ خلّصت أكواد: ' + ruleLabelB(r)) + (n ? ' · ⚠ فاضل ' + n + ' قطعة' : ''));
   fanfare(); if (navigator.vibrate) navigator.vibrate([120, 60, 120, 60, 240]);
 }
 function checkComplete() {
@@ -729,11 +843,10 @@ $('themeBtn').onclick = flipTheme; $('themeBtn0').onclick = flipTheme;
 let remByBrand = LS.get('remByBrand', false);
 const brandOf = it => (it.b && String(it.b).trim()) || 'بدون براند';
 function remRows(l) {
-  const row = x => '<div class="it warn"><div class="v">' + esc(x.it.d) + (rcMap[x.it.i.toUpperCase()] ? ' <span class="tag warn">إعادة جرد</span>' : '') + '</div><div class="m">' + esc(x.it.i) + (x.s ? ' · سيريال: ' + esc(x.s) : '') + '</div></div>';
-  if (!remByBrand) return l.map(row).join('');
-  const cnt = {}; l.forEach(x => { const b = brandOf(x.it); cnt[b] = (cnt[b] || 0) + 1; });
+  if (!remByBrand) return l.map(codeCard).join('');
+  const cnt = {}; l.forEach(c => { const b = brandOf(c.it); cnt[b] = (cnt[b] || 0) + 1; });
   let out = '', cur = null;
-  l.forEach(x => { const b = brandOf(x.it); if (b !== cur) { cur = b; out += '<div class="sub">' + esc(b) + ' (' + cnt[b] + ')</div>'; } out += row(x); });
+  l.forEach(c => { const b = brandOf(c.it); if (b !== cur) { cur = b; out += '<div class="sub">' + esc(b) + ' (' + cnt[b] + ')</div>'; } out += codeCard(c); });
   return out;
 }
 $('remGroup').onclick = () => { remByBrand = !remByBrand; LS.set('remByBrand', remByBrand); renderRem(); };
@@ -787,7 +900,7 @@ function showOver(title, txt, withSound) {
 }
 
 /* ====== scanning ====== */
-function handleScan(value, qOverride) {
+function handleScan(value, qOverride, chk) {
   value = String(value || '').trim();
   if (!value || !isValidCat(cat)) return;
   if (linkMode) { doLink(value); return; }
@@ -805,6 +918,11 @@ function handleScan(value, qOverride) {
   const type = r.serial ? 'serial' : mode;
   const entry = { id, ts: Date.now(), type, value, qty: q, emp };
   if (pred) entry.x = 1;
+  if (chk && r.item && finalQty > 0) {
+    entry.chk = 1;
+    const tk = r.item.i.toUpperCase() + '|' + (r.serial ? r.serial.toUpperCase() : '');
+    (ticks[tk] = ticks[tk] || []).push({ id, emp, ts: Date.now() }); LS.set('ticks', ticks);
+  }
   queue.push(entry); LS.set('queue', queue);
   if (r.serial && r.status !== 'Duplicate serial') { seenSerials[r.serial.toUpperCase()] = Date.now(); LS.set('seenSerials', seenSerials); }
   const kind = STATUS[r.status][1];
@@ -892,14 +1010,16 @@ function undoLast() {
   const row = recent.find(x => !x.undone);
   if (!row) return;
   row.undone = true;
+  dropTick(row.id);
   if (row.qty > 0) addCount(-row.qty);
   if (row.qty > 0 && row.inv && !row.serial) { const k = row.inv.toUpperCase(); qtyNow[k] = Math.max(0, (qtyNow[k] || 0) - row.qty); }
   if (row.key && !recent.some(x => x !== row && x.key === row.key)) { delete localDone[row.key]; delete srvDone[row.key]; renderProgAll(); }
   recent = recent.filter(x => x !== row);
   if (row.serial) { delete seenSerials[row.serial.toUpperCase()]; LS.set('seenSerials', seenSerials); }
   const inQ = queue.some(q => q.id === row.id);
+  const tried = queue.some(q => q.id === row.id && q.tried);   // اتبعت قبل كده والرد ما وصلش: ممكن يكون اتسجل على السيرفر
   if (inQ && !sending) { queue = queue.filter(q => q.id !== row.id); LS.set('queue', queue); }
-  else { undoQ.push(row.id); LS.set('undoQ', undoQ); }
+  if (!inQ || sending || tried) { undoQ.push(row.id); LS.set('undoQ', undoQ); }
   $('res').innerHTML = '<span class="note">اتلغى آخر سكان: ' + esc(row.value) + '</span>';
   if (navigator.vibrate) navigator.vibrate(40);
   renderList(); flush();
@@ -911,6 +1031,7 @@ async function flush() {
   const batch = mine.slice(0, 40);
   try {
     if (batch.length) {
+      batch.forEach(q => { q.tried = 1; }); LS.set('queue', queue);
       const r = await apiPost({ action: 'scan', emp, scans: batch });
       if (!r.ok) throw new Error(r.error || 'error');
       const done = {};
@@ -951,8 +1072,13 @@ window.addEventListener('online', flush);
 
 /* ====== camera + scan-on-button ====== */
 let camOn = false, torch = false, armed = false, loopT = null;
-let detector = null, zxr = null, zxHints = null, scCv = null, icap = null, zoomCaps = null, camZoom = LS.get('camZoom', 1);
-const SCAN_TIMEOUT = 12000;
+let detector = null, zxr = null, zxHints = null, scCv = null, icap = null, zoomCaps = null, camZoom = LS.get('camZoom', 2);
+const SCAN_TIMEOUT = 15000;
+/* ترتيب الباركودات لو فيه أكتر من واحد: سيريال لسه ما اتعدش، ثم كود صنف، ثم المتعدّ، ثم كود محتاج سيريال، وآخرها المجهول */
+function codeRank(v) {
+  const r = resolve(mode, v);
+  return !r.item ? 5 : r.status === 'Needs serial' ? 4 : r.status === 'Duplicate serial' ? 3 : r.serial ? 1 : 2;
+}
 const FMT_NATIVE = ['code_128', 'ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_39', 'code_93', 'itf', 'codabar', 'qr_code', 'data_matrix', 'pdf417', 'aztec'];
 
 async function initDecoder() {
@@ -974,7 +1100,7 @@ async function initDecoder() {
   }
 }
 /** mode 'crop' = منطقة الإطار بس (أسرع، ويتجاهل الباركودات اللي جنب) · 'full' = الصورة كلها · filter = تباين للأسطح اللامعة/الباهتة */
-function frameCanvas(mode, filter) {
+function camFrame(mode, filter) {
   const v = $('vid'), vw = v.videoWidth, vh = v.videoHeight;
   if (!vw || !vh) return null;
   let x = 0, y = 0, w = vw, hh = vh, maxW = 1600;
@@ -995,11 +1121,19 @@ async function decodeCanvas(c, useZx) {
   if (detector) {
     try {
       const r = await detector.detect(c);
-      if (r.length) {
-        let best = r[0], bd = Infinity; // الأقرب لنص الصورة
-        r.forEach(b => { const bb = b.boundingBox; if (!bb) return; const d = Math.hypot(bb.x + bb.width / 2 - c.width / 2, bb.y + bb.height / 2 - c.height / 2); if (d < bd) { bd = d; best = b; } });
-        if (best.rawValue) return best.rawValue;
-      }
+      let best = '', br = 9, bd = Infinity;   // الأفضل ترتيبًا، ولو اتساووا الأقرب لنص الإطار
+      r.forEach(b => {
+        const bb = b.boundingBox; if (!b.rawValue) return;
+        let d = 0;
+        if (bb) {
+          const x = (bb.x + bb.width / 2) / c.width - 0.5, y = (bb.y + bb.height / 2) / c.height - 0.5;
+          if (Math.abs(x) > 0.45 || Math.abs(y) > 0.35) return;   // باركود منتج جنبه، بره الإطار
+          d = Math.hypot(x, y);
+        }
+        const k = codeRank(b.rawValue);
+        if (k < br || (k === br && d < bd)) { best = b.rawValue; br = k; bd = d; }
+      });
+      if (best) return best;
     } catch (e) { /* try ZXing */ }
   }
   if (zxr && (useZx || !detector)) {
@@ -1015,7 +1149,7 @@ async function decodeOnce(el, n) {
   let mode = 'crop', filter = '';
   if (el >= 2500 && el < 5000) mode = 'full';
   else if (el >= 5000) { mode = n % 2 ? 'full' : 'crop'; filter = 'grayscale(1) contrast(1.7) brightness(1.05)'; }
-  const c = frameCanvas(mode, filter);
+  const c = camFrame(mode, filter);
   return c ? decodeCanvas(c, n % 3 === 0) : '';
 }
 /** صورة ثابتة بدقة الكاميرا الكاملة (بتركّز لوحدها): للباركودات الصغيرة والمزدحمة */
@@ -1048,13 +1182,13 @@ async function armScan() {
   armed = true; setScanBtn();
   $('res').innerHTML = '<span class="note">وجّه الباركود جوه الإطار...</span>';
   const t0 = Date.now();
-  let busy = false, n = 0, photos = 0, hint = 0;
+  let busy = false, n = 0, photos = 0, hint = 0, pend = null;
   const say = m => { $('res').innerHTML = '<span class="note">' + m + '</span>'; };
   const tick = async () => {
     if (!armed) return;
     const el = Date.now() - t0;
     if (el > SCAN_TIMEOUT) {
-      disarm(); feedback('warn');
+      disarm(); feedback('warn'); $('helpBox').open = true;
       say('ما لقيتش باركود. قرّب أو بعّد شوية لحد ما يبقى واضح، زوّد الإضاءة (أو طفّي الكشاف لو الباركود لامع)، أو استخدم البحث / قراءة الرقم المطبوع.');
       return;
     }
@@ -1066,7 +1200,14 @@ async function armScan() {
         let txt = '';
         if (photos < 2 && el >= (photos ? 7000 : 3500)) { photos++; txt = await stillDecode(); }   // صورة بدقة كاملة مرتين
         else txt = await decodeOnce(el, n++);
-        if (txt && armed) { disarm(); handleScan(txt); return; }
+        if (txt && armed) {
+          const k = codeRank(txt);
+          if (k <= 2) { disarm(); handleScan(txt); return; }
+          if (!pend || k < pend.k || (k === pend.k && pend.v !== txt && pend.hits < 2)) pend = { v: txt, k, hits: 1, t: Date.now() };
+          else if (pend.v === txt) pend.hits++;
+        }
+        // مجهول: لازم يتقري مرتين بنفس الشكل (بيمنع القراءة الغلط). ومعاه مهلة صغيرة عشان نلاقي السيريال
+        if (armed && pend && Date.now() - pend.t > 1500 && (pend.k < 5 || pend.hits >= 2)) { disarm(); handleScan(pend.v); return; }
       } catch (e) { /* keep trying */ }
       busy = false;
     }
@@ -1180,7 +1321,6 @@ function stockWarn() {
 }
 function showPick() {
   stopCam();
-  $('stkBtn').classList.remove('hide');
   if (!isValidCat(cat)) return;
   $('main').classList.add('hide'); $('pick').classList.remove('hide');
   myRules = myRules.filter(k => cat.rules.some(r => ruleKey(r) === k));
@@ -1194,7 +1334,26 @@ function showPick() {
   }
   $('pickGo').disabled = false;
   renderPickList();
+  renderTasks();
+  loadDlyStat();
 }
+
+/* ====== مهامك النهارده ====== */
+function renderTasks() {
+  if (!isValidCat(cat)) return;
+  const st = statsOf(allUnits(selRules())), rc = Object.keys(rcMap).length;
+  const list = [{ k: 'stock', t: 'ارفع استوك النهارده', ok: String(cat.stockAt || '').slice(0, 10) === localDay() }];
+  if (dlyStat && dlyStat.on) list.push({ k: 'daily', t: 'تقرير جرد الاسكرين', ok: !!dlyStat.conf });
+  list.push({ k: 'count', t: 'الجرد' + (st.total ? ' (' + st.done + ' من ' + st.total + ' كود)' : '') + (rc ? ' · ' + rc + ' إعادة جرد' : ''), ok: st.total > 0 && st.done >= st.total && !rc });
+  const next = list.find(x => !x.ok);
+  $('tasks').innerHTML = '<div class="sub">مهامك النهارده</div>' +
+    list.map(x => '<div class="rule' + (x === next ? ' top' : '') + '" data-task="' + x.k + '"><span>' + (x.ok ? '✅ ' : '⏳ ') + x.t + '</span></div>').join('') +
+    (next ? '<div class="row"><button class="pri" data-task="' + next.k + '">ابدأ من هنا: ' + (next.k === 'count' ? 'الجرد' : next.t) + '</button></div>' : '<p class="note">خلصت مهام النهارده 👏</p>');
+}
+$('tasks').addEventListener('click', e => {
+  const t = e.target.closest('[data-task]'); if (!t) return;
+  $({ stock: 'stkBtn', daily: 'dlyBtn', count: 'pickGo' }[t.dataset.task]).click();
+});
 
 async function setRes(k, release) {
   const prev = resMap[k];
@@ -1228,6 +1387,7 @@ $('pickAll').onclick = () => { if (isValidCat(cat)) { myRules = cat.rules.map(ru
 $('pickNone').onclick = () => { if (isValidCat(cat)) { myRules = []; myBrands = {}; LS.set('myRules', myRules); LS.set('myBrands', myBrands); showPick(); } };   // clear the selection (starting with nothing selected still means all, as before)
 $('pickGo').onclick = () => {
   if (!isValidCat(cat)) return;
+  if (dlyStat && dlyStat.on && !dlyStat.conf && !confirm('تقرير جرد الاسكرين اليومي لسه ما اتأكدش، والأفضل تخلّصه الأول.\nتكمل الجرد العادي برضه؟')) return;
   if (!myRules.length) myRules = cat.rules.map(ruleKey);
   const taken = cat.rules.filter(r => myRules.indexOf(ruleKey(r)) >= 0 && resMap[ruleKey(r)] && resMap[ruleKey(r)] !== emp);
   if (taken.length && !confirm('محجوز لموظفين تانيين:\n' + taken.map(r => ruleLabelB(r) + ' ← ' + resMap[ruleKey(r)]).join('\n') + '\nتكمل برضو؟')) return;
@@ -1239,25 +1399,45 @@ $('pickGo').onclick = () => {
 $('pickOut').onclick = () => { $('pick').classList.add('hide'); $('login').classList.remove('hide'); };
 $('chgCat').onclick = e => { e.preventDefault(); showPick(); };
 setInterval(() => { if (emp && role !== 'supervisor' && navigator.onLine) loadCatalog(); }, 15 * 60 * 1000);
+function startSession(res, id) {
+  emp = res.emp || id; token = res.token;
+  role = res.role || 'staff'; branchCode = res.branch || ''; branchName = res.branchName || branchCode; supBranch = '';
+  if (res.branches) branchesList = res.branches;
+  cat = null; LS.set('cat', null);
+  pushStart();
+  if (role === 'supervisor') { $('loginMsg').textContent = ''; openSup(); return; }
+  enter();
+}
+async function autoLogin() {
+  const rk = LS.get('rk', ''); if (!rk) return;
+  $('loginMsg').textContent = 'جاري الدخول...';
+  try {
+    const r = await apiPost({ action: 'resume', rk });
+    if (r.ok) { startSession(r.result); return; }
+    if (r.error === 'RESUME') LS.set('rk', '');
+    $('loginMsg').textContent = 'اكتب رقم الموظف والـ PIN';
+  } catch (e) { $('loginMsg').textContent = 'مفيش نت. جرّب تاني'; }
+}
+function forgetPhone() {
+  const rk = LS.get('rk', ''); if (!rk) return;
+  LS.set('rk', ''); apiPost({ action: 'logout', rk }).catch(() => {});
+}
 $('goBtn').onclick = async () => {
   const v = $('empIn').value.trim(), p = $('empPin').value.trim();
   if (!v || !p) { $('loginMsg').textContent = 'اكتب رقم الموظف والـ PIN'; return; }
   $('loginMsg').textContent = 'جاري التحقق...';
   try {
-    const r = await apiPost({ action: 'login', emp: v, pin: p });
+    const r = await apiPost({ action: 'login', emp: v, pin: p, remember: $('remMe').checked });
     if (!r.ok) throw new Error(r.error);
-    emp = v; token = r.result.token;
-    role = r.result.role || 'staff'; branchCode = r.result.branch || ''; branchName = r.result.branchName || branchCode; supBranch = '';
-    if (r.result.branches) branchesList = r.result.branches;
-    cat = null; LS.set('cat', null); $('empPin').value = '';
-    if (role === 'supervisor') { $('loginMsg').textContent = ''; openSup(); return; }
-    enter();
+    LS.set('rk', r.result.rk || '');
+    $('empPin').value = '';
+    startSession(r.result, v);
   } catch (e) { $('loginMsg').textContent = e.message; }
 };
 $('empIn').addEventListener('keydown', e => { if (e.key === 'Enter') $('empPin').focus(); });
 $('empPin').addEventListener('keydown', e => { if (e.key === 'Enter') $('goBtn').click(); });
 $('outBtn').onclick = e => {
-  e.preventDefault(); stopCam(); emp = ''; token = '';
+  e.preventDefault(); stopCam(); pushStop(); forgetPhone(); emp = ''; token = '';
   cat = null; LS.set('cat', null);
   $('main').classList.add('hide'); $('pick').classList.add('hide'); $('login').classList.remove('hide');
 };
@@ -1282,7 +1462,7 @@ function applyScope() {
   const op = $('eRole').querySelector('option[value=supervisor]'); if (op) { op.hidden = !sup; op.disabled = !sup; }
 }
 function closeAdmin() {
-  const was = adminPin; adminPin = ''; adminScope = ''; $('admin').classList.add('hide');
+  const was = adminPin; adminPin = ''; adminScope = ''; $('perfOut').innerHTML = ''; $('admin').classList.add('hide');
   if (was && token && role !== 'supervisor' && isValidCat(cat)) loadCatalog().then(() => { renderProgAll(); loadProgress(); });
 }
 $('adminBtn').onclick = openAdmin; $('adminBtn0').onclick = openAdmin;
@@ -1348,7 +1528,7 @@ $('pinOk').onclick = async () => {
     await loadCatalog();
     if (!isValidCat(cat)) throw new Error('فشل تحميل البيانات من الشيت');
     $('pinBox').classList.add('hide'); $('admBox').classList.remove('hide'); $('admMsg').textContent = '';
-    sched = (cat.schedule || []).slice(); renderAdmin(); applyScope(); loadEmps(); $('lkRow').classList.toggle('hide', adminScope !== 'super'); if (adminScope !== 'super') $('lkOut').classList.add('hide'); if (adminScope === 'super') { loadCtl(); }
+    sched = (cat.schedule || []).slice(); renderAdmin(); applyScope(); loadEmps(); loadDailyCfg(); $('lkRow').classList.toggle('hide', adminScope !== 'super'); if (adminScope !== 'super') $('lkOut').classList.add('hide'); if (adminScope === 'super') { loadCtl(); }
   } catch (e) { $('admMsg').textContent = 'PIN غلط أو مفيش اتصال: ' + e.message; }
 };
 
@@ -1416,7 +1596,7 @@ function itemBadge(it) {
 function itemProg(it) {
   const id = it.i.toUpperCase();
   if (it.s.length) { let d = 0; it.s.forEach(s => { if (isDone(id + '|' + s.toUpperCase())) d++; }); return { txt: d + '/' + it.s.length, ok: d >= it.s.length }; }
-  return isDone(id + '|') ? { txt: '✅ اتعد', ok: true } : { txt: it.o !== undefined ? 'مطلوب ' + it.o : '', ok: false };
+  return isDone(id + '|') ? { txt: '✅ اتعد', ok: true } : { txt: it.o !== undefined ? 'اتعد ' + (qtyNow[id] || 0) + ' من ' + it.o : '', ok: false };
 }
 function srTokens() { return normQ($('srQ').value).split(/\s+/).filter(Boolean); }
 function openSearch() {
@@ -1569,7 +1749,7 @@ let brKey = null;
 function brandCount(r) { const s = {}; unitsFull(r).forEach(x => { s[brandOf(x.it)] = 1; }); return Object.keys(s).length; }
 function brandStats(r) {
   const m = {};
-  unitsFull(r).forEach(x => { const b = brandOf(x.it); const o = m[b] = m[b] || { b, t: 0, d: 0 }; o.t++; if (isDone(x.k)) o.d++; });
+  codesOf(unitsFull(r)).forEach(c => { const b = brandOf(c.it); const o = m[b] = m[b] || { b, t: 0, d: 0 }; o.t++; if (c.ok) o.d++; });
   return Object.keys(m).map(k => m[k]).sort((a, b) => (b.t - b.d) - (a.t - a.d) || a.b.localeCompare(b.b));
 }
 function renderBrands() {
@@ -1678,6 +1858,24 @@ $('repCopy').onclick = async () => { $('repMsg').textContent = (await copyText(r
 $('repCopyFull').onclick = async () => { $('repMsg').textContent = (await copyText(repText(lastRep, true))) ? 'اتنسخ التقرير التفصيلي ✓' : 'النسخ فشل: استخدم زرار واتساب'; };
 $('repWa').onclick = () => { window.open('https://wa.me/?text=' + encodeURIComponent(repText(lastRep, false)), '_blank'); };
 $('repClose').onclick = () => $('rep').classList.add('hide');
+
+/* ====== employee performance (admin only) ====== */
+$('perfWeek').innerHTML = ['الأسبوع الحالي', 'الأسبوع اللي فات'].concat([2, 3, 4, 5, 6, 7].map(n => 'من ' + n + ' أسابيع')).map((t, i) => '<option value="' + i + '">' + t + '</option>').join('');
+const perfTime = m => m >= 60 ? Math.floor(m / 60) + ' س ' + (m % 60) + ' د' : m + ' د';
+function renderPerf(P) {
+  $('perfOut').innerHTML = '<p class="note">' + esc(P.branchName) + ' · من ' + P.from + ' إلى ' + P.to + ' · تقرير الاسكرين اتأكد ' + P.confirmed + ' يوم</p>' +
+    (P.list.length ? P.list.map(x =>
+      '<details class="grp"><summary><b>' + esc(x.name || x.id) + '</b> · ' + (x.score === null ? 'من غير تقييم' : '<b>' + x.score + '</b> / 100') + '<br><span class="note">' + x.qty + ' قطعة · ' + x.days.length + ' يوم · اسكرين ' + x.conf + ' يوم</span></summary>' +
+      (x.score === null ? '' : '<div class="note">الدقة ' + x.pa + ' من 60 (أكواد اتعادت ' + x.bad + ' من ' + x.codes + ')<br>الكمية ' + x.pq + ' من 25<br>السرعة ' + x.ps + ' من 15 (' + x.rate + ' سكان في الساعة)<br>' + x.scans + ' سكان · وقت الشغل ' + perfTime(x.min) + '</div>') +
+      x.days.map(d => '<div class="note">' + d.d + ' · من ' + d.first + ' إلى ' + d.last + ' · شغل ' + perfTime(d.min) + '</div>').join('') +
+      '</details>').join('') : '<p class="note">مفيش سكانات في الأسبوع ده.</p>');
+}
+$('perfBtn').onclick = async () => {
+  $('perfOut').innerHTML = ''; $('perfBtn').disabled = true;
+  const r = await adm({ action: 'perfReport', back: Number($('perfWeek').value) }, () => '');
+  $('perfBtn').disabled = false;
+  if (r && r.perf) renderPerf(r.perf); else $('perfOut').innerHTML = '<p class="note">' + esc($('admMsg').textContent) + '</p>';
+};
 
 /* ====== employees + admin security ====== */
 let emps = [];
@@ -1795,7 +1993,7 @@ function rvRender() {
     else if (s.st === 'Dismissed' && s.h > 0) b = '<button data-ra="approve" data-id="' + esc(s.id) + '">' + ic('plus') + 'اعتماد الزيادة</button>';
     else if (s.st === 'Ignored' || s.st === 'Recount') b = '<button data-ra="restore" data-id="' + esc(s.id) + '">' + ic('undo') + 'استرجاع</button>';
     return '<div class="rule" style="cursor:default' + (dead ? ';opacity:.65' : '') + '"><span>' + esc(s.d || s.v) + '</span><b>' + (s.st === 'Excess' ? 'زائد × ' + s.h : s.st === 'Dismissed' && s.h ? 'مستبعد × ' + s.h : dead ? 'متجاهل' : 'الكمية ' + s.q) + '</b>' +
-      '<span class="note">' + esc(s.t) + ' · ' + esc(s.e) + ' · ' + esc(s.v) + (s.s ? ' · سيريال ' + esc(s.s) : '') + ' · ' + esc(label) + '</span>' +
+      '<span class="note">' + esc(s.t) + ' · ' + esc(s.e) + ' · ' + esc(s.v) + (s.s ? ' · سيريال ' + esc(s.s) : '') + ' · ' + esc(label) + (s.ty === 'Check' ? ' · بالتشيك' : '') + '</span>' +
       (b ? '<div class="row" style="margin:6px 0 0;flex-wrap:wrap">' + b + '</div>' : '') + '</div>';
   }).join('');
   $('rvList').innerHTML = h;
@@ -1950,6 +2148,36 @@ let supSort = LS.get('supSort', 'name'); if (!SUP_SORTS[supSort]) supSort = 'nam
 // عجز فعلي = الناقص من اللي اتعد فعلًا (من غير الأصناف اللي لسه ما اتعدتش). لو الملخص قديم ومفيهوش الرقم ده نرجع للناقص الكلي
 const realShort = T => T.uncountedQty === undefined ? null : Math.max(0, (T.shortQty || 0) - (T.uncountedQty || 0));
 const supVal = x => ({ prog: -pct(x.totals.done, x.totals.units), short: realShort(x.totals) === null ? x.totals.shortQty : realShort(x.totals), over: x.totals.overQty })[supSort];
+const SUP_START_H = 13;   // a branch with scheduled items and 0 counted after this hour is flagged "not started"
+const DAY_ORD = ['Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+function supAlerts() {
+  const h = new Date().getHours(), out = [];
+  supData.forEach(x => {
+    if (x.err) { out.push({ c: x.c, n: x.n, why: 'خطأ في قراءة الفرع: ' + x.err }); return; }
+    const D = x.daily;
+    if (D && D.on) {   // تقرير جرد الاسكرين اليومي: ما اتأكدش بعد الساعة، أو متأكد وفيه فرق
+      if (!D.conf && h >= SUP_START_H) out.push({ c: x.c, n: x.n, why: D.n ? 'ما أكّدش تقرير جرد الاسكرين اليومي (سجّل ' + D.done + ' من ' + D.n + ')' : 'ما رفعش ملف تقرير جرد الاسكرين اليومي' });
+      else if (D.conf && D.bad > 0) out.push({ c: x.c, n: x.n, why: 'تقرير جرد الاسكرين اليومي فيه فرق في ' + D.bad + ' صنف (إجمالي ' + (D.diff > 0 ? '+' : '') + D.diff + ')' });
+    }
+    if (D && D.m && D.m.st === 'bad') {
+      out.push({ c: x.c, n: x.n, why: 'نسبة هالك الاسكرين ' + D.m.pct + '% (فوق 10%): هالك ' + D.m.waste + ' من مبيعات ' + D.m.sales });
+    }
+    const T = x.totals;
+    if (!T || !(T.units > 0)) return;
+    if (!(T.done > 0) && h >= SUP_START_H) out.push({ c: x.c, n: x.n, why: 'ما بدأش الجرد (لسه 0 من ' + T.units + ')' });
+    if (x.held && x.held.n > 0) out.push({ c: x.c, n: x.n, why: 'زائد محجوز للمراجعة: ' + x.held.q + ' قطعة في ' + x.held.n + ' سكان' });
+  });
+  return out;
+}
+function weekStrip(x) {   // per-day progress of the week (Sat..Fri): green >= 95%, amber = a past day still behind, outlined = today
+  const ds = (x.days || []).filter(d => d.total > 0);
+  if (!ds.length) return '';
+  const ti = DAY_ORD.indexOf(x.day);
+  return '<div class="wk">' + ds.map(d => {
+    const p = pct(d.done, d.total), di = DAY_ORD.indexOf(d.d), behind = ti >= 0 && di >= 0 && di < ti && p < 95;
+    return '<span class="' + (p >= 95 ? 'ok' : behind ? 'no' : '') + (d.d === x.day ? ' now' : '') + '">' + (DAY_AR[d.d] || esc(d.d)) + ' ' + p + '%</span>';
+  }).join('') + '</div>';
+}
 function renderSup() {
   const live = supData.filter(x => !x.err && x.totals && x.totals.units > 0), idle = supData.filter(x => x.err || !x.totals || !(x.totals.units > 0));
   const sd = live.reduce((a, x) => a + x.totals.done, 0), su = live.reduce((a, x) => a + x.totals.units, 0);
@@ -1959,6 +2187,10 @@ function renderSup() {
     ? '<div class="kpi"><div class="g"><b>' + pct(sd, su) + '%</b><span>متوسط الإنجاز</span></div><div class="r"><b>' + sShort + '</b><span>عجز فعلي</span></div><div class="w"><b>' + sOver + '</b><span>زيادة</span></div></div>' +
       '<p class="note">' + live.length + ' فرع فيه جرد · ' + idle.length + ' من غير جرد اليوم أو فيه خطأ</p>'
     : '';
+  const al = supAlerts();
+  $('supAlert').innerHTML = al.length
+    ? '<div class="rule top" style="display:block;cursor:default"><b>⚠ فروع محتاجة متابعة (' + al.length + ')</b>' + al.map(a => '<div class="note" data-sb="' + esc(a.c) + '" style="cursor:pointer;margin-top:6px"><b>' + esc(a.n) + '</b> · ' + esc(a.why) + '</div>').join('') + '</div>'
+    : (live.length ? '<p class="note">✅ مفيش فروع محتاجة متابعة دلوقتي</p>' : '');
   $('supSort').innerHTML = Object.keys(SUP_SORTS).map(k => '<span class="chip' + (k === supSort ? ' on' : '') + '" data-ss="' + k + '">' + SUP_SORTS[k] + '</span>').join('');
   const sorted = live.slice().sort((a, b) => supSort === 'name' ? String(a.n).localeCompare(String(b.n), 'ar') : (supSort === 'prog' ? 0 : supVal(b) - supVal(a)));
   if (supSort === 'prog') sorted.sort((a, b) => pct(a.totals.done, a.totals.units) - pct(b.totals.done, b.totals.units));
@@ -1967,7 +2199,7 @@ function renderSup() {
     const main = supSort === 'short' ? 'عجز فعلي ' + (rs === null ? T.shortQty : rs) : supSort === 'over' ? 'زيادة ' + T.overQty : T.done + ' / ' + T.units + ' (' + p + '%)';
     return '<div class="rule' + (top ? ' top' : '') + '" data-sb="' + esc(x.c) + '"><span>' + (supSort !== 'name' ? '<span class="tag' + (top ? ' warn' : '') + '">#' + (i + 1) + '</span> ' : '') + esc(x.n) + '</span><b>' + main + '</b>' +
       '<div class="pbar"><i style="width:' + p + '%"></i></div>' +
-      '<span class="note">' + T.done + '/' + T.units + ' (' + p + '%) · عجز فعلي ' + (rs === null ? '—' : rs) + ' · لسه ما اتعدش ' + (T.uncounted || 0) + ' · زيادة ' + T.overQty + ' · ' + x.emps + ' موظف · استوك: ' + esc(x.stockAt || '—') + '</span></div>';
+      '<span class="note">' + T.done + '/' + T.units + ' (' + p + '%) · عجز فعلي ' + (rs === null ? '—' : rs) + ' · لسه ما اتعدش ' + (T.uncounted || 0) + ' · زيادة ' + T.overQty + ' · ' + (x.held && x.held.q ? 'زائد محجوز ' + x.held.q + ' · ' : '') + x.emps + ' موظف · استوك: ' + esc(x.stockAt || '—') + '</span>' + weekStrip(x) + '</div>';
   };
   const idleRow = x => x.err
     ? '<div class="rule" data-sb="' + esc(x.c) + '"><span>' + esc(x.n) + '</span><b>خطأ: ' + esc(x.err) + '</b></div>'
@@ -1980,7 +2212,7 @@ const todayTxt = () => new Date().toLocaleDateString('en-CA');
 function waTextBranch(x) {
   const T = x.totals, rs = realShort(T);
   return ['📋 تقرير جرد Dream 2000', 'فرع ' + x.n + ' · ' + todayTxt(), 'الإنجاز: ' + pct(T.done, T.units) + '% (' + T.done + '/' + T.units + ')', 'مطابق: ' + (T.match || 0) + ' صنف',
-    'عجز فعلي: ' + (rs === null ? T.shortQty : rs) + ' قطعة', 'زيادة: ' + (T.overQty || 0) + ' قطعة', 'لم يُجرد بعد: ' + (T.uncounted || 0) + ' صنف', 'آخر استوك: ' + (x.stockAt || '—')].join('\n');
+    'عجز فعلي: ' + (rs === null ? T.shortQty : rs) + ' قطعة', 'زيادة: ' + (T.overQty || 0) + ' قطعة'].concat(x.held && x.held.q ? ['زائد محجوز للمراجعة: ' + x.held.q + ' قطعة'] : []).concat([ 'لم يُجرد بعد: ' + (T.uncounted || 0) + ' صنف', 'آخر استوك: ' + (x.stockAt || '—')]).join('\n');
 }
 function waTextAll(live) {
   let sd = 0, su = 0, ss = 0, so = 0;
@@ -2012,6 +2244,7 @@ $('supSendBox').addEventListener('click', async e => {
   else if (t.id === 'swCopy') toast((await copyText(waTextAll(supLive()))) ? 'اتنسخ الملخص ✓' : 'مقدرتش أنسخ');
 });
 $('supSort').addEventListener('click', e => { const c = e.target.closest('[data-ss]'); if (!c) return; supSort = c.dataset.ss; LS.set('supSort', supSort); renderSup(); });
+$('supAlert').addEventListener('click', e => { const el = e.target.closest('[data-sb]'); if (!el) return; const t = $('supBody').querySelector('[data-sb="' + el.dataset.sb + '"]'); if (t) t.click(); });
 $('supBody').addEventListener('click', async e => {
   const el = e.target.closest('[data-sb]'); if (!el) return;
   supBranch = el.dataset.sb; $('supMsg').textContent = 'جاري تحميل التقرير...';
@@ -2022,8 +2255,356 @@ $('supBody').addEventListener('click', async e => {
   } catch (e2) { $('supMsg').textContent = 'فشل: ' + e2.message; }
 });
 $('supRefresh').onclick = () => loadOverview(true);
-$('supOut').onclick = () => { supBranch = ''; token = ''; emp = ''; role = ''; $('sup').classList.add('hide'); $('login').classList.remove('hide'); };
+$('supOut').onclick = () => { pushStop(); forgetPhone(); supBranch = ''; token = ''; emp = ''; role = ''; $('sup').classList.add('hide'); $('login').classList.remove('hide'); };
 
+
+/* ====== تقرير جرد الاسكرين اليومي: entry + confirm + WhatsApp image + admin list + supervisor table ====== */
+const DLY_NAME = 'تقرير جرد الاسكرين اليومي';
+const localDay = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+let dlyRows = [], dlyDel = [], dlyDirty = false, dlyD = null, dlyBlob = null, dlyUrl = '', dlyStat = null;
+const dlyNum = v => (v === '' || v == null) ? '' : Number(v);
+const dlyDiff = r => (r.a === '' || r.a == null) ? null : Number(r.a) - ((Number(r.q) || 0) - (Number(r.w) || 0));   // الفعلي − (الكمية − الهالك)
+const dlyFmt = d => d === null ? '—' : (d > 0 ? '+' + d : String(d));
+const dlyCls = d => 'df ' + (d === null ? '' : d === 0 ? 'ok' : 'bad');
+const dlyDir = s => /[\u0600-\u06FF]/.test(String(s)) ? 'rtl' : 'ltr';
+const dlyTime = c => c ? String(c.at).slice(11) : '';
+function dlyStats(rows) {   // مطابق (أصناف) / عجز (قطع) / زيادة (قطع)
+  const o = { m: 0, s: 0, o: 0 };
+  rows.forEach(r => { const df = dlyDiff(r); if (df === null) return; if (df === 0) o.m++; else if (df < 0) o.s -= df; else o.o += df; });
+  return o;
+}
+function dlyRender() {
+  $('dlyList').innerHTML = dlyRows.length ? dlyRows.map((r, i) => {
+    if (r.x) {
+      return '<div class="dli" data-i="' + i + '" style="border-color:rgba(245,158,11,.7)"><div class="t">صنف زيادة <span class="tag warn">خارج السيستم</span></div>' +
+        '<div class="g" style="grid-template-columns:1fr 1fr"><div><label>الكود</label><input type="text" dir="ltr" autocomplete="off" data-f="id" value="' + esc(r.id || '') + '"></div>' +
+        '<div><label>العدد</label><input type="number" inputmode="numeric" min="1" data-f="a" value="' + (r.a === '' || r.a == null ? '' : r.a) + '"></div></div>' +
+        '<div class="row"><input type="text" autocomplete="off" data-f="d" placeholder="الاسم (اختياري)" value="' + esc(r.d || '') + '"><button class="danger remBtn" data-delx="' + i + '">حذف</button></div></div>';
+    }
+    const d = dlyDiff(r);
+    return '<div class="dli" data-i="' + i + '"><div class="t">' + esc(r.d || '—') + '</div><div class="c">' + esc(r.id) + ' · الكمية بالسيستم: <b>' + r.q + '</b></div>' +
+      '<div class="g"><div><label>هالك (من أول الشهر)</label><input type="number" inputmode="numeric" min="0" data-f="w" value="' + (r.w === '' || r.w == null ? '' : r.w) + '"></div>' +
+      '<div><label>فعلي</label><input type="number" inputmode="numeric" min="0" data-f="a" value="' + (r.a === '' || r.a == null ? '' : r.a) + '"></div>' +
+      '<div><label>الفرق</label><div class="' + dlyCls(d) + '">' + dlyFmt(d) + '</div></div></div></div>';
+  }).join('') : '<p class="note">مفيش أصناف النهارده. ارفع ملف Inventory Balance بتاع النهارده.</p>';
+}
+const WST = { ok: ['#4ade80', '🟢 تمام'], bad: ['#f87171', '🔴 مشكلة (فوق 10%)'], na: ['#8fa3b8', ''] };
+function dlyMonthRender(m, day) {
+  const el = $('dlyMonth');
+  if (!m) { el.classList.add('hide'); return; }
+  el.classList.remove('hide');
+  const c = WST[m.st] || WST.na;
+  let h = '<b>هالك الشهر · ' + esc(m.ym) + '</b><div style="margin-top:6px;line-height:1.9">';
+  if (m.hasSales) {
+    h += 'مبيعات الاسكرين: <b>' + m.sales + '</b> · الهالك: <b>' + m.waste + '</b> · النسبة: <b style="color:' + c[0] + '">' + (m.pct === null ? '—' : m.pct + '%') + '</b> ' + c[1] +
+      '<div class="note">الفترة: ' + esc(m.from) + ' ← ' + esc(m.to) + ' · أيام متأكدة ' + m.days.rec + ' من ' + m.days.tot + (day && m.to < day ? ' · ⚠ تقرير المبيعات قديم، ارفع الأحدث' : '') + '</div>' +
+      '<details class="grp"><summary>المبيعات حسب البائع (' + m.by.length + ')</summary>' + m.by.map(p => '<div class="note">' + esc(p.n) + ' · ' + p.q + '</div>').join('') + '</details>';
+  } else h += 'تقرير مبيعات الاسكرين لسه ما اترفعش. الهالك لحد دلوقتي: <b>' + m.waste + '</b>. ارفع التقرير (من أول الشهر) عشان تظهر النسبة.';
+  el.innerHTML = h + '</div>';
+}
+function dlySet(d) {
+  dlyD = d; dlyRows = (d.rows || []).map(r => Object.assign({}, r)); dlyDel = []; dlyDirty = false;
+  const empty = d.cfg && !d.cfg.kw.length && !d.cfg.ids.length;
+  $('dlyNote').textContent = 'تقرير يوم ' + d.day + (empty ? ' · قايمة الأصناف فاضية: مدير الفرع يحددها من شاشة الأدمن (قسم 9).' : '. ارفع ملف Inventory Balance بتاع النهارده، وبعدين دخّل الهالك والفعلي. الهالك تراكمي من أول الشهر (بيتكمل من آخر تسجيل): زوّد عليه لو زاد، وصفّره لو اتحوّل في السيستم. الفرق = الفعلي − (الكمية − الهالك).');
+  $('dlyConf').innerHTML = d.conf ? '✅ اتأكد بواسطة ' + esc(d.conf.by) + ' الساعة ' + esc(dlyTime(d.conf)) + (d.conf.n > 1 ? ' (تأكيد رقم ' + d.conf.n + ')' : '') : '';
+  $('dlyConfirm').textContent = d.conf ? 'تأكيد تاني بعد التعديل' : 'إنهاء وتأكيد التقرير';
+  $('dlyMakeRow').classList.toggle('hide', !d.conf);
+  $('dlyRepBox').classList.add('hide');
+  dlyMonthRender(d.m, d.day);
+  dlyRender();
+}
+const dlyPayload = () => dlyRows.map(x => x.x ? { x: 1, rid: x.rid, id: String(x.id || '').trim(), d: String(x.d || '').trim(), a: x.a } : { id: x.id, w: x.w, a: x.a })
+  .concat(dlyDel.map(rid => ({ x: 1, rid: rid, del: 1 })));
+async function dlyOpen() {
+  $('dly').classList.remove('hide'); $('dlyMsg').textContent = 'جاري التحميل...';
+  try { const r = await apiPost({ action: 'dailyGet' }); if (!r.ok) throw new Error(r.error); dlySet(r.daily); $('dlyMsg').textContent = ''; }
+  catch (e) { $('dlyMsg').textContent = 'فشل: ' + e.message; }
+}
+$('dlyBtn').onclick = dlyOpen;
+$('dlyClose').onclick = () => {
+  if (dlyDirty && !confirm('فيه أرقام ما اتحفظتش. تقفل من غير حفظ؟')) return;
+  $('dly').classList.add('hide'); loadDlyStat();
+};
+$('dlyList').addEventListener('input', e => {
+  const inp = e.target.closest('input[data-f]'); if (!inp) return;
+  const card = inp.closest('.dli'), r = dlyRows[Number(card.dataset.i)]; if (!r) return;
+  const f = inp.dataset.f;
+  r[f] = (f === 'id' || f === 'd') ? inp.value : dlyNum(inp.value); dlyDirty = true;
+  if (!r.x) { const d = dlyDiff(r), el = card.querySelector('.df'); el.textContent = dlyFmt(d); el.className = dlyCls(d); }
+});
+$('dlyList').addEventListener('click', e => {
+  const b = e.target.closest('[data-delx]'); if (!b) return;
+  const i = Number(b.dataset.delx), r = dlyRows[i]; if (!r) return;
+  if (r.rid && r.rid.charAt(0) === 'x') dlyDel.push(r.rid);   // صف اتحفظ على السيرفر قبل كده: لازم نبلّغه بالحذف
+  dlyRows.splice(i, 1); dlyDirty = true; dlyRender();
+});
+$('dlyAddX').onclick = () => {
+  dlyRows.push({ x: true, rid: 'n' + Date.now(), id: '', d: '', q: 0, w: '', a: '' }); dlyDirty = true; dlyRender();
+  const cards = $('dlyList').querySelectorAll('.dli'), last = cards[cards.length - 1];
+  if (last) { last.scrollIntoView({ block: 'center' }); const inp = last.querySelector('input'); if (inp) inp.focus(); }
+};
+$('dlyGo').onclick = () => {
+  const f = $('dlyFile').files[0];
+  if (!f) { $('dlyMsg').textContent = 'اختار الملف الأول'; return; }
+  if (dlyDirty) { $('dlyMsg').textContent = 'احفظ الأرقام الأول وبعدين ارفع الملف'; return; }
+  $('dlyGo').disabled = true; $('dlyMsg').textContent = 'جاري الرفع... (ممكن ياخد نص دقيقة)';
+  const fr = new FileReader();
+  fr.onload = async () => {
+    try {
+      const r = await apiPost({ action: 'dailyUpload', name: f.name, b64: String(fr.result).split(',')[1] });
+      if (!r.ok) throw new Error(r.error);
+      dlySet(r.daily); $('dlyFile').value = '';
+      $('dlyMsg').textContent = 'تم ✓ ' + r.daily.rows.length + ' صنف (جديد ' + r.daily.added + '، اتحدّث ' + r.daily.updated + ')';
+    } catch (e) { $('dlyMsg').textContent = 'فشل: ' + e.message; }
+    finally { $('dlyGo').disabled = false; }
+  };
+  fr.onerror = () => { $('dlyMsg').textContent = 'ماقدرتش أقرا الملف'; $('dlyGo').disabled = false; };
+  fr.readAsDataURL(f);
+};
+$('dsGo').onclick = () => {
+  const f = $('dsFile').files[0];
+  if (!f) { $('dlyMsg').textContent = 'اختار ملف تقرير المبيعات الأول'; return; }
+  if (dlyDirty) { $('dlyMsg').textContent = 'احفظ الأرقام الأول وبعدين ارفع التقرير'; return; }
+  $('dsGo').disabled = true; $('dlyMsg').textContent = 'جاري قراءة التقرير... (ممكن ياخد نص دقيقة)';
+  const fr = new FileReader();
+  fr.onload = async () => {
+    try {
+      const r = await apiPost({ action: 'salesUpload', name: f.name, b64: String(fr.result).split(',')[1] });
+      if (!r.ok) throw new Error(r.error);
+      const si = r.daily.salesInfo || {};
+      dlySet(r.daily); $('dsFile').value = '';
+      $('dlyMsg').textContent = 'تم ✓ مبيعات الاسكرين ' + si.sales + ' قطعة' + (si.other ? ' (اتستبعد ' + si.other + ' من مخزن تاني)' : '');
+    } catch (e) { $('dlyMsg').textContent = 'فشل: ' + e.message; }
+    finally { $('dsGo').disabled = false; }
+  };
+  fr.onerror = () => { $('dlyMsg').textContent = 'ماقدرتش أقرا الملف'; $('dsGo').disabled = false; };
+  fr.readAsDataURL(f);
+};
+$('dlySave').onclick = async () => {
+  if (!dlyRows.length) { $('dlyMsg').textContent = 'مفيش أصناف'; return; }
+  $('dlySave').disabled = true; $('dlyMsg').textContent = 'جاري الحفظ...';
+  try {
+    const r = await apiPost({ action: 'dailySave', items: dlyPayload() });
+    if (!r.ok) throw new Error(r.error);
+    dlySet(r.daily); $('dlyMsg').textContent = 'اتحفظ ✓';
+  } catch (e) { $('dlyMsg').textContent = 'فشل: ' + e.message; }
+  finally { $('dlySave').disabled = false; }
+};
+
+/* ---- الصورة: بتترسم على موبايل الموظف (canvas) وبتتبعت من قايمة المشاركة ---- */
+function dlyDraw(d) {
+  const rows = d.rows || [], W = 1080, PAD = 40, RH = 92, HH = 176, TH = 168, THR = 66, FH = 96, BH = d.m ? 320 : 0;
+  const H = HH + TH + BH + THR + rows.length * RH + FH;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const g = cv.getContext('2d'), FONT = '"Segoe UI",Tahoma,Arial,sans-serif';
+  const T = (s, x, y, size, color, weight, align, dir) => { g.font = (weight || 400) + ' ' + size + 'px ' + FONT; g.fillStyle = color; g.textAlign = align || 'right'; g.direction = dir || 'rtl'; g.textBaseline = 'middle'; g.fillText(String(s), x, y); };
+  const RR = (x, y, w, h, r, c) => { g.fillStyle = c; g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); g.fill(); };
+  const fit = (s, maxW, size, weight) => { g.font = (weight || 400) + ' ' + size + 'px ' + FONT; s = String(s); if (g.measureText(s).width <= maxW) return s; while (s.length > 1 && g.measureText(s + '…').width > maxW) s = s.slice(0, -1); return s + '…'; };
+  const C = { red: ['#FCEBEB', '#791F1F'], green: ['#EAF3DE', '#27500A'], amber: ['#FAEEDA', '#633806'], gray: ['#EFEFEF', '#444444'] };
+  g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#185FA5'; g.fillRect(0, 0, W, HH);
+  T(DLY_NAME, W - PAD, 66, 52, '#ffffff', 700);
+  T('فرع ' + (d.bn || '') + ' · ' + d.day, W - PAD, 126, 32, '#B5D4F4', 400);
+  T('Dream 2000', PAD, 66, 32, '#B5D4F4', 700, 'left', 'ltr');
+  const st = dlyStats(rows), gap = 20, tw = (W - 2 * PAD - 2 * gap) / 3;
+  [['مطابق (أصناف)', st.m, C.green], ['عجز (قطعة)', st.s, C.red], ['زيادة (قطعة)', st.o, C.amber]].forEach((t, k) => {
+    const x = W - PAD - (k + 1) * tw - k * gap;
+    RR(x, HH + 24, tw, 120, 18, t[2][0]);
+    T(t[0], x + tw / 2, HH + 56, 26, t[2][1], 600, 'center');
+    T(t[1], x + tw / 2, HH + 108, 54, t[2][1], 800, 'center', 'ltr');
+  });
+  const mm = d.m;
+  if (mm) {   // مبيعات الاسكرين + نسبة هالك الشهر (لحد 10% تمام، أكتر مشكلة)
+    const yB = HH + TH, tw2 = (W - 2 * PAD - gap) / 2, cm = mm.st === 'bad' ? C.red : mm.st === 'ok' ? C.green : C.gray, bl = ['#E6F1FB', '#0C447C'];
+    RR(W - PAD - tw2, yB, tw2, 166, 18, bl[0]);
+    T('مبيعات الاسكرين', W - PAD - tw2 / 2, yB + 34, 26, bl[1], 600, 'center');
+    T(mm.hasSales ? mm.sales : '—', W - PAD - tw2 / 2, yB + 88, 56, bl[1], 800, 'center', 'ltr');
+    T('قطعة', W - PAD - tw2 / 2, yB + 140, 22, bl[1], 400, 'center');
+    RR(PAD, yB, tw2, 166, 18, cm[0]);
+    T('نسبة هالك الشهر', PAD + tw2 / 2, yB + 34, 26, cm[1], 600, 'center');
+    T(mm.pct === null ? '—' : mm.pct + '%', PAD + tw2 / 2, yB + 88, 56, cm[1], 800, 'center', 'ltr');
+    T('الهالك ' + mm.waste + (mm.hasSales ? ' من ' + mm.sales : ''), PAD + tw2 / 2, yB + 140, 22, cm[1], 400, 'center');
+    const by = yB + 202, bw = W - 2 * PAD, mx = 15, pc = mm.pct === null ? 0 : Math.min(mm.pct, mx), tx = PAD + bw * 10 / mx;
+    RR(PAD, by, bw, 18, 9, '#E4E4E4');
+    if (pc > 0) RR(PAD, by, Math.max(18, bw * pc / mx), 18, 9, mm.st === 'bad' ? '#A32D2D' : '#3B6D11');
+    g.fillStyle = '#A32D2D'; g.fillRect(tx - 2, by - 8, 4, 34);
+    T('0%', PAD, by + 46, 22, '#5E5E5E', 400, 'left', 'ltr');
+    T('10%', tx, by + 46, 24, '#A32D2D', 700, 'center', 'ltr');
+    T('15%', W - PAD, by + 46, 22, '#5E5E5E', 400, 'right', 'ltr');
+    T(mm.hasSales ? 'الفترة: ' + mm.from + ' ← ' + mm.to + ' · أيام متأكدة ' + mm.days.rec + ' من ' + mm.days.tot : 'تقرير مبيعات الاسكرين لسه ما اترفعش: النسبة هتظهر بعد رفعه', W - PAD, yB + 292, 24, '#5E5E5E', 400, 'right');
+  }
+  const NC = [503, 373, 243, 113], yh = HH + TH + BH + THR / 2;   // مراكز الأعمدة الرقمية: سيستم، هالك، فعلي، الفرق
+  T('الصنف', W - PAD - 18, yh, 26, '#5E5E5E', 600, 'right');
+  ['سيستم', 'هالك', 'فعلي', 'الفرق'].forEach((l, k) => T(l, NC[k], yh, 26, '#5E5E5E', 600, 'center'));
+  rows.forEach((r, i) => {
+    const y = HH + TH + BH + THR + i * RH, df = dlyDiff(r), col = df === null ? C.gray : df === 0 ? C.green : df < 0 ? C.red : C.amber;
+    RR(PAD, y + 5, W - 2 * PAD, RH - 10, 16, col[0]);
+    const nm = r.d || r.id;
+    T(fit(nm, 450, 28, 600), W - PAD - 18, y + 34, 28, col[1], 600, 'right', dlyDir(nm));
+    T(r.x ? 'خارج السيستم · ' + r.id : r.id, W - PAD - 18, y + 69, 22, col[1], 400, 'right', r.x ? 'rtl' : 'ltr');
+    T(r.q, NC[0], y + 46, 32, col[1], 600, 'center', 'ltr');
+    T(r.w === '' || r.w == null ? 0 : r.w, NC[1], y + 46, 32, col[1], 600, 'center', 'ltr');
+    T(r.a === '' || r.a == null ? '—' : r.a, NC[2], y + 46, 32, col[1], 600, 'center', 'ltr');
+    T(dlyFmt(df), NC[3], y + 46, 38, col[1], 800, 'center', 'ltr');
+  });
+  g.fillStyle = '#D1D1D1'; g.fillRect(PAD, H - FH, W - 2 * PAD, 2);
+  T(d.conf ? 'أكّده الموظف ' + d.conf.by + ' · ' + dlyTime(d.conf) : '', W - PAD, H - FH / 2 + 2, 26, '#5E5E5E', 400);
+  T('Dream 2000 · Inventory', PAD, H - FH / 2 + 2, 24, '#878787', 400, 'left', 'ltr');
+  return cv;
+}
+function dlyText(d, full) {
+  const rows = d.rows || [], st = dlyStats(rows);
+  const L = ['📋 ' + DLY_NAME, 'فرع ' + (d.bn || '') + ' · ' + d.day + (d.conf ? ' · اتأكد ' + dlyTime(d.conf) + ' (' + d.conf.by + ')' : ''), '🟢 مطابق ' + st.m + ' · 🔴 عجز ' + st.s + ' · 🟡 زيادة ' + st.o];
+  if (d.m) L.push('📦 مبيعات الاسكرين: ' + (d.m.hasSales ? d.m.sales : '—') + ' · 🗑 هالك الشهر: ' + d.m.waste + (d.m.pct === null ? '' : ' (' + d.m.pct + '% ' + (d.m.st === 'ok' ? '🟢' : '🔴') + ')'));
+  if (full) {
+    L.push('');
+    rows.forEach(r => { const df = dlyDiff(r); L.push((df === null ? '⚪' : df === 0 ? '🟢' : df < 0 ? '🔴' : '🟡') + ' ' + (r.d || r.id) + ' [' + r.id + ']' + (r.x ? ' (خارج السيستم)' : '') + ': كمية ' + r.q + ' · هالك ' + (r.w === '' || r.w == null ? 0 : r.w) + ' · فعلي ' + (r.a === '' || r.a == null ? '—' : r.a) + ' · فرق ' + dlyFmt(df)); });
+  }
+  return L.join('\n');
+}
+async function dlyBuild() {
+  if (!dlyD) return;
+  const cv = dlyDraw(dlyD);
+  dlyBlob = await new Promise(ok => cv.toBlob(ok, 'image/png'));
+  if (dlyUrl) { URL.revokeObjectURL(dlyUrl); dlyUrl = ''; }
+  if (!dlyBlob) { $('dlyMsg').textContent = 'مقدرتش أجهّز الصورة. استخدم "نسخ النص".'; }
+  else { dlyUrl = URL.createObjectURL(dlyBlob); $('dlyImg').src = dlyUrl; }
+  $('dlyRepBox').classList.remove('hide');
+  $('dlyRepBox').scrollIntoView({ block: 'start' });
+}
+function dlyDownload() {
+  if (!dlyUrl || !dlyD) return;
+  const a = document.createElement('a'); a.href = dlyUrl; a.download = 'screens-' + dlyD.day + '.png';
+  document.body.appendChild(a); a.click(); a.remove();
+}
+async function dlyShareImg(auto) {
+  if (!dlyBlob || !dlyD) return;
+  const file = new File([dlyBlob], 'screens-' + dlyD.day + '.png', { type: 'image/png' });
+  const can = !!(navigator.canShare && navigator.canShare({ files: [file] }));
+  if (auto && !can) return;
+  if (can) {
+    try { await navigator.share({ files: [file], title: DLY_NAME, text: dlyText(dlyD, false) }); return; }
+    catch (e) {
+      if (e && e.name === 'AbortError') return;
+      if (auto) { $('dlyMsg').textContent = 'اتأكد ✓ دوس "إرسال على واتساب" عشان تبعت الصورة'; return; }
+    }
+  }
+  dlyDownload();
+  window.open('https://wa.me/?text=' + encodeURIComponent(dlyText(dlyD, false)), '_blank');
+  $('dlyMsg').textContent = 'الصورة اتحمّلت على الموبايل. ابعتها في واتساب من المعرض (المتصفح ده مش بيدعم مشاركة الصور مباشرة).';
+}
+$('dlyConfirm').onclick = async () => {
+  if (!dlyRows.length) { $('dlyMsg').textContent = 'مفيش أصناف'; return; }
+  const miss = dlyRows.filter(r => !r.x && (r.a === '' || r.a == null));
+  if (miss.length) { $('dlyMsg').textContent = 'لسه ما دخلتش "الفعلي" لـ ' + miss.length + ' صنف: ' + miss.slice(0, 3).map(r => cut(r.d || r.id, 28)).join('، ') + (miss.length > 3 ? ' ...' : ''); return; }
+  if (dlyRows.some(r => r.x && (!String(r.id || '').trim() || !(Number(r.a) >= 1)))) { $('dlyMsg').textContent = 'صنف الزيادة لازم له كود وعدد (1 أو أكتر)، أو احذفه'; return; }
+  if (!confirm('تأكيد ' + DLY_NAME + '؟ الأرقام هتتحفظ وتتجهز صورة التقرير للنشر على واتساب.')) return;
+  $('dlyConfirm').disabled = true; $('dlyMsg').textContent = 'جاري التأكيد...';
+  try {
+    const r = await apiPost({ action: 'dailyConfirm', items: dlyPayload() });
+    if (!r.ok) throw new Error(r.error);
+    dlySet(r.daily);
+    await dlyBuild();
+    $('dlyMsg').textContent = 'اتأكد ✓ ابعت الصورة على جروب الفرع';
+    dlyShareImg(true);
+  } catch (e) {
+    $('dlyMsg').textContent = 'فشل: ' + e.message;
+    try { const g = await apiPost({ action: 'dailyGet' }); if (g && g.ok) dlySet(g.daily); } catch (e2) { /* keep what is on screen */ }
+  } finally { $('dlyConfirm').disabled = false; }
+};
+$('dlyMake').onclick = async () => {
+  if (dlyDirty) { $('dlyMsg').textContent = 'فيه أرقام ما اتحفظتش. اضغط حفظ أو تأكيد الأول'; return; }
+  await dlyBuild(); $('dlyMsg').textContent = '';
+};
+$('dlyShare').onclick = () => dlyShareImg(false);
+$('dlySaveImg').onclick = dlyDownload;
+$('dlyCopyTxt').onclick = async () => { $('dlyMsg').textContent = (dlyD && await copyText(dlyText(dlyD, true))) ? 'اتنسخ النص ✓' : 'النسخ فشل'; };
+/* شاشة الفئات: حالة تقرير النهارده (تنبيه بس، والموظف يقدر يتخطاه) */
+async function loadDlyStat() {
+  dlyStat = null;
+  try { const r = await apiPost({ action: 'dailyStatus' }); if (r && r.ok) dlyStat = r.daily; } catch (e) { /* offline: no warning */ }
+  renderTasks();
+}
+/* admin: which items are "daily" (keywords + extra IDs) */
+async function loadDailyCfg() {
+  const r = await adm({ action: 'dailyCfg' }, () => '');
+  if (r && r.cfg) { $('dKw').value = r.cfg.kw.join(', '); $('dIds').value = r.cfg.ids.join(', '); }
+}
+$('dCfgSave').onclick = () => adm({ action: 'dailyCfg', set: true, kw: $('dKw').value, ids: $('dIds').value }, () => 'اتحفظت قايمة الأصناف اليومية ✓');
+/* supervisor: all branches, one day */
+let sdData = [], sdDay = '';
+const sdSum = rows => { let done = 0, bad = 0; rows.forEach(r => { if (r.a !== '' && r.a != null) { done++; if (r.df) bad++; } }); return { n: rows.length, done, bad }; };
+const supMonthTxt = m => !m ? '' : ' · هالك الشهر ' + (m.pct === null ? m.waste + (m.hasSales ? '' : ' (من غير تقرير مبيعات)') : '<b style="color:' + (m.st === 'bad' ? '#f87171' : '#4ade80') + '">' + m.pct + '%</b> (' + m.waste + ' من ' + m.sales + ')');
+function renderSupDaily() {
+  $('sdList').innerHTML = sdData.map(b => {
+    if (b.err) return '<div class="sdb"><b>' + esc(b.n) + '</b> <span class="note">خطأ: ' + esc(b.err) + '</span></div>';
+    const s = sdSum(b.rows);
+    const head = '<b>' + esc(b.n) + '</b> <span class="note">' + (!b.on ? 'القايمة مش متحددة' : !s.n ? 'لسه ما رفعش ملف اليوم' : s.done + ' من ' + s.n + ' اتسجل' + (s.bad ? ' · فرق في ' + s.bad : '') + (b.conf ? ' · ✅ اتأكد ' + esc(dlyTime(b.conf)) + ' (' + esc(b.conf.by) + ')' : ' · لسه ما اتأكدش')) + supMonthTxt(b.m) + '</span>';
+    if (!b.rows.length) return '<div class="sdb">' + head + '</div>';
+    return '<div class="sdb">' + head + '<div class="sdw"><table class="dt"><tr><th>الكود</th><th>الصنف</th><th>كمية</th><th>هالك</th><th>فعلي</th><th>فرق</th></tr>' +
+      b.rows.map(r => { const pend = r.a === '' || r.a == null; return '<tr class="' + (pend ? 'pend' : r.df ? 'bad' : '') + '"><td>' + esc(r.id) + '</td><td>' + esc(r.d) + (r.x ? ' <span class="tag warn">خارج السيستم</span>' : '') + '</td><td>' + r.q + '</td><td>' + (r.w === '' ? 0 : r.w) + '</td><td>' + (pend ? '—' : r.a) + '</td><td>' + (pend ? '—' : dlyFmt(r.df)) + '</td></tr>'; }).join('') + '</table></div></div>';
+  }).join('') || '<p class="note">مفيش فروع.</p>';
+}
+async function loadSupDaily() {
+  $('sdMsg').textContent = 'جاري التحميل...';
+  try {
+    const r = await apiPost({ action: 'dailyOverview', day: sdDay });
+    if (!r.ok) throw new Error(r.error);
+    sdData = r.daily.list; sdDay = r.daily.day; $('sdDay').value = sdDay; renderSupDaily(); $('sdMsg').textContent = '';
+  } catch (e) { $('sdMsg').textContent = 'فشل: ' + e.message; }
+}
+function waDailyText() {
+  const L = ['📋 ' + DLY_NAME + ' - ' + sdDay];
+  sdData.forEach(b => {
+    if (b.err || !b.on) return;
+    const s = sdSum(b.rows);
+    L.push('', '🏬 ' + b.n + (s.n ? ' (' + s.done + '/' + s.n + ')' : ' — لسه ما رفعش') + (s.n ? (b.conf ? ' ✅ مؤكد ' + dlyTime(b.conf) : ' ⏳ لسه ما اتأكدش') : ''));
+    if (b.m && b.m.hasSales) L.push('📦 مبيعات الاسكرين ' + b.m.sales + ' · هالك الشهر ' + b.m.waste + ' (' + (b.m.pct === null ? '—' : b.m.pct + '%') + ' ' + (b.m.st === 'bad' ? '🔴' : '🟢') + ')');
+    b.rows.forEach(r => { const pend = r.a === '' || r.a == null; L.push('• ' + (r.d || r.id) + ' [' + r.id + ']' + (r.x ? ' (خارج السيستم)' : '') + ': كمية ' + r.q + ' · هالك ' + (r.w === '' ? 0 : r.w) + ' · فعلي ' + (pend ? '—' : r.a) + ' · فرق ' + (pend ? '—' : dlyFmt(r.df))); });
+  });
+  return L.join('\n');
+}
+$('supDlyBtn').onclick = () => { $('supDly').classList.remove('hide'); sdDay = sdDay || localDay(); loadSupDaily(); };
+$('sdRefresh').onclick = () => { sdDay = $('sdDay').value || localDay(); loadSupDaily(); };
+$('sdClose').onclick = () => $('supDly').classList.add('hide');
+$('sdWa').onclick = () => window.open('https://wa.me/?text=' + encodeURIComponent(waDailyText()), '_blank');
+
+/* ====== الإشعارات (OneSignal) ====== */
+let OSig = null, pushLoading = false;
+async function pushStart() {
+  if (OSig) { OSig.login(emp); return; }
+  if (pushLoading) return;
+  pushLoading = true;
+  try {
+    const c = await apiPost({ action: 'pushCfg' });
+    if (!c.ok || !c.appId) { pushLoading = false; return; }
+    const base = location.pathname.replace(/[^/]*$/, '');
+    window.OneSignalDeferred = window.OneSignalDeferred || [];
+    window.OneSignalDeferred.push(async O => {
+      await O.init({ appId: c.appId, serviceWorkerPath: base.slice(1) + 'sw.js', serviceWorkerParam: { scope: base } });
+      OSig = O;
+      if (emp) await O.login(emp);
+      document.querySelectorAll('.pushBtns').forEach(x => x.classList.remove('hide'));
+    });
+    const s = document.createElement('script');
+    s.src = 'https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js'; s.defer = true;
+    s.onerror = () => { pushLoading = false; s.remove(); };
+    document.head.appendChild(s);
+  } catch (e) { pushLoading = false; }
+}
+function pushStop() { if (OSig) OSig.logout(); }
+document.querySelectorAll('.pushOn').forEach(b => {
+  b.onclick = async () => {
+    if (!OSig) return;
+    await OSig.Notifications.requestPermission();
+    toast(OSig.Notifications.permission ? 'الإشعارات اتفعّلت ✓' : 'الإشعارات مقفولة: اسمح بيها من إعدادات المتصفح');
+  };
+});
+document.querySelectorAll('.pushTry').forEach(b => {
+  b.onclick = async () => {
+    try { const r = await apiPost({ action: 'pushTest' }); toast(r.ok ? 'اتبعت، استنى ثواني' : r.error); } catch (e) { toast('مفيش نت'); }
+  };
+});
 
 /* ====== PWA: install + service worker ====== */
 let deferredInstall = null;
@@ -2046,7 +2627,8 @@ document.querySelectorAll('.logoImg').forEach(i => {
 
 document.querySelectorAll('i[data-ic]').forEach(e => { e.outerHTML = ic(e.dataset.ic); });
 applyTheme();
-cat = null; LS.set('cat', null); // مفيش دخول أوتوماتيك ولا كتالوج متخزن على الجهاز قبل تسجيل الدخول
+cat = null; LS.set('cat', null); // مفيش كتالوج متخزن على الجهاز قبل تسجيل الدخول
+autoLogin();   // الموبايل المحفوظ بيدخل لوحده
 </script>
 </body>
 </html>
