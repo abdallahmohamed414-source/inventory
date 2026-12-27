@@ -468,6 +468,7 @@ html.light .pc.ok{color:#14532d;background:rgba(124,184,47,.3)}
   <div class="chips" id="supSort" style="margin:6px 0 10px"></div>
   <div id="supBody"></div>
   <div class="row pushBtns hide"><button class="pushOn">🔔 فعّل الإشعارات</button><button class="pushTry">جرّب إشعار</button></div>
+  <div class="row hide" id="mgrAdmRow"><button id="mgrAdm">أدمن</button></div>
   <div class="row"><button id="supOut">خروج</button></div>
   <p id="supMsg" class="note"></p>
 </section>
@@ -797,6 +798,7 @@ function untick(k, serial) {
 }
 $('remList').addEventListener('change', e => {
   const c = e.target.closest('[data-ck]'); if (!c) return;
+  if (c.checked && stepBlock('count')) { c.checked = false; toast(stepBlock('count')); return; }
   (c.checked ? tick : untick)(c.dataset.ck, c.dataset.s);
 });
 $('remTabs').addEventListener('click', e => { const c = e.target.closest('[data-rv]'); if (c) { remView = c.dataset.rv; renderRem(); } });
@@ -1352,14 +1354,31 @@ function renderTasks() {
   if (dlyStat && dlyStat.on) list.push({ k: 'daily', t: 'تقرير جرد الاسكرين', ok: !!dlyStat.conf });
   list.push({ k: 'count', t: 'الجرد' + (st.total ? ' (' + st.done + ' من ' + st.total + ' كود)' : '') + (rc ? ' · ' + rc + ' إعادة جرد' : ''), ok: st.total > 0 && st.done >= st.total && !rc });
   const next = list.find(x => !x.ok);
-  $('tasks').innerHTML = '<div class="sub">مهامك النهارده</div>' +
-    list.map(x => '<div class="rule' + (x === next ? ' top' : '') + '" data-task="' + x.k + '"><span>' + (x.ok ? '✅ ' : '⏳ ') + x.t + '</span></div>').join('') +
+  $('tasks').innerHTML = '<div class="sub">مهامك النهارده (بالترتيب)</div>' +
+    list.map((x, i) => '<div class="rule' + (x === next ? ' top' : '') + '" data-task="' + x.k + '"><span>' + (i + 1) + '. ' + (x.ok ? '✅ ' : x === next ? '⏳ ' : '🔒 ') + x.t + '</span></div>').join('') +
     (next ? '<div class="row"><button class="pri" data-task="' + next.k + '">ابدأ من هنا: ' + (next.k === 'count' ? 'الجرد' : next.t) + '</button></div>' : '<p class="note">خلصت مهام النهارده 👏</p>');
 }
 $('tasks').addEventListener('click', e => {
   const t = e.target.closest('[data-task]'); if (!t) return;
   $({ stock: 'stkBtn', daily: 'dlyBtn', count: 'pickGo' }[t.dataset.task]).click();
 });
+
+/* الترتيب: استوك النهارده ← تأكيد تقرير الاسكرين (لو قايمته متحددة) ← الجرد */
+function stepBlock(step) {
+  if (String((cat && cat.stockAt) || '').slice(0, 10) !== localDay()) return 'ارفع استوك النهارده الأول';
+  if (step === 'count') {
+    if (!dlyStat) return 'مش قادر أتأكد من تقرير الاسكرين. اتأكد من النت وجرّب تاني';
+    if (dlyStat.on && !dlyStat.conf) return 'أكّد تقرير جرد الاسكرين الأول';
+  }
+  return '';
+}
+async function canStep(step) {
+  if (!stepBlock(step)) return true;
+  await loadCatalog(); await loadDlyStat();   // ممكن زميل يكون خلّص الخطوة من موبايله
+  const m = stepBlock(step);
+  if (m) toast(m);
+  return !m;
+}
 
 async function setRes(k, release) {
   const prev = resMap[k];
@@ -1391,9 +1410,8 @@ $('pickList').addEventListener('click', e => {
 });
 $('pickAll').onclick = () => { if (isValidCat(cat)) { myRules = cat.rules.map(ruleKey); myBrands = {}; LS.set('myBrands', myBrands); showPick(); } };
 $('pickNone').onclick = () => { if (isValidCat(cat)) { myRules = []; myBrands = {}; LS.set('myRules', myRules); LS.set('myBrands', myBrands); showPick(); } };   // clear the selection (starting with nothing selected still means all, as before)
-$('pickGo').onclick = () => {
-  if (!isValidCat(cat)) return;
-  if (dlyStat && dlyStat.on && !dlyStat.conf && !confirm('تقرير جرد الاسكرين اليومي لسه ما اتأكدش، والأفضل تخلّصه الأول.\nتكمل الجرد العادي برضه؟')) return;
+$('pickGo').onclick = async () => {
+  if (!isValidCat(cat) || !(await canStep('count'))) return;
   if (!myRules.length) myRules = cat.rules.map(ruleKey);
   const taken = cat.rules.filter(r => myRules.indexOf(ruleKey(r)) >= 0 && resMap[ruleKey(r)] && resMap[ruleKey(r)] !== emp);
   if (taken.length && !confirm('محجوز لموظفين تانيين:\n' + taken.map(r => ruleLabelB(r) + ' ← ' + resMap[ruleKey(r)]).join('\n') + '\nتكمل برضو؟')) return;
@@ -1472,7 +1490,7 @@ function closeAdmin() {
   const was = adminPin; adminPin = ''; adminScope = ''; $('perfOut').innerHTML = ''; $('admin').classList.add('hide');
   if (was && token && !isView() && isValidCat(cat)) loadCatalog().then(() => { renderProgAll(); loadProgress(); });
 }
-$('adminBtn').onclick = openAdmin; $('adminBtn0').onclick = openAdmin;
+$('adminBtn').onclick = openAdmin; $('adminBtn0').onclick = openAdmin; $('mgrAdm').onclick = openAdmin;
 $('admClose').onclick = closeAdmin; $('admClose0').onclick = closeAdmin;
 
 async function adm(body, ok) {
@@ -2159,6 +2177,7 @@ function openSup() {
   supBranch = ''; supData = []; $('supBody').innerHTML = ''; $('mgrPerfOut').innerHTML = '';
   $('supTitle').textContent = role === 'manager' ? 'مدير الفرع · ' + branchName : 'Supervisor';
   $('mgrPerf').classList.toggle('hide', role !== 'manager');
+  $('mgrAdmRow').classList.toggle('hide', role !== 'manager');
   $('mgrWeek').innerHTML = $('perfWeek').innerHTML;
   $('supDay').innerHTML = '<option value="">اليوم الحالي</option><option value="Week">الأسبوع كله</option>' + ADM_DAYS.map(d => '<option value="' + d + '">' + DAY_AR[d] + '</option>').join('');
   loadOverview();
@@ -2316,7 +2335,7 @@ function dlyRender() {
       '<div class="g"><div><label>هالك (من أول الشهر)</label><input type="number" inputmode="numeric" min="0" data-f="w" value="' + (r.w === '' || r.w == null ? '' : r.w) + '"></div>' +
       '<div><label>فعلي</label><input type="number" inputmode="numeric" min="0" data-f="a" value="' + (r.a === '' || r.a == null ? '' : r.a) + '"></div>' +
       '<div><label>الفرق</label><div class="' + dlyCls(d) + '">' + dlyFmt(d) + '</div></div></div></div>';
-  }).join('') : '<p class="note">مفيش أصناف النهارده. ارفع ملف Inventory Balance بتاع النهارده.</p>';
+  }).join('') : '<p class="note">' + (dlyD && dlyD.stockAt ? 'مفيش أصناف من القايمة في استوك النهارده. راجع قايمة الأصناف (قسم 9).' : 'مفيش أصناف النهارده. ارفع ملف Inventory Balance بتاع النهارده.') + '</p>';
 }
 const WST = { ok: ['#4ade80', '🟢 تمام'], bad: ['#f87171', '🔴 مشكلة (فوق 10%)'], na: ['#8fa3b8', ''] };
 function dlyMonthRender(m, day) {
@@ -2335,11 +2354,13 @@ function dlyMonthRender(m, day) {
 function dlySet(d) {
   dlyD = d; dlyRows = (d.rows || []).map(r => Object.assign({}, r)); dlyDel = []; dlyDirty = false;
   const empty = d.cfg && !d.cfg.kw.length && !d.cfg.ids.length;
-  $('dlyNote').textContent = 'تقرير يوم ' + d.day + (empty ? ' · قايمة الأصناف فاضية: مدير الفرع يحددها من شاشة الأدمن (قسم 9).' : '. ارفع ملف Inventory Balance بتاع النهارده، وبعدين دخّل الهالك والفعلي. الهالك تراكمي من أول الشهر (بيتكمل من آخر تسجيل): زوّد عليه لو زاد، وصفّره لو اتحوّل في السيستم. الفرق = الفعلي − (الكمية − الهالك).');
+  $('dlyNote').textContent = 'تقرير يوم ' + d.day + (empty ? ' · قايمة الأصناف فاضية: مدير الفرع يحددها من شاشة الأدمن (قسم 9).' : (d.stockAt ? '. الكميات من استوك النهارده (الساعة ' + d.stockAt.slice(11) + ')، دخّل الهالك والفعلي.' : '. آخر رفع للاستوك قبل النهارده: ارفع ملف Inventory Balance بتاع النهارده، وبعدين دخّل الهالك والفعلي.') + ' الهالك تراكمي من أول الشهر (بيتكمل من آخر تسجيل): زوّد عليه لو زاد، وصفّره لو اتحوّل في السيستم. الفرق = الفعلي − (الكمية − الهالك).');
   $('dlyConf').innerHTML = d.conf ? '✅ اتأكد بواسطة ' + esc(d.conf.by) + ' الساعة ' + esc(dlyTime(d.conf)) + (d.conf.n > 1 ? ' (تأكيد رقم ' + d.conf.n + ')' : '') : '';
   $('dlyConfirm').textContent = d.conf ? 'تأكيد تاني بعد التعديل' : 'إنهاء وتأكيد التقرير';
   $('dlyMakeRow').classList.toggle('hide', !d.conf);
   $('dlyRepBox').classList.add('hide');
+  $('dlyFile').classList.toggle('hide', !!d.stockAt);   // استوك النهارده مرفوع: مفيش داعي لملف تاني
+  $('dlyGo').parentElement.classList.toggle('hide', !!d.stockAt);
   dlyMonthRender(d.m, d.day);
   dlyRender();
 }
@@ -2350,7 +2371,7 @@ async function dlyOpen() {
   try { const r = await apiPost({ action: 'dailyGet' }); if (!r.ok) throw new Error(r.error); dlySet(r.daily); $('dlyMsg').textContent = ''; }
   catch (e) { $('dlyMsg').textContent = 'فشل: ' + e.message; }
 }
-$('dlyBtn').onclick = dlyOpen;
+$('dlyBtn').onclick = async () => { if (await canStep('daily')) dlyOpen(); };
 $('dlyClose').onclick = () => {
   if (dlyDirty && !confirm('فيه أرقام ما اتحفظتش. تقفل من غير حفظ؟')) return;
   $('dly').classList.add('hide'); loadDlyStat();
