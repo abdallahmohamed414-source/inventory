@@ -456,6 +456,7 @@ html.light .pc.ok{color:#14532d;background:rgba(124,184,47,.3)}
   <h1><i data-ic="eye"></i><span id="supTitle">Supervisor</span></h1>
   <p class="note">متابعة الجرد والمراجعة. اضغط على الفرع لعرض تقريره.</p>
   <div class="row"><select id="supDay" aria-label="اليوم"></select><button class="pri" id="supRefresh" style="flex:0 0 auto">تحديث الآن</button></div>
+  <div class="row hide" id="mgrCountRow"><button class="pri" id="mgrCount">ابدأ الجرد</button></div>
   <div id="supAlert"></div>
   <div id="supKpi"></div>
   <div class="row"><button id="supDlyBtn"><i data-ic="package"></i>تقرير جرد الاسكرين اليومي</button></div>
@@ -1308,7 +1309,8 @@ function enter() {
   loadCatalog().then(() => {
     if (!isValidCat(cat)) {
       $('loginMsg').textContent = 'مفيش بيانات: اتأكد من النت أو من رابط السيرفر API_URL';
-      $('login').classList.remove('hide');
+      if (role === 'manager') { $('sup').classList.remove('hide'); $('supMsg').textContent = 'مفيش بيانات: اتأكد من النت وجرّب تاني'; }
+      else $('login').classList.remove('hide');
       return;
     }
     $('loginMsg').textContent = '';
@@ -1332,6 +1334,7 @@ function showPick() {
   stopCam();
   if (!isValidCat(cat)) return;
   $('main').classList.add('hide'); $('pick').classList.remove('hide');
+  $('pickOut').textContent = role === 'manager' ? 'رجوع للمتابعة' : 'رجوع';
   myRules = myRules.filter(k => cat.rules.some(r => ruleKey(r) === k));
   Object.keys(myBrands).forEach(k => { if (!cat.rules.some(r => ruleKey(r) === k)) delete myBrands[k]; });
   $('pickDay').textContent = cat.mode === 'full' ? '🚨 جرد شامل للفرع' : cat.day === 'All' ? 'الجرد' : 'جرد يوم ' + (DAY_AR[cat.day] || cat.day);
@@ -1421,16 +1424,16 @@ $('pickGo').onclick = async () => {
   announced = null;
   renderMode(); renderQty(); renderList(); renderScope(); renderProgAll(); startCam();
 };
-$('pickOut').onclick = () => { $('pick').classList.add('hide'); $('login').classList.remove('hide'); };
+$('pickOut').onclick = () => { $('pick').classList.add('hide'); if (role === 'manager') { stopCam(); openSup(); } else $('login').classList.remove('hide'); };
 $('chgCat').onclick = e => { e.preventDefault(); showPick(); };
-setInterval(() => { if (emp && !isView() && navigator.onLine) loadCatalog(); }, 15 * 60 * 1000);
+setInterval(() => { if (emp && counting() && navigator.onLine) loadCatalog(); }, 15 * 60 * 1000);
 function startSession(res, id) {
   emp = res.emp || id; token = res.token;
   role = res.role || 'staff'; branchCode = res.branch || ''; branchName = res.branchName || branchCode; supBranch = '';
   if (res.branches) branchesList = res.branches;
   cat = null; LS.set('cat', null);
   pushStart();
-  if (isView()) { $('loginMsg').textContent = ''; openSup(); return; }
+  if (isView()) { $('loginMsg').textContent = ''; openSup(); if (role === 'manager') flush(); return; }
   enter();
 }
 async function autoLogin() {
@@ -1477,7 +1480,7 @@ async function openAdmin() {
   $('admin').classList.remove('hide'); $('pinBox').classList.remove('hide'); $('admBox').classList.add('hide'); $('admMsg').textContent = '';
   await loadBranches();
   const sl = $('admBranch');
-  sl.innerHTML = branchesList.map(b => '<option value="' + esc(b.c) + '">' + esc(b.n) + '</option>').join('');
+  sl.innerHTML = branchesList.filter(b => !(token && role === 'manager') || b.c === branchCode).map(b => '<option value="' + esc(b.c) + '">' + esc(b.n) + '</option>').join('');
   const inArea = !!token && role === 'area';
   if (!inArea) sl.insertAdjacentHTML('beforeend', '<option value="AREA">Area Manager (كل الفروع)</option>');
   sl.value = branchCode || (branchesList[0] ? branchesList[0].c : '');
@@ -1502,12 +1505,12 @@ function applyScope() {
   const sup = adminScope === 'super', o = branchesList.map(b => '<option value="' + esc(b.c) + '">' + esc(b.n) + '</option>').join('');
   $('superBox').classList.toggle('hide', !sup); $('eBr').classList.toggle('hide', !sup);
   $('eBr').innerHTML = o; $('bPinBr').innerHTML = o; $('eBr').value = adminBranch;
-  const op = $('eRole').querySelector('option[value=supervisor]'); if (op) { op.hidden = !sup; op.disabled = !sup; }
+  ['supervisor', 'manager'].forEach(v => { const op = $('eRole').querySelector('option[value=' + v + ']'); op.hidden = !sup; op.disabled = !sup; });
   syncBr();
 }
 function closeAdmin() {
   const was = adminPin; adminPin = ''; adminScope = ''; $('perfOut').innerHTML = ''; $('admin').classList.add('hide');
-  if (was && token && !isView() && isValidCat(cat)) loadCatalog().then(() => { renderProgAll(); loadProgress(); });
+  if (was && token && counting() && isValidCat(cat)) loadCatalog().then(() => { renderProgAll(); loadProgress(); });
 }
 $('adminBtn').onclick = openAdmin; $('adminBtn0').onclick = openAdmin; $('mgrAdm').onclick = openAdmin;
 $('admClose').onclick = closeAdmin; $('admClose0').onclick = closeAdmin;
@@ -1957,10 +1960,11 @@ function renderEmps() {
   }
   const f = sup ? fsel.value : '*';
   const shown = emps.map((x, i) => ({ x, i })).filter(o => f === '*' || (f === '#sup' ? o.x.role === 'supervisor' : (o.x.role !== 'supervisor' && o.x.branch === f)));
-  $('empList').innerHTML = shown.length ? shown.map(({ x, i }) =>
-    '<div class="rule" data-ei="' + i + '"><span>' + esc(x.id) + ' · ' + esc(x.name) + ' · ' + esc(brNames(x.branch)) + ' · ' + (ROLE_AR[x.role] || '') + (x.active ? '' : ' (موقوف)') + '</span>' +
-    '<button class="remBtn" data-tg="' + i + '">' + (x.active ? 'إيقاف' : 'تفعيل') + '</button>' +
-    '<button class="danger remBtn" data-del="' + i + '">حذف</button></div>').join('')
+  $('empList').innerHTML = shown.length ? shown.map(({ x, i }) => {
+    const lock = !sup && x.role === 'manager';   // حساب المدير يتعدّل من الـ Area Manager بس
+    return '<div class="rule"' + (lock ? ' style="cursor:default"' : ' data-ei="' + i + '"') + '><span>' + esc(x.id) + ' · ' + esc(x.name) + ' · ' + esc(brNames(x.branch)) + ' · ' + (ROLE_AR[x.role] || '') + (x.active ? '' : ' (موقوف)') + '</span>' +
+    (lock ? '' : '<button class="remBtn" data-tg="' + i + '">' + (x.active ? 'إيقاف' : 'تفعيل') + '</button>' +
+    '<button class="danger remBtn" data-del="' + i + '">حذف</button>') + '</div>'; }).join('')
     : '<p class="note">' + (emps.length ? 'مفيش موظفين في الفلتر ده.' : 'مفيش موظفين.') + '</p>';
 }
 $('eFilt').onchange = () => {
@@ -2197,6 +2201,7 @@ function openSup() {
   supBranch = ''; supData = []; $('supBody').innerHTML = ''; $('mgrPerfOut').innerHTML = '';
   $('supTitle').textContent = role === 'manager' ? 'مدير الفرع · ' + branchName : role === 'area' ? 'Area Manager' : 'Supervisor';
   $('mgrPerf').classList.toggle('hide', role !== 'manager');
+  $('mgrCountRow').classList.toggle('hide', role !== 'manager');
   $('mgrAdmRow').classList.toggle('hide', role !== 'manager' && role !== 'area');
   $('mgrWeek').innerHTML = $('perfWeek').innerHTML;
   $('supDay').innerHTML = '<option value="">اليوم الحالي</option><option value="Week">الأسبوع كله</option>' + ADM_DAYS.map(d => '<option value="' + d + '">' + DAY_AR[d] + '</option>').join('');
@@ -2323,6 +2328,13 @@ $('supBody').addEventListener('click', async e => {
     lastRep = r.report; renderRep(); $('rep').classList.remove('hide'); $('supMsg').textContent = '';
   } catch (e2) { $('supMsg').textContent = 'فشل: ' + e2.message; }
 });
+/* المدير يجرد من غير ما يخرج من حسابه */
+const counting = () => !isView() || (role === 'manager' && $('sup').classList.contains('hide'));
+$('mgrCount').onclick = () => {
+  supBranch = ''; cat = null; LS.set('cat', null);
+  $('sup').classList.add('hide'); toast('جاري تحميل بيانات الجرد...');
+  enter();
+};
 $('supRefresh').onclick = () => loadOverview(true);
 $('supOut').onclick = () => { areaPin = ''; pushStop(); forgetPhone(); supBranch = ''; token = ''; emp = ''; role = ''; $('sup').classList.add('hide'); $('login').classList.remove('hide'); };
 
