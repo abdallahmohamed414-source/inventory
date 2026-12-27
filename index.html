@@ -372,7 +372,8 @@ html.light .pc.ok{color:#14532d;background:rgba(124,184,47,.3)}
     <div class="row"><select id="eFilt" class="hide" aria-label="فلتر الفرع"></select></div>
     <div id="empList"></div>
     <div class="row"><input id="eId" type="text" autocomplete="off" placeholder="رقم الموظف"><input id="eName" type="text" autocomplete="off" placeholder="الاسم"></div>
-    <div class="row"><select id="eBr" class="hide" aria-label="الفرع"></select><select id="eRole" aria-label="الدور"><option value="staff">موظف جرد</option><option value="supervisor">Supervisor (مراقب كل الفروع)</option></select></div>
+    <div class="row"><select id="eBr" class="hide" aria-label="الفرع"></select><select id="eRole" aria-label="الدور"><option value="staff">موظف جرد</option><option value="manager">مدير الفرع</option><option value="supervisor">Supervisor (فروع محددة)</option></select></div>
+    <div id="eBrs" class="hide"></div>
     <div class="row"><input id="ePin" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN (4 إلى 8 أرقام)"><button class="pri" id="eSave" style="flex:0 0 auto">حفظ</button></div>
     <p class="note">لتعديل موظف اضغط عليه. سيب الـ PIN فاضي لو مش عايز تغيّره. تغيير الـ PIN أو الإيقاف بيفصل جلسته فورًا.</p>
 
@@ -451,12 +452,16 @@ html.light .pc.ok{color:#14532d;background:rgba(124,184,47,.3)}
 <!-- Supervisor (read-only, all branches) -->
 <section id="sup" class="hide">
   <div class="brand sm"><img class="logoImg" alt="Dream 2000"></div>
-  <h1><i data-ic="eye"></i>Supervisor</h1>
-  <p class="note">متابعة الجرد في كل الفروع (قراءة فقط). اضغط على فرع لعرض تقريره.</p>
+  <h1><i data-ic="eye"></i><span id="supTitle">Supervisor</span></h1>
+  <p class="note">متابعة الجرد والمراجعة. اضغط على الفرع لعرض تقريره.</p>
   <div class="row"><select id="supDay" aria-label="اليوم"></select><button class="pri" id="supRefresh" style="flex:0 0 auto">تحديث الآن</button></div>
   <div id="supAlert"></div>
   <div id="supKpi"></div>
-  <div class="row"><button id="supDlyBtn"><i data-ic="package"></i>تقرير جرد الاسكرين اليومي (كل الفروع)</button></div>
+  <div class="row"><button id="supDlyBtn"><i data-ic="package"></i>تقرير جرد الاسكرين اليومي</button></div>
+  <div id="mgrPerf" class="hide">
+    <div class="row"><select id="mgrWeek" aria-label="الأسبوع"></select><button id="mgrPerfBtn" style="flex:0 0 auto">أداء الموظفين</button></div>
+    <div id="mgrPerfOut"></div>
+  </div>
   <div class="row"><button id="supSendBtn"><i data-ic="send"></i>إرسال التقارير بالواتساب</button></div>
   <div id="supSendBox" class="hide"></div>
   <div class="note">رتّب الفروع حسب:</div>
@@ -523,7 +528,7 @@ async function apiRead(body) {
   // قراءة محمية: التوكن وPIN الأدمن بيتبعتوا في body الـ POST مش في الـ URL
   if (token) body.token = token;
   if (adminPin) body.pin = adminPin;
-  if (adminPin) body.branch = adminBranch; else if (role === 'supervisor' && supBranch) body.branch = supBranch;
+  if (adminPin) body.branch = adminBranch; else if (isView() && supBranch) body.branch = supBranch;
   const r = await (await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })).json();
   if (r && r.error === 'SESSION') expired();
   return r;
@@ -532,6 +537,7 @@ async function apiRead(body) {
 /* ====== state ====== */
 let emp = '', token = '', resMap = {};
 let role = '', branchCode = '', branchName = '', supBranch = '', branchesList = [];
+const isView = () => role === 'supervisor' || role === 'manager';   // حساب متابعة (من غير جرد)
 let mode = 'code'; // auto: the app detects code vs serial by itself
 let qty = 1, keepQty = false;
 let cat = LS.get('cat', null);
@@ -1398,14 +1404,14 @@ $('pickGo').onclick = () => {
 };
 $('pickOut').onclick = () => { $('pick').classList.add('hide'); $('login').classList.remove('hide'); };
 $('chgCat').onclick = e => { e.preventDefault(); showPick(); };
-setInterval(() => { if (emp && role !== 'supervisor' && navigator.onLine) loadCatalog(); }, 15 * 60 * 1000);
+setInterval(() => { if (emp && !isView() && navigator.onLine) loadCatalog(); }, 15 * 60 * 1000);
 function startSession(res, id) {
   emp = res.emp || id; token = res.token;
   role = res.role || 'staff'; branchCode = res.branch || ''; branchName = res.branchName || branchCode; supBranch = '';
   if (res.branches) branchesList = res.branches;
   cat = null; LS.set('cat', null);
   pushStart();
-  if (role === 'supervisor') { $('loginMsg').textContent = ''; openSup(); return; }
+  if (isView()) { $('loginMsg').textContent = ''; openSup(); return; }
   enter();
 }
 async function autoLogin() {
@@ -1447,7 +1453,7 @@ let adminBranch = '', adminScope = '';
 let adminPin = '', sched = [], selDay = 'Sat';
 async function loadBranches() { try { const r = await apiPost({ action: 'branches' }); if (r && r.ok) branchesList = r.list; } catch (e) {} }
 const brName = c => (branchesList.find(b => b.c === c) || {}).n || c;
-const ROLE_AR = { staff: 'جرد', stock: 'جرد', supervisor: 'Supervisor' };   // 'stock' is legacy: same permissions as staff
+const ROLE_AR = { manager: 'مدير الفرع', staff: 'جرد', stock: 'جرد', supervisor: 'Supervisor' };   // 'stock' is legacy: same permissions as staff
 async function openAdmin() {
   $('admin').classList.remove('hide'); $('pinBox').classList.remove('hide'); $('admBox').classList.add('hide'); $('admMsg').textContent = '';
   await loadBranches();
@@ -1460,10 +1466,11 @@ function applyScope() {
   $('superBox').classList.toggle('hide', !sup); $('eBr').classList.toggle('hide', !sup);
   $('eBr').innerHTML = o; $('bPinBr').innerHTML = o; $('eBr').value = adminBranch;
   const op = $('eRole').querySelector('option[value=supervisor]'); if (op) { op.hidden = !sup; op.disabled = !sup; }
+  syncBr();
 }
 function closeAdmin() {
   const was = adminPin; adminPin = ''; adminScope = ''; $('perfOut').innerHTML = ''; $('admin').classList.add('hide');
-  if (was && token && role !== 'supervisor' && isValidCat(cat)) loadCatalog().then(() => { renderProgAll(); loadProgress(); });
+  if (was && token && !isView() && isValidCat(cat)) loadCatalog().then(() => { renderProgAll(); loadProgress(); });
 }
 $('adminBtn').onclick = openAdmin; $('adminBtn0').onclick = openAdmin;
 $('admClose').onclick = closeAdmin; $('admClose0').onclick = closeAdmin;
@@ -1862,8 +1869,8 @@ $('repClose').onclick = () => $('rep').classList.add('hide');
 /* ====== employee performance (admin only) ====== */
 $('perfWeek').innerHTML = ['الأسبوع الحالي', 'الأسبوع اللي فات'].concat([2, 3, 4, 5, 6, 7].map(n => 'من ' + n + ' أسابيع')).map((t, i) => '<option value="' + i + '">' + t + '</option>').join('');
 const perfTime = m => m >= 60 ? Math.floor(m / 60) + ' س ' + (m % 60) + ' د' : m + ' د';
-function renderPerf(P) {
-  $('perfOut').innerHTML = '<p class="note">' + esc(P.branchName) + ' · من ' + P.from + ' إلى ' + P.to + ' · تقرير الاسكرين اتأكد ' + P.confirmed + ' يوم</p>' +
+function renderPerf(P, box) {
+  $(box || 'perfOut').innerHTML = '<p class="note">' + esc(P.branchName) + ' · من ' + P.from + ' إلى ' + P.to + ' · تقرير الاسكرين اتأكد ' + P.confirmed + ' يوم</p>' +
     (P.list.length ? P.list.map(x =>
       '<details class="grp"><summary><b>' + esc(x.name || x.id) + '</b> · ' + (x.score === null ? 'من غير تقييم' : '<b>' + x.score + '</b> / 100') + '<br><span class="note">' + x.qty + ' قطعة · ' + x.days.length + ' يوم · اسكرين ' + x.conf + ' يوم</span></summary>' +
       (x.score === null ? '' : '<div class="note">الدقة ' + x.pa + ' من 60 (أكواد اتعادت ' + x.bad + ' من ' + x.codes + ')<br>الكمية ' + x.pq + ' من 25<br>السرعة ' + x.ps + ' من 15 (' + x.rate + ' سكان في الساعة)<br>' + x.scans + ' سكان · وقت الشغل ' + perfTime(x.min) + '</div>') +
@@ -1877,8 +1884,24 @@ $('perfBtn').onclick = async () => {
   if (r && r.perf) renderPerf(r.perf); else $('perfOut').innerHTML = '<p class="note">' + esc($('admMsg').textContent) + '</p>';
 };
 
+$('mgrPerfBtn').onclick = async () => {
+  $('mgrPerfOut').innerHTML = '<p class="note">جاري التحميل...</p>';
+  try {
+    const r = await apiPost({ action: 'perfReport', back: Number($('mgrWeek').value) });
+    if (!r.ok) throw new Error(r.error);
+    renderPerf(r.perf, 'mgrPerfOut');
+  } catch (e) { $('mgrPerfOut').innerHTML = '<p class="note">فشل: ' + esc(e.message) + '</p>'; }
+};
+
 /* ====== employees + admin security ====== */
 let emps = [];
+const brNames = v => String(v).split(',').map(brName).join('، ');
+function syncBr(sel) {   // Supervisor: اختيار أكتر من فرع. غير كده: فرع واحد
+  const sup = adminScope === 'super', many = sup && $('eRole').value === 'supervisor';
+  $('eBr').classList.toggle('hide', !sup || many); $('eBrs').classList.toggle('hide', !many);
+  if (many) $('eBrs').innerHTML = '<p class="note">فروع الـ Supervisor:</p>' + branchesList.map(b => '<label class="ck"><input type="checkbox" value="' + esc(b.c) + '"' + ((sel || []).indexOf(b.c) >= 0 ? ' checked' : '') + '><span>' + esc(b.n) + '</span></label>').join('');
+}
+$('eRole').addEventListener('change', () => syncBr());
 async function loadEmps() {
   const r = await adm({ action: 'empList' }, () => '');
   if (r) { emps = r.list; renderEmps(); }
@@ -1897,7 +1920,7 @@ function renderEmps() {
   const f = sup ? fsel.value : '*';
   const shown = emps.map((x, i) => ({ x, i })).filter(o => f === '*' || (f === '#sup' ? o.x.role === 'supervisor' : (o.x.role !== 'supervisor' && o.x.branch === f)));
   $('empList').innerHTML = shown.length ? shown.map(({ x, i }) =>
-    '<div class="rule" data-ei="' + i + '"><span>' + esc(x.id) + ' · ' + esc(x.name) + ' · ' + esc(brName(x.branch)) + ' · ' + (ROLE_AR[x.role] || '') + (x.active ? '' : ' (موقوف)') + '</span>' +
+    '<div class="rule" data-ei="' + i + '"><span>' + esc(x.id) + ' · ' + esc(x.name) + ' · ' + esc(brNames(x.branch)) + ' · ' + (ROLE_AR[x.role] || '') + (x.active ? '' : ' (موقوف)') + '</span>' +
     '<button class="remBtn" data-tg="' + i + '">' + (x.active ? 'إيقاف' : 'تفعيل') + '</button>' +
     '<button class="danger remBtn" data-del="' + i + '">حذف</button></div>').join('')
     : '<p class="note">' + (emps.length ? 'مفيش موظفين في الفلتر ده.' : 'مفيش موظفين.') + '</p>';
@@ -1911,7 +1934,7 @@ $('empList').addEventListener('click', async e => {
   const t = e.target.closest('[data-tg]'), d = e.target.closest('[data-del]'), row = e.target.closest('[data-ei]');
   if (t) { const x = emps[Number(t.dataset.tg)]; if (await adm({ action: 'empSave', id: x.id, name: x.name, active: !x.active }, () => 'اتحفظ ✓')) loadEmps(); return; }
   if (d) { const x = emps[Number(d.dataset.del)]; if (confirm('حذف الموظف ' + x.id + '؟') && await adm({ action: 'empDelete', id: x.id }, () => 'اتحذف ✓')) loadEmps(); return; }
-  if (row) { const x = emps[Number(row.dataset.ei)]; $('eId').value = x.id; $('eName').value = x.name; $('ePin').value = ''; if (adminScope === 'super') $('eBr').value = x.branch; $('eRole').value = x.role === 'stock' ? 'staff' : x.role; }
+  if (row) { const x = emps[Number(row.dataset.ei)]; $('eId').value = x.id; $('eName').value = x.name; $('ePin').value = ''; if (adminScope === 'super') $('eBr').value = x.branch; $('eRole').value = x.role === 'stock' ? 'staff' : x.role; syncBr(x.branch.split(',')); }
 });
 $('eSave').onclick = async () => {
   const id = $('eId').value.trim(), name = $('eName').value.trim(), pin = $('ePin').value.trim();
@@ -1919,7 +1942,10 @@ $('eSave').onclick = async () => {
   if (!id || !name) { $('admMsg').textContent = 'اكتب الرقم والاسم'; return; }
   if (!ex && !pin) { $('admMsg').textContent = 'الموظف الجديد لازم له PIN'; return; }
   if (pin && !/^\d{4,8}$/.test(pin)) { $('admMsg').textContent = 'الـ PIN لازم 4 إلى 8 أرقام'; return; }
-  if (await adm({ action: 'empSave', id, name, empPin: pin, active: ex ? ex.active : true, empBranch: adminScope === 'super' ? $('eBr').value : '', role: $('eRole').value }, () => 'اتحفظ ✓')) {
+  const many = adminScope === 'super' && $('eRole').value === 'supervisor';
+  const brs = many ? Array.from($('eBrs').querySelectorAll('input:checked')).map(i => i.value).join(',') : adminScope === 'super' ? $('eBr').value : '';
+  if (many && !brs) { $('admMsg').textContent = 'اختار فرع واحد على الأقل للـ Supervisor'; return; }
+  if (await adm({ action: 'empSave', id, name, empPin: pin, active: ex ? ex.active : true, empBranch: brs, role: $('eRole').value }, () => 'اتحفظ ✓')) {
     $('eId').value = ''; $('eName').value = ''; $('ePin').value = ''; loadEmps();
   }
 };
@@ -2130,6 +2156,10 @@ $('stkGo').onclick = () => {
 let supData = [];
 function openSup() {
   $('login').classList.add('hide'); $('sup').classList.remove('hide');
+  supBranch = ''; supData = []; $('supBody').innerHTML = ''; $('mgrPerfOut').innerHTML = '';
+  $('supTitle').textContent = role === 'manager' ? 'مدير الفرع · ' + branchName : 'Supervisor';
+  $('mgrPerf').classList.toggle('hide', role !== 'manager');
+  $('mgrWeek').innerHTML = $('perfWeek').innerHTML;
   $('supDay').innerHTML = '<option value="">اليوم الحالي</option><option value="Week">الأسبوع كله</option>' + ADM_DAYS.map(d => '<option value="' + d + '">' + DAY_AR[d] + '</option>').join('');
   loadOverview();
 }
