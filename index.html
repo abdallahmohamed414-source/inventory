@@ -286,6 +286,14 @@ html.light .pc.ok{color:#14532d;background:rgba(124,184,47,.3)}
   <p id="repMsg" class="note"></p>
 </section>
 
+<!-- Fix problems from the report -->
+<section id="px" class="modal hide" style="z-index:12">
+  <h1 id="pxTitle"></h1>
+  <p class="note" id="pxMsg"></p>
+  <div id="pxList"></div>
+  <div class="row"><button id="pxBack">رجوع للتقرير</button></div>
+</section>
+
 <!-- Admin -->
 <section id="rv" class="modal hide" style="z-index:13">
   <h1><i data-ic="edit"></i>مراجعة وتعديل</h1>
@@ -1872,13 +1880,13 @@ function renderRep() {
   let h = '<div class="kpi">' +
     '<div><b>' + pct(T.done, T.units) + '%</b><span>' + T.done + ' / ' + T.units + ' اتعد</span></div>' +
     '<div class="g"><b>' + T.match + '</b><span>مطابق</span></div>' +
-    '<div class="r"><b>' + T.shortQty + '</b><span>ناقص (' + T.uncounted + ' لم يُجرد)</span></div>' +
-    '<div class="w"><b>' + T.overQty + '</b><span>زيادة (' + T.over + ' صنف)</span></div>' +
-    '<div class="w"><b>' + (R.held ? R.held.q : 0) + '</b><span>زائد محجوز للمراجعة (' + (R.held ? R.held.n : 0) + ' سكان)</span></div>' +
-    '<div><b>' + R.notInSystem.length + '</b><span>مش في السيستم</span></div>' +
+    '<div class="r" data-px="short" style="cursor:pointer"><b>' + T.shortQty + '</b><span>ناقص (' + T.uncounted + ' لم يُجرد)</span></div>' +
+    '<div class="w" data-px="over" style="cursor:pointer"><b>' + T.overQty + '</b><span>زيادة (' + T.over + ' صنف)</span></div>' +
+    '<div class="w" data-px="held" style="cursor:pointer"><b>' + (R.held ? R.held.q : 0) + '</b><span>زائد محجوز للمراجعة (' + (R.held ? R.held.n : 0) + ' سكان)</span></div>' +
+    '<div data-px="nis" style="cursor:pointer"><b>' + R.notInSystem.length + '</b><span>مش في السيستم</span></div>' +
     '<div><b>' + R.emps.length + '</b><span>موظف</span></div></div>';
   if (R.days.length) h += '<div class="sub">التقدم حسب اليوم (الأسبوع كله)</div><div>' + R.days.map(d => '<span class="pc' + (d.total && d.done >= d.total ? ' ok' : '') + '">' + (DAY_AR[d.d] || d.d) + ' ' + d.done + '/' + d.total + '</span>').join('') + '</div>';
-  h += '<div class="sub">حسب التصنيف</div>';
+  h += '<p class="note">دوس على مربع الناقص أو الزيادة أو المحجوز أو مش في السيستم عشان تعالجه.</p><div class="sub">حسب التصنيف</div>';
   h += R.groups.length ? R.groups.map(g =>
     '<details class="grp"><summary>' + esc(g.name) + ' · ' + g.done + '/' + g.units + ' (' + pct(g.done, g.units) + '%)' +
     (g.shortQty ? ' · <span style="color:#f87171">ناقص ' + g.shortQty + '</span>' : ' · ✅') + (g.overQty ? ' · <span style="color:#fbbf24">زيادة ' + g.overQty + '</span>' : '') +
@@ -2026,7 +2034,7 @@ $('bPinBtn').onclick = async () => {
 
 
 /* ====== review & corrections (admin / branch manager / supervisor) ====== */
-const RV_ACT = { ignore: 'تجاهل', correct: 'تصحيح', add: 'إضافة', recount: 'إعادة جرد', restore: 'استرجاع', approve: 'اعتماد زيادة' };
+const RV_ACT = { ignore: 'تجاهل', correct: 'تصحيح', add: 'إضافة', recount: 'إعادة جرد', restore: 'استرجاع', link: 'ربط سيريال', approve: 'اعتماد زيادة' };
 const RV_ST = { Ignored: 'متجاهل', Recount: 'إعادة جرد', Corrected: 'مصحّح', Manual: 'يدوي', Excess: 'زائد محجوز للمراجعة', Dismissed: 'زيادة مستبعدة', Approved: 'زيادة معتمدة' };
 const RV_REASONS = ['سكان غلط', 'منتج تاني', 'كود تالف', 'اتعد مرتين', 'سبب تاني'];
 let rvScans = [], rvItem = null, rvAct = null, rvLog = null, rvType = 'all', rvPeriod = 'today', rvTabNow = 'scans';
@@ -2103,7 +2111,7 @@ $('raGo').onclick = async () => {
   try {
     const r = await rvApi(Object.assign(body, base));
     $('rvAct').classList.add('hide'); toast('اتنفذ ✓ (' + (r.changed || 0) + ')');
-    if (rvTabNow === 'log') rvLoadLog(); else rvSearch();
+    if (!$('px').classList.contains('hide')) pxReload(); else if (rvTabNow === 'log') rvLoadLog(); else rvSearch();
   } catch (e) { $('raMsg').textContent = 'فشل: ' + e.message; } finally { $('raGo').disabled = false; }
 };
 async function rvLoadLog() {
@@ -2118,7 +2126,7 @@ const rvRows = () => !rvLog ? [] : (rvType === 'all' ? rvLog.rows : rvLog.rows.f
 function rvRenderLog() {
   const L = rvLog; if (!L) return;
   $('rvPeriod').innerHTML = [['today', 'اليوم'], ['week', 'آخر 7 أيام'], ['all', 'الكل']].map(p => '<span class="chip' + (p[0] === rvPeriod ? ' on' : '') + '" data-rpd="' + p[0] + '">' + p[1] + '</span>').join('');
-  $('rvType').innerHTML = ['all', 'ignore', 'correct', 'add', 'recount', 'restore', 'approve'].map(t => '<span class="chip' + (t === rvType ? ' on' : '') + '" data-rtp="' + t + '">' + (t === 'all' ? 'الكل' : RV_ACT[t] + (L.sum[t] ? ' (' + L.sum[t].n + ')' : '')) + '</span>').join('');
+  $('rvType').innerHTML = ['all', 'ignore', 'correct', 'add', 'recount', 'restore', 'approve', 'link'].map(t => '<span class="chip' + (t === rvType ? ' on' : '') + '" data-rtp="' + t + '">' + (t === 'all' ? 'الكل' : RV_ACT[t] + (L.sum[t] ? ' (' + L.sum[t].n + ')' : '')) + '</span>').join('');
   const rows = rvRows(), net = rows.reduce((a, r) => a + ((Number(r.qa) || 0) - (Number(r.qb) || 0)), 0);
   $('rvSum').innerHTML = '<p class="note">' + rows.length + ' تعديل · الأثر الصافي على العدد: ' + (net > 0 ? '+' : '') + net + ' قطعة' + (L.rows.length >= 400 ? ' · ظاهر آخر 400' : '') + '</p>';
   $('rvLogList').innerHTML = rows.length ? rows.map(r => '<div class="it"><div class="v"><span class="tag">' + esc(RV_ACT[r.a] || r.a) + '</span> ' + esc(r.i || '—') + (r.ib ? ' (كان ' + esc(r.ib) + ')' : '') + '</div><div class="m">' + esc(r.t) + ' · ' + esc(r.by) + (r.sc ? ' · السكان من ' + esc(r.sc) : '') +
@@ -2145,6 +2153,64 @@ $('rvType').addEventListener('click', e => { const c = e.target.closest('[data-r
 $('rvCopy').onclick = async () => toast((await copyText(rvText())) ? 'اتنسخ التقرير ✓' : 'مقدرتش أنسخ');
 $('rvWa').onclick = () => { window.open('https://wa.me/?text=' + encodeURIComponent(rvText()), '_blank'); };
 
+
+/* ====== إصلاح المشاكل من التقرير: واحدة واحدة ====== */
+const PX = { held: 'زائد محجوز للمراجعة', nis: 'مش في السيستم', short: 'الناقص', over: 'الزيادة' };
+let pxKind = '';
+function pxRender() {
+  const R = lastRep, k = pxKind;
+  const btn = (a, label, attrs, cls) => '<button class="' + (cls || '') + '" data-pa="' + a + '" ' + attrs + '>' + label + '</button>';
+  const card = (title, sub, b) => '<div class="it warn"><div class="v">' + esc(title) + '</div><div class="m">' + sub + '</div><div class="row" style="flex-wrap:wrap">' + b + '</div></div>';
+  let list = [], total = 0, html = '';
+  if (k === 'held') {
+    list = R.heldList || []; total = R.held ? R.held.n : 0;
+    html = list.map(x => { const at = 'data-id="' + esc(x.id) + '" data-i="' + esc(x.i) + '"'; return card(x.d || x.i, esc(x.i) + ' · زيادة ' + x.q + ' · ' + esc(x.e) + ' · ' + esc(x.t), btn('approve', 'اعتماد', at, 'pri') + btn('ignore', 'استبعاد', at, 'danger') + btn('recount', 'إعادة جرد', at)); }).join('');
+  } else if (k === 'nis') {
+    list = R.nisList || []; total = R.nisScans || 0;
+    html = list.map((x, n) => card(x.v, 'الكمية ' + x.q + ' · ' + esc(x.e) + ' · ' + esc(x.t), btn('ignore', 'تجاهل', 'data-id="' + esc(x.id) + '"', 'danger') + btn('linkbox', 'ربط بسيريال', 'data-n="' + n + '"')) +
+      '<div class="row hide" id="pxL' + n + '"><input type="text" dir="ltr" autocomplete="off" placeholder="السيريال المسجل على السيستم">' + btn('link', 'ربط', 'data-n="' + n + '" style="flex:0 0 auto"', 'pri') + '</div>').join('');
+  } else {
+    const over = k === 'over';
+    R.groups.forEach(g => { list = list.concat(over ? g.overs : g.miss); total += over ? g.over : g.short; });
+    list = list.slice(0, 100);
+    html = list.map(x => { const at = 'data-i="' + esc(x.i) + '" data-s="' + esc(x.s) + '"'; return card(x.d, esc(x.i) + (x.s ? ' · ' + esc(x.s) : '') + ' · مطلوب ' + x.sys + ' · اتعد ' + x.act, btn('recount', 'إعادة جرد', at, 'danger') + (over ? btn('scans', 'سكاناته', at) : btn('add', 'إضافة يدوي', at))); }).join('');
+  }
+  $('pxTitle').textContent = PX[k] + ' (' + total + ')';
+  $('pxList').innerHTML = (html || '<p class="note">مفيش مشاكل هنا ✅</p>') + (total > list.length ? '<p class="note">ظاهر ' + list.length + ' من ' + total + '. الباقي بيظهر لما تعالج دول.</p>' : '');
+}
+async function pxReload() {
+  $('pxMsg').textContent = 'جاري تحديث الأرقام...';
+  try {
+    const r = await apiRead({ action: 'report', day: lastRep.day });
+    if (!r || !r.ok) throw new Error((r && r.error) || 'فشل');
+    lastRep = r.report; renderRep(); pxRender(); $('pxMsg').textContent = '';
+  } catch (e) { $('pxMsg').textContent = 'فشل التحديث: ' + e.message; }
+}
+$('repBody').addEventListener('click', e => {
+  const c = e.target.closest('[data-px]'); if (!c) return;
+  pxKind = c.dataset.px; $('pxMsg').textContent = ''; pxRender(); $('px').classList.remove('hide'); $('px').scrollTop = 0;
+});
+$('pxBack').onclick = () => $('px').classList.add('hide');
+$('pxList').addEventListener('click', async e => {
+  const b = e.target.closest('[data-pa]'); if (!b) return;
+  const a = b.dataset.pa, d = b.dataset;
+  if (a === 'linkbox') { $('pxL' + d.n).classList.toggle('hide'); return; }
+  if (a === 'add') { rvItem = null; raOpen('add', ''); $('raItem').value = d.i; $('raSer').value = d.s || ''; return; }
+  if (a === 'scans') { $('rvQ').value = d.i; $('px').classList.add('hide'); $('rv').classList.remove('hide'); rvTab('scans'); rvSearch(); return; }
+  let body, ask;
+  if (a === 'approve') { body = { action: 'scanRestore', ids: [d.id] }; ask = 'تعتمد الزيادة وتتحسب في العدد؟'; }
+  else if (a === 'ignore') { body = { action: 'scanIgnore', ids: [d.id] }; ask = 'تشيله من الحساب؟'; }
+  else if (a === 'recount') { body = { action: 'itemRecount', item: d.i }; ask = 'إعادة جرد الكود ' + d.i + '؟ كل سكاناته هتتلغي ويتعد من الأول.'; }
+  else {
+    const x = lastRep.nisList[d.n], serial = $('pxL' + d.n).querySelector('input').value.trim();
+    if (!serial) { toast('اكتب السيريال'); return; }
+    body = { action: 'scanLink', alias: x.v, serial }; ask = 'تربط ' + x.v + ' بالسيريال ' + serial + '؟';
+  }
+  if (!confirm(ask)) return;
+  b.disabled = true; $('pxMsg').textContent = 'جاري التنفيذ...';
+  try { await rvApi(body); toast('اتنفذ ✓'); await pxReload(); }
+  catch (err) { $('pxMsg').textContent = 'فشل: ' + err.message; toast('فشل: ' + err.message); b.disabled = false; }
+});
 
 /* ====== private control sheet (super admin) ====== */
 async function loadCtl() {
