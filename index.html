@@ -164,6 +164,14 @@ html.light .pc.ok{color:#14532d;background:rgba(124,184,47,.3)}
 <body>
 <div id="overBox" class="hide" role="alert"><div class="ob-ic"></div><b id="overTitle"></b><span id="overTxt"></span><small>حطّه على جنب لحد المراجعة</small></div>
 <div id="toast" class="toast hide"></div>
+<button id="aiBtn" class="pri hide" aria-label="المساعد" style="position:fixed;left:10px;bottom:calc(env(safe-area-inset-bottom) + 10px);z-index:29;border-radius:50%;width:54px;height:54px;padding:0;font-size:26px">🤖</button>
+<section id="aiBox" class="modal hide" style="z-index:30">
+  <h1>🤖 المساعد</h1>
+  <div id="aiLog"></div>
+  <div class="chips" id="aiChips" style="margin:8px 0"></div>
+  <div class="row"><input id="aiIn" type="text" autocomplete="off" maxlength="600" placeholder="اسألني..."><button class="pri" id="aiSend" style="flex:0 0 auto">إرسال</button></div>
+  <div class="row"><button id="aiClose">رجوع</button></div>
+</section>
 
 <!-- Login -->
 <section id="login">
@@ -522,6 +530,7 @@ const LS = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 };
 function expired() {
+  aiHide();
   token = ''; emp = ''; stopCam();
   cat = null; LS.set('cat', null); resMap = {};
   ['main', 'pick', 'rem', 'sup', 'stkUp', 'dly', 'supDly', 'srch', 'brSel'].forEach(i => $(i).classList.add('hide'));
@@ -1436,6 +1445,7 @@ $('pickOut').onclick = () => { $('pick').classList.add('hide'); if (role === 'ma
 $('chgCat').onclick = e => { e.preventDefault(); showPick(); };
 setInterval(() => { if (emp && counting() && navigator.onLine) loadCatalog(); }, 15 * 60 * 1000);
 function startSession(res, id) {
+  aiReset(res.name);
   emp = res.emp || id; token = res.token;
   role = res.role || 'staff'; branchCode = res.branch || ''; branchName = res.branchName || branchCode; supBranch = '';
   if (res.branches) branchesList = res.branches;
@@ -1473,7 +1483,7 @@ $('goBtn').onclick = async () => {
 $('empIn').addEventListener('keydown', e => { if (e.key === 'Enter') $('empPin').focus(); });
 $('empPin').addEventListener('keydown', e => { if (e.key === 'Enter') $('goBtn').click(); });
 $('outBtn').onclick = e => {
-  e.preventDefault(); stopCam(); pushStop(); forgetPhone(); emp = ''; token = '';
+  e.preventDefault(); aiHide(); stopCam(); pushStop(); forgetPhone(); emp = ''; token = '';
   cat = null; LS.set('cat', null);
   $('main').classList.add('hide'); $('pick').classList.add('hide'); $('login').classList.remove('hide');
 };
@@ -2402,7 +2412,7 @@ $('mgrCount').onclick = () => {
   enter();
 };
 $('supRefresh').onclick = () => loadOverview(true);
-$('supOut').onclick = () => { areaPin = ''; pushStop(); forgetPhone(); supBranch = ''; token = ''; emp = ''; role = ''; $('sup').classList.add('hide'); $('login').classList.remove('hide'); };
+$('supOut').onclick = () => { aiHide(); areaPin = ''; pushStop(); forgetPhone(); supBranch = ''; token = ''; emp = ''; role = ''; $('sup').classList.add('hide'); $('login').classList.remove('hide'); };
 
 
 /* ====== تقرير جرد الاسكرين اليومي: entry + confirm + WhatsApp image + admin list + supervisor table ====== */
@@ -2754,6 +2764,78 @@ document.querySelectorAll('.pushTry').forEach(b => {
     try { const r = await apiPost({ action: 'pushTest' }); toast(r.ok ? 'اتبعت، استنى ثواني' : r.error); } catch (e) { toast('مفيش نت'); }
   };
 });
+
+/* ====== المساعد (ردود جاهزة، مجاني ومن غير API) ====== */
+let aiName = 'نجم';
+const shown = id => !$(id).classList.contains('hide');
+function aiAdd(text, me) {
+  const d = document.createElement('div'); d.className = 'it' + (me ? ' warn' : '');
+  d.style.whiteSpace = 'pre-wrap'; d.textContent = text; $('aiLog').appendChild(d); d.scrollIntoView({ block: 'end' });
+}
+function aiOpen(label, k) {
+  const b = document.createElement('button'); b.className = 'pri'; b.textContent = 'افتح ' + label; b.onclick = () => aiGo(k);
+  $('aiLog').appendChild(b); b.scrollIntoView({ block: 'end' });
+}
+function aiReset(name) {
+  aiName = name === 'Area Manager' ? 'ريس' : String(name || '').split(' ')[0] || 'نجم'; $('aiLog').innerHTML = ''; $('aiBtn').classList.remove('hide');
+  aiAdd('أهلاً يا ' + aiName + ' 😄 أنا معاك. دوس على سؤال من تحت أو اكتبه.');
+}
+function aiHide() { $('aiBtn').classList.add('hide'); $('aiBox').classList.add('hide'); }
+function aiGo(k) {
+  $('aiBox').classList.add('hide');
+  if (k === 'stock') $('stkBtn').click();
+  else if (k === 'daily') $('dlyBtn').click();
+  else if (k === 'count') { if (shown('pick')) $('pickGo').click(); else if (role === 'manager' && shown('sup')) $('mgrCount').click(); }
+  else if (k === 'remaining' && isValidCat(cat)) openRem(selRules().map(ruleKey));
+  else if (k === 'search') openSearch();
+  else if (k === 'dailyall') $('supDlyBtn').click();
+}
+const watching = () => isView() && shown('sup');
+function aiLeft() {
+  if (watching()) {
+    const l = supLive();
+    if (!l.length) return aiAdd('لسه مفيش أرقام قدامي يا ' + aiName + '. استنى الملخص يحمّل واسألني تاني.');
+    return aiAdd('بص يا ' + aiName + ' 👀\n' + l.map(x => '• ' + x.n + ': ' + pct(x.totals.done, x.totals.units) + '% (' + x.totals.done + ' من ' + x.totals.units + ')' + (x.held && x.held.q ? ' · زائد محجوز ' + x.held.q : '')).join('\n'));
+  }
+  if (!isValidCat(cat)) return aiAdd('البيانات لسه بتحمّل، ثانية وتعالى تاني ⏳');
+  const st = statsOf(allUnits(selRules()));
+  if (!st.total) return aiAdd('مفيش جرد متحدد النهارده يا ' + aiName + '. يوم المنى 😄 بس اتأكد من المدير.');
+  if (st.done >= st.total) return aiAdd('خلصت الأكواد كلها يا ' + aiName + ' 👏' + (st.left ? ' بس فاضل ' + st.left + ' قطعة، بص عليهم.' : ' تسلم إيدك!'));
+  aiAdd('عدّيت ' + st.done + ' من ' + st.total + '، فاضل ' + (st.total - st.done) + ' كود (' + st.left + ' قطعة). ' + (st.done * 2 >= st.total ? 'عدّيت النص، شد حيلك 💪' : 'يلا بينا، الأصناف مش هتعد نفسها 😄'));
+  aiOpen('قايمة المتبقي', 'remaining');
+}
+function aiNext() {
+  if (watching()) { aiAdd('ابدأ بالفروع اللي في بانر "محتاجة متابعة"، وبعدها تقرير الاسكرين.'); return aiOpen('تقرير الاسكرين للفروع', 'dailyall'); }
+  if (!isValidCat(cat)) return aiLeft();
+  if (stepBlock('daily')) { aiAdd('أول حاجة يا ' + aiName + ': استوك النهارده. من غيره بنعد على الهوا 🙃'); return aiOpen('رفع الاستوك', 'stock'); }
+  if (dlyStat && dlyStat.on && !dlyStat.conf) { aiAdd('الاستوك تمام ✅ دلوقتي تقرير جرد الاسكرين.'); return aiOpen('تقرير الاسكرين', 'daily'); }
+  aiAdd('كله جاهز، على الجرد يا بطل 🚀'); if (shown('pick') || shown('sup')) aiOpen('الجرد', 'count');
+}
+const AI_QA = [
+  { t: 'أعمل إيه دلوقتي؟', k: /دلوقت|ابدأ|ابدا|أبدأ/, f: aiNext },
+  { t: 'فاضلي إيه؟', k: /فاضل|باقي|متبقي|خلصت|وصلت/, f: aiLeft },
+  { t: 'الباركود مش بيقرا', k: /باركود|بيقرا|يقرا|كاميرا|سكان/, f: () => { aiAdd('حصلت مع أجدعها ناس 😅\n1. قرّب أو بعّد شوية وثبّت إيدك\n2. زوّد النور، ولو الباركود بيلمع طفّي الكشاف\n3. دوس "الباركود مش بيقرا؟" واقرا الرقم المطبوع أو ابحث بالاسم'); if (shown('main')) aiOpen('البحث بالاسم', 'search'); } },
+  { t: 'منتج زائد يعني إيه؟', k: /زائد|زايد|زياد/, f: () => aiAdd('يعني العدد زاد عن السيستم، فما اتعدش. حطّه على جنب لحد ما المدير يراجعه. مش هدية يا ' + aiName + ' 😄') },
+  { t: 'مش في السيستم', k: /سيستم|مش موجود/, f: () => aiAdd('الرقم ده مش في استوك الفرع. لو هو سيريال تاني لنفس الجهاز اربطه من تحت نتيجة السكان، غير كده سيبه وبلّغ المدير.') },
+  { t: 'سكنت غلط', k: /غلط|رجوع|الغي|ألغي|امسح/, f: () => aiAdd('بسيطة 😌 دوس زرار "رجوع" جنب الكاميرا، بيلغي آخر سكان.') },
+  { t: 'الاستوك', k: /استوك|ستوك/, f: () => { aiAdd('طلّع تقرير Inventory Balance من السيستم (xlsx) وارفعه. بيستبدل القديم، فاتأكد إنه بتاع فرعك.'); if (!watching()) aiOpen('رفع الاستوك', 'stock'); } },
+  { t: 'تقرير الاسكرين', k: /اسكرين|سكرين|هالك/, f: () => { aiAdd('دخّل الهالك (من أول الشهر) والفعلي، ودوس تأكيد وابعت الصورة على الجروب.\nالفرق = الفعلي − (الكمية − الهالك)'); aiOpen('تقرير الاسكرين', watching() ? 'dailyall' : 'daily'); } },
+  { t: 'ازيك', k: /ازيك|إزيك|عامل|صباح|مساء|هاي|هلا|السلام/, f: () => aiAdd('فل الفل يا ' + aiName + ' 😎 بعد الأصناف وأنا مبسوط. تحب تعرف فاضلك إيه؟') },
+  { t: 'شكرا', k: /شكر|تسلم|ميرسي/, f: () => aiAdd('تحت أمرك يا ' + aiName + ' 🙌') }
+];
+function aiAsk(q) {
+  q = q.trim(); if (!q) return;
+  aiAdd(q, true);
+  const hit = AI_QA.find(x => x.t === q) || AI_QA.find(x => x.k.test(q));
+  if (hit) hit.f(); else aiAdd('دي مش في دماغي لسه يا ' + aiName + ' 😅 جرّب سؤال من الأزرار، أو اسأل مدير الفرع.');
+}
+$('aiChips').innerHTML = AI_QA.slice(0, 6).map(x => '<span class="chip">' + x.t + '</span>').join('');
+$('aiChips').addEventListener('click', e => { const c = e.target.closest('.chip'); if (c) aiAsk(c.textContent); });
+const aiSend = () => { const q = $('aiIn').value; $('aiIn').value = ''; aiAsk(q); };
+$('aiBtn').onclick = () => { disarm(); $('aiBox').classList.remove('hide'); };
+$('aiClose').onclick = () => $('aiBox').classList.add('hide');
+$('aiSend').onclick = aiSend;
+$('aiIn').addEventListener('keydown', e => { if (e.key === 'Enter') aiSend(); });
 
 /* ====== PWA: install + service worker ====== */
 let deferredInstall = null;
