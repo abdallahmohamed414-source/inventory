@@ -159,11 +159,29 @@ html.light .pbar{background:rgba(15,23,42,.10)}
 html.light .brand{box-shadow:0 6px 20px rgba(15,23,42,.12);border-color:rgba(15,23,42,.08)}
 html.light .pc.ok{color:#14532d;background:rgba(124,184,47,.3)}
 .rule.top{border-color:rgba(245,158,11,.75);box-shadow:0 0 0 1px rgba(245,158,11,.3),var(--gshadow)}
+body{padding-bottom:calc(env(safe-area-inset-bottom) + 76px)}
+.modal{padding-bottom:84px}
+#admGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
+#admGrid button{min-height:86px;flex-direction:column;gap:8px}
+#admGrid .ic{width:28px;height:28px;margin:0;color:var(--brand)}
+#askBox{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;padding:12px}
+#askBox>div{width:100%;max-width:536px;background:var(--card);border:1px solid var(--gline);border-radius:20px;padding:16px;margin-bottom:env(safe-area-inset-bottom)}
+#askTxt{white-space:pre-line;font-size:17px;line-height:1.7;margin:0 0 8px}
+#askBox button{min-height:54px}
+#keepWarn{width:100%;margin:6px 0;background:var(--warn);color:#111}
+/* category screen */
+#pickList .rule{padding:12px 14px}
+.acts{flex:0 0 100%;display:flex;gap:8px;flex-wrap:wrap}
+.acts .remBtn{min-height:40px}
+.acts .more{margin-inline-start:auto;min-width:52px}
+.stick{position:sticky;bottom:0;z-index:5;padding:8px 0 calc(env(safe-area-inset-bottom) + 10px);padding-left:64px;background:linear-gradient(transparent,var(--bg) 35%)}
+.stick button{min-height:54px;font-size:17px}
 </style>
 </head>
 <body>
 <div id="overBox" class="hide" role="alert"><div class="ob-ic"></div><b id="overTitle"></b><span id="overTxt"></span><small>حطّه على جنب لحد المراجعة</small></div>
 <div id="toast" class="toast hide"></div>
+<div id="askBox" class="hide" role="dialog" aria-modal="true" aria-labelledby="askTxt"><div><p id="askTxt"></p><div class="row"><button id="askYes" class="pri"></button><button id="askNo"></button></div></div></div>
 <button id="aiBtn" class="pri hide" aria-label="المساعد" style="position:fixed;left:10px;bottom:calc(env(safe-area-inset-bottom) + 10px);z-index:29;border-radius:50%;width:54px;height:54px;padding:0;font-size:26px">🤖</button>
 <section id="aiBox" class="modal hide" style="z-index:30">
   <h1>🤖 المساعد</h1>
@@ -200,8 +218,9 @@ html.light .pc.ok{color:#14532d;background:rgba(124,184,47,.3)}
   <div class="row hide"><button id="dlyBtn"><i data-ic="package"></i>تقرير جرد الاسكرين اليومي</button></div>
   <p class="note hide" id="dlyStat"></p>
   <p class="note">اختار اللي هتجرده (واحد أو أكتر):</p>
+  <div class="row"><button id="pickAll">الكل</button><button id="pickNone">مسح الكل</button></div>
   <div id="pickList"></div>
-  <div class="row"><button id="pickAll">الكل</button><button id="pickNone">مسح الكل</button><button class="pri" id="pickGo">ابدأ الجرد</button></div>
+  <div class="row stick"><button class="pri" id="pickGo">ابدأ الجرد</button></div>
   <div class="row pushBtns hide"><button class="pushOn">🔔 فعّل الإشعارات</button><button class="pushTry">جرّب إشعار</button></div>
   <div class="row"><button id="pickOut">رجوع</button></div>
 </section>
@@ -213,8 +232,10 @@ html.light .pc.ok{color:#14532d;background:rgba(124,184,47,.3)}
     <span id="syncLbl"></span>
   </div>
   <div class="note"><span id="scopeLbl"></span> · <a href="#" id="chgCat" style="color:#6cc7ec">غيّر</a></div>
-  <div class="chips" style="margin:6px 0 10px"><span class="chip" id="sndBtn"></span></div>
   <div id="progBox" class="progBox"></div>
+
+  <button id="keepWarn" class="hide"></button>
+  <div id="res"><span class="note">وجّه الكاميرا على الباركود</span></div>
 
   <div class="cam">
     <video id="vid" playsinline muted></video>
@@ -231,14 +252,15 @@ html.light .pc.ok{color:#14532d;background:rgba(124,184,47,.3)}
     <button id="torchBtn"><i data-ic="zap"></i>كشاف</button>
   </div>
   <div class="row hide" id="zmRow"><button data-z="1">1×</button><button data-z="2">2×</button><button data-z="3">3×</button></div>
-  <div id="res"><span class="note">وجّه الكاميرا على الباركود</span></div>
 
+  <details class="grp" id="qtyBox"><summary id="qtySum"></summary>
   <div class="note">الكمية للسكان الجاي (ترجع 1 بعد كل سكان)</div>
   <div class="chips" id="qtyChips"></div>
   <div class="row">
     <input id="qtyCustom" type="number" inputmode="numeric" min="1" placeholder="كمية تانية">
     <button id="keepBtn">ثبّت الكمية</button>
   </div>
+  </details>
 
   <details class="grp" id="helpBox"><summary>الباركود مش بيقرا؟</summary>
   <div class="row"><button id="ocrBtn"><i data-ic="hash"></i>اقرأ الرقم المطبوع بالكاميرا (لو الباركود تالف)</button></div>
@@ -250,6 +272,7 @@ html.light .pc.ok{color:#14532d;background:rgba(124,184,47,.3)}
   </div>
   </details>
   <div class="row"><button id="adminBtn">أدمن</button></div>
+  <div class="chips" style="margin:6px 0 10px"><span class="chip" id="sndBtn"></span></div>
 
   <div id="list"></div>
 </section>
@@ -747,18 +770,31 @@ async function loadProgress() {
   renderProgAll();
 }
 function scheduleProg() { clearTimeout(progT); progT = setTimeout(loadProgress, 2500); }
+let pickFresh = false, moreKey = '';   // pickFresh: لسه الموظف ما اختارش بنفسه · moreKey: الكارت المفتوح فيه "⋯"
+const unfinished = r => { const p = progOf(r); return p.total > 0 && p.done < p.total; };
 function renderPickList() {
-  $('pickList').innerHTML = cat.rules.map(r => {
-    const p = progOf(r), fin = p.total > 0 && p.done >= p.total;
-    const nBr = brandCount(r), key = ruleKey(r), own = resMap[key];
+  if (pickFresh) myRules = cat.rules.filter(r => unfinished(r) && (!resMap[ruleKey(r)] || resMap[ruleKey(r)] === emp)).map(ruleKey);
+  const list = cat.rules.map(r => ({ r, p: progOf(r) }));
+  list.forEach(x => { x.fin = x.p.total > 0 && x.p.done >= x.p.total; });
+  list.sort((a, b) => a.fin - b.fin);   // اللي خلص ينزل آخر القايمة
+  $('pickList').innerHTML = list.map(({ r, p, fin }) => {
+    const nBr = brandCount(r), key = ruleKey(r), own = resMap[key], open = moreKey === key;
     return '<div class="rule' + (myRules.indexOf(key) >= 0 ? ' on' : '') + (fin ? ' done' : '') + '" data-k="' + esc(key) + '">' +
       '<span>' + (p.total ? (fin ? '✅ ' : '⏳ ') : '➖ ') + esc(ruleLabelB(r)) + '</span><b>' + p.done + ' / ' + p.total + '</b>' +
       (own ? '<span class="lock">🔒 ' + esc(own) + (own === emp ? ' (أنت)' : '') + '</span>' : '') +
       '<div class="pbar"><i style="width:' + (p.total ? Math.round(p.done * 100 / p.total) : 0) + '%"></i></div>' +
-      '<button class="remBtn" data-res="' + esc(key) + '">' + (own === emp ? 'فك الحجز' : 'احجز') + '</button>' +
-      (nBr > 1 ? '<button class="remBtn" data-br="' + esc(ruleKey(r)) + '">🏷 البراند (' + (brandsOfRule(r).length || 'الكل') + ')</button>' : '') +
-      (p.total ? '<button class="remBtn" data-rem="' + esc(ruleKey(r)) + '">' + (p.left ? 'المتبقي (' + (p.total - p.done) + ' كود · ' + p.left + ' قطعة)' : 'القايمة') + '</button>' : '') + '</div>';
+      '<div class="acts">' +
+      (p.total ? '<button class="remBtn" data-rem="' + esc(key) + '">' + (p.left ? 'المتبقي (' + (p.total - p.done) + ' كود · ' + p.left + ' قطعة)' : 'القايمة') + '</button>' : '') +
+      '<button class="remBtn more" data-more="' + esc(key) + '" aria-label="خيارات تانية" aria-expanded="' + open + '">⋯</button>' +
+      (open ? '<div class="acts"><button class="remBtn" data-res="' + esc(key) + '">' + (own === emp ? 'فك الحجز' : 'احجز') + '</button>' +
+        (nBr > 1 ? '<button class="remBtn" data-br="' + esc(key) + '">🏷 البراند (' + (brandsOfRule(r).length || 'الكل') + ')</button>' : '') + '</div>' : '') +
+      '</div></div>';
   }).join('');
+  renderPickGo();
+}
+function renderPickGo() {
+  const sel = cat.rules.filter(r => myRules.indexOf(ruleKey(r)) >= 0), s = statsOf(allUnits(sel));
+  $('pickGo').textContent = sel.length ? 'ابدأ الجرد (' + sel.length + ' فئة · فاضل ' + (s.total - s.done) + ' كود)' : 'ابدأ الجرد (كل الفئات)';
 }
 function renderProgBox() {
   const s = statsOf(allUnits(selRules())), p = s.total ? Math.round(s.done * 100 / s.total) : 0, left = s.total - s.done;
@@ -840,6 +876,15 @@ const todayStr = () => { const d = new Date(); return d.getFullYear() + '-' + (d
 function myCount() { const c = LS.get('myCnt', null); return c && c.emp === emp && c.d === todayStr() ? c.n : 0; }
 function addCount(n) { if (n) LS.set('myCnt', { emp, d: todayStr(), n: Math.max(0, myCount() + n) }); }
 let announced = null;
+let askDone = null;
+function ask(msg, yes, no) {
+  if (askDone) askDone(false);
+  $('askTxt').textContent = msg; $('askYes').textContent = yes || 'موافق'; $('askNo').textContent = no || 'إلغاء';
+  $('askBox').classList.remove('hide');
+  return new Promise(ok => { askDone = v => { askDone = null; $('askBox').classList.add('hide'); ok(v); }; });
+}
+$('askYes').onclick = () => askDone && askDone(true);
+$('askNo').onclick = () => askDone && askDone(false);
 function toast(m) { const t = $('toast'); t.textContent = m; t.classList.remove('hide'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.add('hide'), 5000); }
 function fanfare() { [[660, 0], [880, 150], [1175, 300]].forEach(a => setTimeout(() => beep(a[0], 170), a[1])); }
 function celebrate(r) {
@@ -1307,8 +1352,12 @@ function renderQty() {
   $('qtyChips').innerHTML = opts.map(n => '<span class="chip' + (qty === n ? ' on' : '') + '" data-q="' + n + '">' + n + '</span>').join('');
   $('keepBtn').classList.toggle('on', keepQty);
   $('keepBtn').textContent = keepQty ? 'الكمية مثبتة' : 'ثبّت الكمية';
+  $('qtySum').textContent = 'الكمية: ' + qty + (keepQty ? ' (مثبتة)' : '');
+  $('keepWarn').classList.toggle('hide', !(keepQty && qty > 1));
+  $('keepWarn').textContent = '⚠ كل سكان = ' + qty + ' · دوس هنا عشان ترجع 1';
 }
-$('qtyChips').addEventListener('click', e => { const q = e.target.dataset.q; if (q) { qty = Number(q); renderQty(); } });
+$('qtyChips').addEventListener('click', e => { const q = e.target.dataset.q; if (q) { qty = Number(q); $('qtyCustom').value = ''; renderQty(); } });
+$('keepWarn').onclick = () => { qty = 1; keepQty = false; $('qtyCustom').value = ''; renderQty(); };
 $('qtyCustom').addEventListener('input', e => { const n = Math.floor(Number(e.target.value)); if (n >= 1) { qty = n; renderQty(); } });
 $('keepBtn').onclick = () => { keepQty = !keepQty; renderQty(); };
 $('camBtn').onclick = () => camOn ? stopCam() : startCam();
@@ -1333,6 +1382,7 @@ function enter() {
     $('loginMsg').textContent = '';
     $('login').classList.add('hide');
     $('empLbl').textContent = emp + (branchName ? ' · ' + branchName : '');
+    pickFresh = true; moreKey = '';
     showPick();
     loadProgress();
     flush();
@@ -1358,7 +1408,7 @@ function showPick() {
   $('pickNote').textContent = 'آخر استوك: ' + (cat.stockAt || 'غير معروف') + (cat.stockBy ? ' · رفعه: ' + cat.stockBy : '') + stockWarn();
   if (!cat.rules.length) {
     $('pickList').innerHTML = '<p class="note">مفيش جرد متحدد لليوم ده. ادخل الأدمن وحدد الجدول الأسبوعي الأول.</p>';
-    $('pickGo').disabled = true;
+    $('pickGo').disabled = true; $('pickGo').textContent = 'ابدأ الجرد';
     return;
   }
   $('pickGo').disabled = false;
@@ -1370,7 +1420,7 @@ function showPick() {
 /* ====== مهامك النهارده ====== */
 function renderTasks() {
   if (!isValidCat(cat)) return;
-  const st = statsOf(allUnits(selRules())), rc = Object.keys(rcMap).length;
+  const st = statsOf(allUnits(cat.rules)), rc = Object.keys(rcMap).length;
   const list = [{ k: 'stock', t: 'ارفع استوك النهارده', ok: String(cat.stockAt || '').slice(0, 10) === localDay() }];
   if (dlyStat && dlyStat.on) list.push({ k: 'daily', t: 'تقرير جرد الاسكرين', ok: !!dlyStat.conf });
   list.push({ k: 'count', t: 'الجرد' + (st.total ? ' (' + st.done + ' من ' + st.total + ' كود)' : '') + (rc ? ' · ' + rc + ' إعادة جرد' : ''), ok: st.total > 0 && st.done >= st.total && !rc });
@@ -1410,14 +1460,16 @@ async function setRes(k, release) {
     if (!r.ok) throw new Error(r.error);
   } catch (e) {
     if (prev) resMap[k] = prev; else delete resMap[k];
-    renderPickList(); alert('فشل الحجز: ' + e.message);
+    renderPickList(); toast('فشل الحجز: ' + e.message);
   }
 }
-$('pickList').addEventListener('click', e => {
+$('pickList').addEventListener('click', async e => {
+  const mo = e.target.closest('[data-more]');
+  if (mo) { moreKey = moreKey === mo.dataset.more ? '' : mo.dataset.more; renderPickList(); return; }
   const rs = e.target.closest('[data-res]');
   if (rs) {
     const k = rs.dataset.res, o = resMap[k];
-    if (o && o !== emp && !confirm('التصنيف ده محجوز للموظف ' + o + '. تاخده منه؟')) return;
+    if (o && o !== emp && !await ask('التصنيف ده محجوز للموظف ' + o + '. تاخده منه؟')) return;
     setRes(k, o === emp); return;
   }
   const bb = e.target.closest('[data-br]');
@@ -1426,16 +1478,19 @@ $('pickList').addEventListener('click', e => {
   if (rb) { openRem([rb.dataset.rem]); return; }
   const el = e.target.closest('.rule'); if (!el) return;
   const k = el.dataset.k, i = myRules.indexOf(k);
+  pickFresh = false;
   if (i >= 0) myRules.splice(i, 1); else myRules.push(k);
   el.classList.toggle('on');
+  renderPickGo();
 });
-$('pickAll').onclick = () => { if (isValidCat(cat)) { myRules = cat.rules.map(ruleKey); myBrands = {}; LS.set('myBrands', myBrands); showPick(); } };
-$('pickNone').onclick = () => { if (isValidCat(cat)) { myRules = []; myBrands = {}; LS.set('myRules', myRules); LS.set('myBrands', myBrands); showPick(); } };   // clear the selection (starting with nothing selected still means all, as before)
+$('pickAll').onclick = () => { if (isValidCat(cat)) { pickFresh = false; myRules = cat.rules.map(ruleKey); myBrands = {}; LS.set('myBrands', myBrands); showPick(); } };
+$('pickNone').onclick = () => { if (isValidCat(cat)) { pickFresh = false; myRules = []; myBrands = {}; LS.set('myRules', myRules); LS.set('myBrands', myBrands); showPick(); } };   // clear the selection (starting with nothing selected still means all, as before)
 $('pickGo').onclick = async () => {
   if (!isValidCat(cat) || !(await canStep('count'))) return;
+  pickFresh = false;
   if (!myRules.length) myRules = cat.rules.map(ruleKey);
   const taken = cat.rules.filter(r => myRules.indexOf(ruleKey(r)) >= 0 && resMap[ruleKey(r)] && resMap[ruleKey(r)] !== emp);
-  if (taken.length && !confirm('محجوز لموظفين تانيين:\n' + taken.map(r => ruleLabelB(r) + ' ← ' + resMap[ruleKey(r)]).join('\n') + '\nتكمل برضو؟')) return;
+  if (taken.length && !await ask('محجوز لموظفين تانيين:\n' + taken.map(r => ruleLabelB(r) + ' ← ' + resMap[ruleKey(r)]).join('\n') + '\nتكمل برضو؟')) return;
   LS.set('myRules', myRules); LS.set('myBrands', myBrands);
   $('pick').classList.add('hide'); $('main').classList.remove('hide');
   announced = null;
@@ -1521,1345 +1576,4 @@ async function areaLogin() {
 }
 function applyScope() {
   const sup = adminScope === 'super', o = branchesList.map(b => '<option value="' + esc(b.c) + '">' + esc(b.n) + '</option>').join('');
-  $('superBox').classList.toggle('hide', !sup); $('eBr').classList.toggle('hide', !sup);
-  $('eBr').innerHTML = o; $('bPinBr').innerHTML = o; $('eBr').value = adminBranch;
-  ['supervisor', 'manager'].forEach(v => { const op = $('eRole').querySelector('option[value=' + v + ']'); op.hidden = !sup; op.disabled = !sup; });
-  syncBr();
-}
-function closeAdmin() {
-  const was = adminPin; adminPin = ''; adminScope = ''; $('perfOut').innerHTML = ''; $('admin').classList.add('hide');
-  if (was && token && counting() && isValidCat(cat)) loadCatalog().then(() => { renderProgAll(); loadProgress(); });
-}
-$('adminBtn').onclick = openAdmin; $('adminBtn0').onclick = openAdmin; $('mgrAdm').onclick = openAdmin;
-$('admClose').onclick = closeAdmin; $('admClose0').onclick = closeAdmin;
-
-async function adm(body, ok) {
-  $('admMsg').textContent = 'جاري التنفيذ...';
-  try {
-    const r = await apiPost(Object.assign({ pin: adminPin, branch: adminBranch }, body));
-    if (!r.ok) throw new Error(r.error);
-    $('admMsg').textContent = ok(r); return r;
-  } catch (e) { $('admMsg').textContent = 'فشل: ' + e.message; }
-}
-
-function renderAdmin() {
-  if (!isValidCat(cat)) {
-    $('admMsg').textContent = 'تعذر تحميل بيانات الكتالوج. اتأكد من النت ورابط السيرفر.';
-    return;
-  }
-  const isFull = cat.mode === 'full';
-  $('modeNote').textContent = isFull ? 'الجرد الشامل شغال: كل أصناف الفرع في النطاق، والموظفين بيقسموها حسب الـ Inventory Class. الجدول الأسبوعي متوقف مؤقتًا ومحفوظ زي ما هو.' : 'الوضع الحالي: جرد أسبوعي حسب الجدول. الجرد الشامل بيحط كل الفرع في نطاق واحد ويتقفل في سطر منفصل في History.';
-  $('fullStart').classList.toggle('hide', isFull); $('fullEnd').classList.toggle('hide', !isFull); $('fullCancel').classList.toggle('hide', !isFull);
-  $('stockAt').textContent = 'آخر استيراد استوك: ' + (cat.stockAt || 'لسه محصلش');
-  const cnt = {}; cat.items.forEach(it => { if (it.y) cnt[it.y] = (cnt[it.y] || 0) + 1; });
-  $('dayChips').innerHTML = ADM_DAYS.map(d => '<span class="chip' + (d === selDay ? ' on' : '') + '" data-d="' + d + '">' + DAY_AR[d] + ' (' + (cnt[d] || 0) + ')</span>').join('');
-  renderRules();
-  $('selIc').innerHTML = '<option value="*">كل الـ Inventory Classes</option>' + cat.ics.map(x => '<option value="' + esc(x.id) + '">' + esc(icName(x.id)) + ' (' + x.count + ')</option>').join('');
-  $('selIc').disabled = !cat.ics.length;
-  $('selC8').innerHTML = '<option value="*">كل الأصناف (Class 8)</option>' + cat.classes.map(c => '<option value="' + esc(c.name) + '">' + esc(catLabel(c.name)) + ' (' + c.count + ')</option>').join('');
-  $('selRepDay').innerHTML = '<option value="">اليوم الحالي</option><option value="Week">الأسبوع كله</option>' + ADM_DAYS.map(d => '<option value="' + d + '">' + DAY_AR[d] + '</option>').join('');
-  $('selDay').innerHTML = '<option value="">تلقائي (النهارده)</option>' + DAYS.map(d => '<option value="' + d + '">' + DAY_AR[d] + '</option>').join('');
-}
-
-function renderRules() {
-  const rows = sched.map((r, i) => ({ r, i })).filter(x => x.r.day === selDay);
-  $('rules').innerHTML = rows.length
-    ? rows.map(x => '<div class="rule"><span>' + esc(ruleLabel(x.r)) + '</span><button class="danger" data-i="' + x.i + '" style="flex:0 0 auto">حذف</button></div>').join('')
-    : '<p class="note">مفيش حاجة متحددة ليوم ' + DAY_AR[selDay] + '.</p>';
-}
-
-$('dayChips').addEventListener('click', e => { const d = e.target.dataset.d; if (d) { selDay = d; renderAdmin(); } });
-$('rules').addEventListener('click', e => { const i = e.target.dataset.i; if (i !== undefined) { sched.splice(Number(i), 1); renderRules(); } });
-
-$('addRule').onclick = () => {
-  const r = { day: selDay, ic: $('selIc').value, c8: $('selC8').value, kw: $('selKw').value.trim() || '*' };
-  if (!sched.some(x => x.day === r.day && x.ic === r.ic && x.c8 === r.c8 && (x.kw || '*') === r.kw)) sched.push(r);
-  $('selKw').value = '';
-  renderRules();
-};
-
-$('saveSched').onclick = async () => {
-  const r = await adm({ action: 'setSchedule', rows: sched }, () => 'الجدول اتحفظ ✓');
-  if (r) { await loadCatalog(); if (isValidCat(cat)) { sched = (cat.schedule || []).slice(); renderAdmin(); } }
-};
-
-$('pinOk').onclick = async () => {
-  if ($('admBranch').value === 'AREA') { areaLogin(); return; }
-  adminPin = $('pin').value; adminBranch = $('admBranch').value || '';
-  $('admMsg').textContent = 'جاري التحقق...';
-  try {
-    const r = await apiPost({ action: 'refresh', pin: adminPin, branch: adminBranch });
-    if (!r.ok) throw new Error(r.error);
-    adminScope = r.scope || '';
-    await loadCatalog();
-    if (!isValidCat(cat)) throw new Error('فشل تحميل البيانات من الشيت');
-    $('pinBox').classList.add('hide'); $('admBox').classList.remove('hide'); $('admMsg').textContent = '';
-    sched = (cat.schedule || []).slice(); renderAdmin(); applyScope(); loadEmps(); loadDailyCfg(); $('lkRow').classList.toggle('hide', adminScope !== 'super'); if (adminScope !== 'super') $('lkOut').classList.add('hide'); if (adminScope === 'super') { loadCtl(); }
-  } catch (e) { $('admMsg').textContent = 'PIN غلط أو مفيش اتصال: ' + e.message; }
-};
-
-function sendFile(inputId, action, okMsg) {
-  const f = $(inputId).files[0];
-  if (!f) { $('admMsg').textContent = 'اختار الملف الأول'; return; }
-  $('admMsg').textContent = 'جاري الرفع... (ممكن ياخد نص دقيقة)';
-  const fr = new FileReader();
-  fr.onload = async () => {
-    const r = await adm({ action, name: f.name, b64: String(fr.result).split(',')[1] }, x => okMsg(x.summary));
-    if (r) {
-      await loadCatalog();
-      if (isValidCat(cat)) { sched = (cat.schedule || []).slice(); renderAdmin(); }
-    }
-  };
-  fr.readAsDataURL(f);
-}
-
-$('upBtn').onclick = () => sendFile('file', 'import', s => 'تم ✓ ' + s.items + ' صنف، منهم ' + s.serialItems + ' بسيريال، ' + s.categories + ' كاتيجوري' + (s.supplies ? ' · ' + s.supplies + ' كود IT مستبعد من الجرد' : ''));
-$('dayBtn').onclick = async () => { if (await adm({ action: 'setDay', day: $('selDay').value }, () => 'اتحفظ ✓ (بيسري على السكان الجاي)')) loadCatalog(); };
-$('refBtn').onclick = () => adm({ action: 'refresh' }, () => 'المقارنة اتحدثت ✓');
-$('dcBtn').onclick = () => {
-  if (confirm('هتحفظ تقرير جرد اليوم (العجز والزيادة والموظفين). متأكد؟'))
-    adm({ action: 'closeDay' }, r => 'اتحفظ تقرير ' + DAY_AR[r.summary.day] + ' ✓ تمام ' + r.summary.match + '، عجز ' + r.summary.missing + '، زيادة ' + r.summary.over);
-};
-$('wkBtn').onclick = async () => {
-  if (!confirm('هتحفظ مقارنة وسكانات الأسبوع في History وتفضّي تاب Scans للأسبوع الجديد. متأكد؟')) return;
-  const r = await adm({ action: 'closeWeek', clear: true }, x => 'اتحفظ أسبوع ' + x.summary.week + ' ✓ (تمام ' + x.summary.match + '، ناقص ' + x.summary.missing + '، زيادة ' + x.summary.over + ')' + (x.summary.backup ? ' · ' + x.summary.backup : ''));
-  if (r) { seenSerials = {}; LS.set('seenSerials', {}); recent = []; renderList(); }
-};
-async function setFullMode(mode, closeFirst, msg) {
-  const r = await adm({ action: 'setMode', mode, closeFirst }, () => msg);
-  if (r) { if (closeFirst) { seenSerials = {}; LS.set('seenSerials', {}); recent = []; renderList(); } await loadCatalog(); if (isValidCat(cat)) renderAdmin(); }
-}
-$('fullStart').onclick = () => {
-  if (!confirm('هتبدأ جرد شامل لكل الفرع. متأكد؟')) return;
-  const closeFirst = confirm('تحفظ الأسبوع الحالي في History وتفضّي السكانات قبل البدء؟ (موافق = نعم، وده الأنسب. إلغاء = كمّل على السكانات الحالية)');
-  setFullMode('full', closeFirst, 'الجرد الشامل بدأ ✓');
-};
-$('fullCancel').onclick = () => { if (confirm('هترجع للجدول الأسبوعي من غير ما تحفظ الجرد الشامل، والسكانات هتفضل في الشيت. متأكد؟')) setFullMode('', false, 'رجعنا للجرد الأسبوعي ✓'); };
-$('fullEnd').onclick = async () => {
-  if (!confirm('هتحفظ نتيجة الجرد الشامل في History وتفضّي السكانات وترجع للجرد الأسبوعي. متأكد؟')) return;
-  const r = await adm({ action: 'closeWeek', clear: true }, x => 'اتحفظ ' + x.summary.week + ' ✓ (تمام ' + x.summary.match + '، ناقص ' + x.summary.missing + '، زيادة ' + x.summary.over + ')' + (x.summary.backup ? ' · ' + x.summary.backup : ''));
-  if (r) { seenSerials = {}; LS.set('seenSerials', {}); recent = []; renderList(); await loadCatalog(); if (isValidCat(cat)) renderAdmin(); }
-};
-$('clrBtn').onclick = async () => {
-  if (!confirm('هتمسح كل السكانات من الشيت. متأكد؟')) return;
-  const r = await adm({ action: 'clearScans' }, () => 'اتمسحت ✓');
-  if (r) { seenSerials = {}; LS.set('seenSerials', {}); recent = []; renderList(); }
-};
-
-/* ====== search by name (damaged barcode) ====== */
-let srSel = null, srQty = 1, srT = null, srIdx = null, srFor = null, srWasCam = false;
-function normQ(s) { return String(s || '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).toUpperCase().trim(); }
-function srBuild() {
-  if (srFor !== cat) { srIdx = cat.items.map(it => ({ it, h: (it.d + ' ' + it.i + ' ' + it.s.join(' ')).toUpperCase() })); srFor = cat; }
-}
-function scanAs(type, value, q) { const m = mode; mode = type; try { handleScan(value, q); } finally { mode = m; } }
-function itemBadge(it) {
-  if (!it.y) return ['خارج الجرد', 'warn'];
-  if (!inRules(cat.rules, it)) return ['مش جرد النهارده', 'warn'];
-  if (!mineOk(it)) return ['تصنيف/براند تاني', 'warn'];
-  return ['', ''];
-}
-function itemProg(it) {
-  const id = it.i.toUpperCase();
-  if (it.s.length) { let d = 0; it.s.forEach(s => { if (isDone(id + '|' + s.toUpperCase())) d++; }); return { txt: d + '/' + it.s.length, ok: d >= it.s.length }; }
-  return isDone(id + '|') ? { txt: '✅ اتعد', ok: true } : { txt: it.o !== undefined ? 'اتعد ' + (qtyNow[id] || 0) + ' من ' + it.o : '', ok: false };
-}
-function srTokens() { return normQ($('srQ').value).split(/\s+/).filter(Boolean); }
-function openSearch() {
-  if (!isValidCat(cat)) return;
-  linkMode = null; srWasCam = camOn; stopCam();
-  srSel = null; $('srMsg').textContent = ''; $('srch').classList.remove('hide');
-  renderSr(); setTimeout(() => $('srQ').focus(), 50);
-}
-function closeSearch() { $('srch').classList.add('hide'); if (srWasCam) startCam(); }
-function renderSr() {
-  if (!isValidCat(cat)) return;
-  const body = $('srBody');
-  if (srSel) {
-    const it = srSel, b = itemBadge(it), p = itemProg(it);
-    let h = '<div class="row"><button data-sr="back">← رجوع للنتائج</button></div>' +
-      '<div class="it ' + (p.ok ? '' : 'warn') + '"><div class="v">' + esc(it.d) + '</div><div class="m">' + esc(it.i) + ' · ' + esc(catLabel(it.c)) + (b[0] ? '<span class="tag warn">' + b[0] + '</span>' : '') + '</div><div class="m">' + p.txt + '</div></div>';
-    if (it.s.length) {
-      h += '<input id="srSerQ" type="text" autocomplete="off" placeholder="فلتر السيريال (آخر أرقام)"><div id="srSerList"></div>';
-      body.innerHTML = h; renderSerList();
-    } else {
-      h += '<div class="note">الكمية:</div><div class="chips" id="srChips">' + [1, 2, 3, 5, 10].map(n => '<span class="chip' + (srQty === n ? ' on' : '') + '" data-sq="' + n + '">' + n + '</span>').join('') + '</div>' +
-        '<div class="row"><input id="srQty" type="number" inputmode="numeric" min="1" placeholder="كمية تانية"><button class="pri" data-sr="add">سجّل</button></div>';
-      body.innerHTML = h;
-    }
-    return;
-  }
-  const toks = srTokens();
-  if (toks.join('').length < 2) { body.innerHTML = '<p class="note">اكتب حرفين على الأقل.</p>'; return; }
-  srBuild();
-  const res = [];
-  for (let i = 0; i < srIdx.length && res.length < 40; i++) { const e = srIdx[i]; if (toks.every(t => e.h.indexOf(t) >= 0)) res.push(e.it); }
-  if (!res.length) { body.innerHTML = '<p class="note">مفيش نتايج.</p>'; return; }
-  body.innerHTML = res.map(it => {
-    const b = itemBadge(it), p = itemProg(it);
-    const ms = it.s.length ? it.s.filter(s => toks.some(t => s.toUpperCase().indexOf(t) >= 0)).slice(0, 2) : [];
-    return '<div class="it ' + (p.ok ? '' : 'warn') + '" data-id="' + esc(it.i) + '"><div class="v">' + esc(it.d) + '</div><div class="m">' + esc(it.i) + (b[0] ? '<span class="tag warn">' + b[0] + '</span>' : '') + (p.ok ? '<span class="tag ok">' + p.txt + '</span>' : '') + '</div>' +
-      '<div class="m">' + (p.ok ? '' : p.txt) + (ms.length ? ' · سيريال: ' + ms.map(esc).join(' , ') : '') + '</div></div>';
-  }).join('') + (res.length >= 40 ? '<p class="note">ظاهر أول 40 نتيجة، زوّد كلمات البحث.</p>' : '');
-}
-function srSerials() {
-  const t = normQ($('srSerQ') ? $('srSerQ').value : '').split(/\s+/).filter(Boolean);
-  return srSel.s.filter(s => t.every(x => s.toUpperCase().indexOf(x) >= 0));
-}
-function renderSerList() {
-  const l = srSerials(), id = srSel.i.toUpperCase(), MAX = 100;
-  $('srSerList').innerHTML = l.length
-    ? l.slice(0, MAX).map(s => { const d = isDone(id + '|' + s.toUpperCase()); return '<div class="it ' + (d ? 'dim' : 'warn') + '" data-ser="' + esc(s) + '"><div class="v">' + esc(s) + '</div><div class="m">' + (d ? '✅ اتعد' : 'اضغط للعد') + '</div></div>'; }).join('') +
-      (l.length > MAX ? '<p class="note">ظاهر أول ' + MAX + ' من ' + l.length + '، اكتب آخر أرقام السيريال.</p>' : '')
-    : '<p class="note">مفيش سيريال بالشكل ده.</p>';
-}
-function srAfter() {
-  const r = recent[0];
-  if (r) { $('srMsg').textContent = (r.desc ? r.desc.slice(0, 40) + ' × ' : '') + r.qty + ' · ' + STATUS[r.status][0]; $('srMsg').style.color = r.kind === 'bad' ? '#f87171' : r.kind === 'warn' ? '#fbbf24' : '#4ade80'; }
-}
-$('srBtn').onclick = openSearch;
-$('srClose').onclick = closeSearch;
-$('srQ').addEventListener('input', () => { clearTimeout(srT); srT = setTimeout(() => { srSel = null; renderSr(); }, 150); });
-$('srBody').addEventListener('click', e => {
-  const t = e.target;
-  const sq = t.closest('[data-sq]'); if (sq) { srQty = Number(sq.dataset.sq); const c = $('srQty'); if (c) c.value = ''; $('srChips').querySelectorAll('.chip').forEach(x => x.classList.toggle('on', x === sq)); return; }
-  const a = t.closest('[data-sr]');
-  if (a) {
-    if (a.dataset.sr === 'back') { srSel = null; renderSr(); }
-    else if (a.dataset.sr === 'add' && srSel) {
-      const c = Math.floor(Number($('srQty').value)), q = c >= 1 ? c : srQty;
-      scanAs('code', srSel.i, q); srAfter(); srQty = 1; srSel = null; renderSr();
-    }
-    return;
-  }
-  const ser = t.closest('[data-ser]');
-  if (ser && srSel) { scanAs('serial', ser.dataset.ser, 1); srAfter(); renderSerList(); return; }
-  const row = t.closest('[data-id]');
-  if (row) { const it = cat.byId[row.dataset.id.toUpperCase()]; if (it) { srSel = it; srQty = 1; renderSr(); } }
-});
-$('srBody').addEventListener('input', e => { if (e.target.id === 'srSerQ') renderSerList(); });
-$('srBody').addEventListener('keydown', e => {
-  if (e.key === 'Enter' && e.target.id === 'srSerQ' && srSel) {
-    const l = srSerials(), id = srSel.i.toUpperCase();
-    if (l.length === 1 && !isDone(id + '|' + l[0].toUpperCase())) { scanAs('serial', l[0], 1); srAfter(); $('srSerQ').value = ''; renderSerList(); }
-  }
-});
-
-/* ====== OCR: read the printed number under a damaged barcode ====== */
-let ocrWorker = null, ocrBusy = false, tessLoad = null;
-function loadTess() {
-  if (window.Tesseract) return Promise.resolve();
-  if (tessLoad) return tessLoad;
-  tessLoad = new Promise((ok, no) => {
-    const s = document.createElement('script');
-    s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
-    s.onload = ok; s.onerror = () => { tessLoad = null; no(new Error('load')); };
-    document.head.appendChild(s);
-  });
-  return tessLoad;
-}
-function frameCanvas() {
-  const v = $('vid'), vw = v.videoWidth, vh = v.videoHeight;
-  if (!vw || !vh) return null;
-  const ca = 4 / 3, va = vw / vh;
-  let sx = 0, sy = 0, sw = vw, sh = vh;
-  if (va > ca) { sw = vh * ca; sx = (vw - sw) / 2; } else { sh = vw / ca; sy = (vh - sh) / 2; }
-  const x = sx + sw * 0.08, y = sy + sh * 0.25, w = sw * 0.84, hh = sh * 0.5;
-  const sc = Math.max(1, 1400 / w), c = document.createElement('canvas');
-  c.width = Math.round(w * sc); c.height = Math.round(hh * sc);
-  const g = c.getContext('2d');
-  try { g.filter = 'grayscale(1) contrast(1.7)'; } catch (e) {}
-  g.drawImage(v, x, y, w, hh, 0, 0, c.width, c.height);
-  return c;
-}
-function ocrCandidates(text) {
-  const out = [], seen = {};
-  const add = t => { t = t.replace(/[^A-Z0-9\-\/]/g, ''); if (t.length >= 5 && !seen[t]) { seen[t] = 1; out.push(t); } };
-  String(text || '').toUpperCase().split(/\n+/).forEach(line => {
-    add(line.replace(/\s+/g, ''));
-    line.split(/\s+/).forEach(add);
-  });
-  const extra = [];
-  out.forEach(t => { const n = t.replace(/O/g, '0').replace(/[IL]/g, '1').replace(/S/g, '5').replace(/B/g, '8'); if (n !== t && /^[0-9\-\/]+$/.test(n) && !seen[n]) { seen[n] = 1; extra.push(n); } });
-  return out.concat(extra).sort((a, b) => b.length - a.length);
-}
-async function readPrinted() {
-  if (ocrBusy || !isValidCat(cat)) return;
-  if (!camOn) { $('res').innerHTML = '<span class="note">شغّل الكاميرا الأول ووجّهها على الرقم المطبوع جوه الإطار.</span>'; return; }
-  const cv = frameCanvas();
-  if (!cv) { $('res').innerHTML = '<span class="note">الكاميرا لسه مجهزتش، جرّب تاني.</span>'; return; }
-  ocrBusy = true; $('ocrBtn').disabled = true;
-  try {
-    $('res').innerHTML = '<span class="note">جاري قراءة الرقم... (أول مرة بيحمّل أداة القراءة ومحتاج نت)</span>';
-    await loadTess();
-    if (!ocrWorker) {
-      ocrWorker = await Tesseract.createWorker('eng');
-      await ocrWorker.setParameters({ tessedit_char_whitelist: '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ-/', tessedit_pageseg_mode: '6' });
-    }
-    const r = await ocrWorker.recognize(cv);
-    const cands = ocrCandidates(r.data && r.data.text);
-    if (!cands.length) { feedback('warn'); $('res').innerHTML = '<span class="note">مقدرتش أقرا رقم. قرّب الكاميرا من الرقم وخليه جوه الإطار، أو استخدم البحث.</span>'; return; }
-    const hit = cands.find(t => resolve(mode, t).item);
-    if (hit) { handleScan(hit); return; }
-    feedback('warn');
-    $('res').innerHTML = '<b>' + esc(cands[0]) + '</b><small>اتقرا لكن مش مطابق لأي صنف. هفتحلك البحث بيه.</small>';
-    openSearch(); $('srQ').value = cands[0]; renderSr();
-  } catch (e) {
-    $('res').innerHTML = '<span class="note">القراءة فشلت: اتأكد من النت وجرّب تاني، أو استخدم البحث.</span>';
-  } finally { ocrBusy = false; $('ocrBtn').disabled = false; }
-}
-$('ocrBtn').onclick = readPrinted;
-
-/* ====== brand picker inside a category ====== */
-let brKey = null;
-function brandCount(r) { const s = {}; unitsFull(r).forEach(x => { s[brandOf(x.it)] = 1; }); return Object.keys(s).length; }
-function brandStats(r) {
-  const m = {};
-  codesOf(unitsFull(r)).forEach(c => { const b = brandOf(c.it); const o = m[b] = m[b] || { b, t: 0, d: 0 }; o.t++; if (c.ok) o.d++; });
-  return Object.keys(m).map(k => m[k]).sort((a, b) => (b.t - b.d) - (a.t - a.d) || a.b.localeCompare(b.b));
-}
-function renderBrands() {
-  const r = cat.rules.find(x => ruleKey(x) === brKey); if (!r) return;
-  const q = $('brSearch').value.trim().toUpperCase(), sel = brandsOfRule(r);
-  $('brTitle').textContent = '🏷 ' + ruleLabel(r);
-  $('brList').innerHTML = brandStats(r).filter(x => !q || x.b.toUpperCase().indexOf(q) >= 0).map(x => {
-    const fin = x.d >= x.t;
-    return '<div class="rule' + (sel.indexOf(x.b) >= 0 ? ' on' : '') + (fin ? ' done' : '') + '" data-b="' + esc(x.b) + '"><span>' + (fin ? '✅ ' : '') + esc(x.b) + '</span><b>' + x.d + ' / ' + x.t + '</b>' +
-      '<div class="pbar"><i style="width:' + Math.round(x.d * 100 / x.t) + '%"></i></div></div>';
-  }).join('') || '<p class="note">مفيش نتايج.</p>';
-}
-function openBrands(k) { brKey = k; $('brSearch').value = ''; $('brSel').classList.remove('hide'); renderBrands(); }
-function closeBrands() {
-  $('brSel').classList.add('hide');
-  if (brKey && myBrands[brKey] && myBrands[brKey].length && myRules.indexOf(brKey) < 0) myRules.push(brKey);
-  LS.set('myBrands', myBrands); LS.set('myRules', myRules); renderPickList();
-}
-$('brList').addEventListener('click', e => {
-  const el = e.target.closest('[data-b]'); if (!el || !brKey) return;
-  const a = (myBrands[brKey] || []).slice(), b = el.dataset.b, i = a.indexOf(b);
-  if (i >= 0) a.splice(i, 1); else a.push(b);
-  if (a.length) myBrands[brKey] = a; else delete myBrands[brKey];
-  renderBrands();
-});
-$('brSearch').addEventListener('input', renderBrands);
-$('brAll').onclick = () => { if (brKey) { delete myBrands[brKey]; renderBrands(); } };
-$('brDone').onclick = closeBrands;
-
-/* ====== admin report ====== */
-let lastRep = null;
-const pct = (a, b) => b ? Math.round(a * 100 / b) : 0;
-const cut = (s, n) => { s = String(s || ''); return s.length > n ? s.slice(0, n - 1) + '…' : s; };
-function repDayName(R) { return DAY_AR[R.day] || R.day; }
-function missLine(x) {
-  const d = x.sys - x.act;
-  return cut(x.d, 45) + ' · ' + x.i + (x.s ? ' · ' + x.s : '') + (x.sys > 1 || x.act > 0 ? ' · مطلوب ' + x.sys + ' اتعد ' + x.act : ' · لم يُجرد');
-}
-function repText(R, full) {
-  const T = R.totals, L = [];
-  L.push('📊 تقرير جرد Dream 2000 - ' + (R.branchName || ''));
-  L.push('اليوم: ' + repDayName(R) + ' | آخر استوك: ' + (R.stockAt || '—'));
-  L.push('التقدم: ' + T.done + '/' + T.units + ' (' + pct(T.done, T.units) + '%)');
-  if (R.day === 'Week' && R.days.length) L.push('حسب اليوم: ' + R.days.map(d => (DAY_AR[d.d] || d.d) + ' ' + d.done + '/' + d.total).join(' | '));
-  L.push('✅ مطابق: ' + T.match + ' | ❌ عجز: ' + T.short + ' (' + T.shortQty + ' قطعة، منها ' + T.uncounted + ' لم يُجرد) | ⚠️ زيادة: ' + T.over + ' (' + T.overQty + ' قطعة)');
-  if (R.held && R.held.n) L.push('🟠 زيادة محجوزة للمراجعة (ما اتعدتش): ' + R.held.q + ' قطعة في ' + R.held.n + ' سكان (' + R.held.items + ' صنف)');
-  L.push('');
-  L.push('— حسب التصنيف —');
-  R.groups.forEach(g => {
-    L.push('• ' + g.name + ': ' + g.done + '/' + g.units + ' (' + pct(g.done, g.units) + '%)' + (g.shortQty ? ' | ناقص ' + g.shortQty : '') + (g.overQty ? ' | زيادة ' + g.overQty : ''));
-    if (full) {
-      g.miss.slice(0, 10).forEach(x => L.push('   - ' + missLine(x)));
-      if (g.miss.length > 10 || g.missMore) L.push('   ... و ' + (g.short - 10) + ' صنف تاني');
-    }
-  });
-  if (full && R.groups.some(g => g.overs.length)) {
-    L.push(''); L.push('— الزيادات —');
-    R.groups.forEach(g => g.overs.slice(0, 5).forEach(x => L.push('• ' + cut(x.d, 45) + ' · ' + x.i + ' · مطلوب ' + x.sys + ' اتعد ' + x.act)));
-  }
-  if (R.notInSystem.length) {
-    L.push(''); L.push('— اتسكن وهو مش في السيستم (' + R.notInSystem.length + ') —');
-    R.notInSystem.slice(0, full ? 20 : 5).forEach(x => L.push('• ' + x.v + ' × ' + x.q));
-  }
-  if (R.emps.length) { L.push(''); L.push('👥 الموظفين: ' + R.emps.map(x => x.e + ' (' + x.q + ')').join('، ')); }
-  L.push('آخر تحديث: ' + R.at);
-  return L.join('\n');
-}
-function renderRep() {
-  const R = lastRep, T = R.totals;
-  $('repTitle').textContent = 'تقرير جرد ' + repDayName(R) + (R.branchName ? ' · ' + R.branchName : '');
-  $('repNote').textContent = 'آخر استوك: ' + (R.stockAt || '—') + ' · تحديث: ' + R.at;
-  let h = '<div class="kpi">' +
-    '<div><b>' + pct(T.done, T.units) + '%</b><span>' + T.done + ' / ' + T.units + ' اتعد</span></div>' +
-    '<div class="g"><b>' + T.match + '</b><span>مطابق</span></div>' +
-    '<div class="r" data-px="short" style="cursor:pointer"><b>' + T.shortQty + '</b><span>ناقص (' + T.uncounted + ' لم يُجرد)</span></div>' +
-    '<div class="w" data-px="over" style="cursor:pointer"><b>' + T.overQty + '</b><span>زيادة (' + T.over + ' صنف)</span></div>' +
-    '<div class="w" data-px="held" style="cursor:pointer"><b>' + (R.held ? R.held.q : 0) + '</b><span>زائد محجوز للمراجعة (' + (R.held ? R.held.n : 0) + ' سكان)</span></div>' +
-    '<div data-px="nis" style="cursor:pointer"><b>' + R.notInSystem.length + '</b><span>مش في السيستم</span></div>' +
-    '<div><b>' + R.emps.length + '</b><span>موظف</span></div></div>';
-  if (R.days.length) h += '<div class="sub">التقدم حسب اليوم (الأسبوع كله)</div><div>' + R.days.map(d => '<span class="pc' + (d.total && d.done >= d.total ? ' ok' : '') + '">' + (DAY_AR[d.d] || d.d) + ' ' + d.done + '/' + d.total + '</span>').join('') + '</div>';
-  h += '<p class="note">دوس على مربع الناقص أو الزيادة أو المحجوز أو مش في السيستم عشان تعالجه.</p><div class="sub">حسب التصنيف</div>';
-  h += R.groups.length ? R.groups.map(g =>
-    '<details class="grp"><summary>' + esc(g.name) + ' · ' + g.done + '/' + g.units + ' (' + pct(g.done, g.units) + '%)' +
-    (g.shortQty ? ' · <span style="color:#f87171">ناقص ' + g.shortQty + '</span>' : ' · ✅') + (g.overQty ? ' · <span style="color:#fbbf24">زيادة ' + g.overQty + '</span>' : '') +
-    '</summary><div class="pbar"><i style="width:' + pct(g.done, g.units) + '%"></i></div>' +
-    (g.miss.length ? '<div class="sub">العجز / لم يُجرد</div>' + g.miss.map(x => '<div class="it bad"><div class="v">' + esc(x.d) + '</div><div class="m">' + esc(x.i) + (x.s ? ' · ' + esc(x.s) : '') + ' · مطلوب ' + x.sys + ' · اتعد ' + x.act + '</div></div>').join('') + (g.missMore ? '<p class="note">+ ' + g.missMore + ' صنف تاني مش ظاهرين</p>' : '') : '') +
-    (g.overs.length ? '<div class="sub">الزيادة</div>' + g.overs.map(x => '<div class="it warn"><div class="v">' + esc(x.d) + '</div><div class="m">' + esc(x.i) + (x.s ? ' · ' + esc(x.s) : '') + ' · مطلوب ' + x.sys + ' · اتعد ' + x.act + '</div></div>').join('') : '') +
-    '</details>').join('') : '<p class="note">مفيش أصناف في جرد اليوم ده.</p>';
-  if (R.notInSystem.length) h += '<div class="sub">اتسكن وهو مش في السيستم</div>' + R.notInSystem.map(x => '<div class="it bad"><div class="v">' + esc(x.v) + ' × ' + x.q + '</div></div>').join('');
-  if (R.emps.length) h += '<div class="sub">الموظفين (كل سكانات الأسبوع)</div><div>' + R.emps.map(x => '<span class="pc">' + esc(x.e) + ' · ' + x.q + '</span>').join('') + '</div>';
-  $('repBody').innerHTML = h;
-  $('repMsg').textContent = '';
-}
-async function copyText(t) {
-  try { await navigator.clipboard.writeText(t); return true; }
-  catch (e) {
-    const a = document.createElement('textarea'); a.value = t; a.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(a); a.select();
-    let ok = false; try { ok = document.execCommand('copy'); } catch (_) {} a.remove(); return ok;
-  }
-}
-$('repBtn').onclick = async () => {
-  const r = await adm({ action: 'report', day: $('selRepDay').value }, () => 'التقرير جاهز ✓');
-  if (r && r.report) { lastRep = r.report; renderRep(); $('rep').classList.remove('hide'); }
-};
-$('repCopy').onclick = async () => { $('repMsg').textContent = (await copyText(repText(lastRep, false))) ? 'اتنسخ ✓ الصقه في واتساب' : 'النسخ فشل: استخدم زرار واتساب'; };
-$('repCopyFull').onclick = async () => { $('repMsg').textContent = (await copyText(repText(lastRep, true))) ? 'اتنسخ التقرير التفصيلي ✓' : 'النسخ فشل: استخدم زرار واتساب'; };
-$('repWa').onclick = () => { window.open('https://wa.me/?text=' + encodeURIComponent(repText(lastRep, false)), '_blank'); };
-$('repClose').onclick = () => $('rep').classList.add('hide');
-
-/* ====== employee performance (admin only) ====== */
-$('perfWeek').innerHTML = ['الأسبوع الحالي', 'الأسبوع اللي فات'].concat([2, 3, 4, 5, 6, 7].map(n => 'من ' + n + ' أسابيع')).map((t, i) => '<option value="' + i + '">' + t + '</option>').join('');
-const perfTime = m => m >= 60 ? Math.floor(m / 60) + ' س ' + (m % 60) + ' د' : m + ' د';
-function renderPerf(P, box) {
-  $(box || 'perfOut').innerHTML = '<p class="note">' + esc(P.branchName) + ' · من ' + P.from + ' إلى ' + P.to + ' · تقرير الاسكرين اتأكد ' + P.confirmed + ' يوم</p>' +
-    (P.list.length ? P.list.map(x =>
-      '<details class="grp"><summary><b>' + esc(x.name || x.id) + '</b> · ' + (x.score === null ? 'من غير تقييم' : '<b>' + x.score + '</b> / 100') + '<br><span class="note">' + x.qty + ' قطعة · ' + x.days.length + ' يوم · اسكرين ' + x.conf + ' يوم</span></summary>' +
-      (x.score === null ? '' : '<div class="note">الدقة ' + x.pa + ' من 60 (أكواد اتعادت ' + x.bad + ' من ' + x.codes + ')<br>الكمية ' + x.pq + ' من 25<br>السرعة ' + x.ps + ' من 15 (' + x.rate + ' سكان في الساعة)<br>' + x.scans + ' سكان · وقت الشغل ' + perfTime(x.min) + '</div>') +
-      x.days.map(d => '<div class="note">' + d.d + ' · من ' + d.first + ' إلى ' + d.last + ' · شغل ' + perfTime(d.min) + '</div>').join('') +
-      '</details>').join('') : '<p class="note">مفيش سكانات في الأسبوع ده.</p>');
-}
-$('perfBtn').onclick = async () => {
-  $('perfOut').innerHTML = ''; $('perfBtn').disabled = true;
-  const r = await adm({ action: 'perfReport', back: Number($('perfWeek').value) }, () => '');
-  $('perfBtn').disabled = false;
-  if (r && r.perf) renderPerf(r.perf); else $('perfOut').innerHTML = '<p class="note">' + esc($('admMsg').textContent) + '</p>';
-};
-
-$('mgrPerfBtn').onclick = async () => {
-  $('mgrPerfOut').innerHTML = '<p class="note">جاري التحميل...</p>';
-  try {
-    const r = await apiPost({ action: 'perfReport', back: Number($('mgrWeek').value) });
-    if (!r.ok) throw new Error(r.error);
-    renderPerf(r.perf, 'mgrPerfOut');
-  } catch (e) { $('mgrPerfOut').innerHTML = '<p class="note">فشل: ' + esc(e.message) + '</p>'; }
-};
-
-/* ====== employees + admin security ====== */
-let emps = [];
-const brNames = v => String(v).split(',').map(brName).join('، ');
-function syncBr(sel) {   // Supervisor: اختيار أكتر من فرع. غير كده: فرع واحد
-  const sup = adminScope === 'super', many = sup && $('eRole').value === 'supervisor';
-  $('eBr').classList.toggle('hide', !sup || many); $('eBrs').classList.toggle('hide', !many);
-  if (many) $('eBrs').innerHTML = '<p class="note">فروع الـ Supervisor:</p>' + branchesList.map(b => '<label class="ck"><input type="checkbox" value="' + esc(b.c) + '"' + ((sel || []).indexOf(b.c) >= 0 ? ' checked' : '') + '><span>' + esc(b.n) + '</span></label>').join('');
-}
-$('eRole').addEventListener('change', () => syncBr());
-async function loadEmps() {
-  const r = await adm({ action: 'empList' }, () => '');
-  if (r) { emps = r.list; renderEmps(); }
-}
-function renderEmps() {
-  const fsel = $('eFilt'), sup = adminScope === 'super';
-  fsel.classList.toggle('hide', !sup);
-  if (sup) {   // branch filter (super admin only): all / one branch / supervisors
-    const cur = fsel.value || '*', cnt = {};
-    emps.forEach(x => { const k = x.role === 'supervisor' ? '#sup' : x.branch; cnt[k] = (cnt[k] || 0) + 1; });
-    fsel.innerHTML = '<option value="*">كل الفروع (' + emps.length + ')</option>' +
-      branchesList.map(b => '<option value="' + esc(b.c) + '">' + esc(b.n) + ' (' + (cnt[b.c] || 0) + ')</option>').join('') +
-      '<option value="#sup">Supervisor (' + (cnt['#sup'] || 0) + ')</option>';
-    fsel.value = Array.prototype.some.call(fsel.options, o => o.value === cur) ? cur : '*';
-  }
-  const f = sup ? fsel.value : '*';
-  const shown = emps.map((x, i) => ({ x, i })).filter(o => f === '*' || (f === '#sup' ? o.x.role === 'supervisor' : (o.x.role !== 'supervisor' && o.x.branch === f)));
-  $('empList').innerHTML = shown.length ? shown.map(({ x, i }) => {
-    const lock = !sup && x.role === 'manager';   // حساب المدير يتعدّل من الـ Area Manager بس
-    return '<div class="rule"' + (lock ? ' style="cursor:default"' : ' data-ei="' + i + '"') + '><span>' + esc(x.id) + ' · ' + esc(x.name) + ' · ' + esc(brNames(x.branch)) + ' · ' + (ROLE_AR[x.role] || '') + (x.active ? '' : ' (موقوف)') + '</span>' +
-    (lock ? '' : '<button class="remBtn" data-tg="' + i + '">' + (x.active ? 'إيقاف' : 'تفعيل') + '</button>' +
-    '<button class="danger remBtn" data-del="' + i + '">حذف</button>') + '</div>'; }).join('')
-    : '<p class="note">' + (emps.length ? 'مفيش موظفين في الفلتر ده.' : 'مفيش موظفين.') + '</p>';
-}
-$('eFilt').onchange = () => {
-  const v = $('eFilt').value;
-  if (adminScope === 'super' && v && v !== '*' && v !== '#sup' && Array.prototype.some.call($('eBr').options, o => o.value === v)) $('eBr').value = v;   // new employee defaults to the filtered branch
-  renderEmps();
-};
-$('empList').addEventListener('click', async e => {
-  const t = e.target.closest('[data-tg]'), d = e.target.closest('[data-del]'), row = e.target.closest('[data-ei]');
-  if (t) { const x = emps[Number(t.dataset.tg)]; if (await adm({ action: 'empSave', id: x.id, name: x.name, active: !x.active }, () => 'اتحفظ ✓')) loadEmps(); return; }
-  if (d) { const x = emps[Number(d.dataset.del)]; if (confirm('حذف الموظف ' + x.id + '؟') && await adm({ action: 'empDelete', id: x.id }, () => 'اتحذف ✓')) loadEmps(); return; }
-  if (row) { const x = emps[Number(row.dataset.ei)]; $('eId').value = x.id; $('eName').value = x.name; $('ePin').value = ''; if (adminScope === 'super') $('eBr').value = x.branch; $('eRole').value = x.role === 'stock' ? 'staff' : x.role; syncBr(x.branch.split(',')); }
-});
-$('eSave').onclick = async () => {
-  const id = $('eId').value.trim(), name = $('eName').value.trim(), pin = $('ePin').value.trim();
-  const ex = emps.find(x => x.id === id);
-  if (!id || !name) { $('admMsg').textContent = 'اكتب الرقم والاسم'; return; }
-  if (!ex && !pin) { $('admMsg').textContent = 'الموظف الجديد لازم له PIN'; return; }
-  if (pin && !/^\d{4,8}$/.test(pin)) { $('admMsg').textContent = 'الـ PIN لازم 4 إلى 8 أرقام'; return; }
-  const many = adminScope === 'super' && $('eRole').value === 'supervisor';
-  const brs = many ? Array.from($('eBrs').querySelectorAll('input:checked')).map(i => i.value).join(',') : adminScope === 'super' ? $('eBr').value : '';
-  if (many && !brs) { $('admMsg').textContent = 'اختار فرع واحد على الأقل للـ Supervisor'; return; }
-  if (await adm({ action: 'empSave', id, name, empPin: pin, active: ex ? ex.active : true, empBranch: brs, role: $('eRole').value }, () => 'اتحفظ ✓')) {
-    $('eId').value = ''; $('eName').value = ''; $('ePin').value = ''; loadEmps();
-  }
-};
-$('admPinBtn').onclick = async () => {
-  const n = $('newAdm').value.trim();
-  if (!/^\d{6,12}$/.test(n)) { $('admMsg').textContent = 'PIN الأدمن 6 إلى 12 رقم'; return; }
-  if (!confirm('تغيير PIN الأدمن؟')) return;
-  if (await adm({ action: 'setAdminPin', newPin: n }, () => 'اتغير ✓')) { adminPin = n; $('newAdm').value = ''; }
-};
-$('lkBtn').onclick = async () => {
-  const r = await adm({ action: 'lockStats' }, x => x.stats.n ? 'تم ✓' : 'مفيش بيانات لسه، اشتغل بالتطبيق شوية وجرّب تاني');
-  if (!r || !r.stats) return;
-  const s = r.stats, ms = v => v + ' م.ث';
-  $('lkOut').textContent = s.n ? 'آخر ' + s.n + ' عملية (من ' + s.since + ')\nانتهت مهلة الانتظار: ' + s.timeouts +
-    '\nالانتظار: متوسط ' + ms(s.wait.avg) + ' · 95% ' + ms(s.wait.p95) + ' · أقصى ' + ms(s.wait.max) +
-    '\nالاحتجاز: متوسط ' + ms(s.hold.avg) + ' · 95% ' + ms(s.hold.p95) + ' · أقصى ' + ms(s.hold.max) +
-    '\nالأبطأ: ' + s.slow.map(x => x.tag + ' (' + x.n + ' مرة، متوسط ' + ms(x.avg) + '، أقصى ' + ms(x.max) + ')').join(' · ') : 'مفيش بيانات لسه';
-  $('lkOut').classList.remove('hide');
-};
-$('resClrBtn').onclick = async () => { if (await adm({ action: 'releaseAllRes' }, () => 'الحجوزات اتفكت ✓')) loadCatalog(); };
-
-
-/* ====== super admin: branches ====== */
-$('bAdd').onclick = async () => {
-  const code = $('bCode').value.trim().toUpperCase(), name = $('bName').value.trim(), sheetId = $('bSheet').value.trim();
-  if (!code || !name || !sheetId) { $('admMsg').textContent = 'اكتب كود واسم ورابط الشيت'; return; }
-  if (await adm({ action: 'addBranch', code, name, sheetId }, r => 'اتضاف فرع ' + r.result.name + ' ✓')) {
-    $('bCode').value = ''; $('bName').value = ''; $('bSheet').value = ''; await loadBranches(); applyScope();
-  }
-};
-$('bPinBtn').onclick = async () => {
-  const t = $('bPinBr').value, n = $('bPin').value.trim();
-  if (!/^\d{6,12}$/.test(n)) { $('admMsg').textContent = 'PIN الفرع 6 إلى 12 رقم'; return; }
-  if (await adm({ action: 'setBranchPin', target: t, newPin: n }, () => 'اتغير PIN أدمن الفرع ✓')) $('bPin').value = '';
-};
-
-
-/* ====== review & corrections (admin / branch manager / supervisor) ====== */
-const RV_ACT = { ignore: 'تجاهل', correct: 'تصحيح', add: 'إضافة', recount: 'إعادة جرد', restore: 'استرجاع', link: 'ربط سيريال', approve: 'اعتماد زيادة' };
-const RV_ST = { Ignored: 'متجاهل', Recount: 'إعادة جرد', Corrected: 'مصحّح', Manual: 'يدوي', Excess: 'زائد محجوز للمراجعة', Dismissed: 'زيادة مستبعدة', Approved: 'زيادة معتمدة' };
-const RV_REASONS = ['سكان غلط', 'منتج تاني', 'كود تالف', 'اتعد مرتين', 'سبب تاني'];
-let rvScans = [], rvItem = null, rvAct = null, rvLog = null, rvType = 'all', rvPeriod = 'today', rvTabNow = 'scans';
-async function rvApi(body) { const r = await apiRead(body); if (!r || !r.ok) throw new Error((r && r.error) || 'فشل'); return r.result; }
-const rvMsg = t => { $('rvMsg').textContent = t || ''; };
-function rvTab(t) {
-  rvTabNow = t;
-  $('rvScans').classList.toggle('hide', t !== 'scans'); $('rvLog').classList.toggle('hide', t !== 'log');
-  $('rvTabs').querySelectorAll('[data-rt]').forEach(c => c.classList.toggle('on', c.dataset.rt === t));
-  if (t === 'log') rvLoadLog();
-}
-async function rvSearch() {
-  rvMsg('جاري البحث...');
-  try {
-    const r = await rvApi({ action: 'scanList', q: $('rvQ').value.trim(), limit: 60 });
-    rvScans = r.list || []; rvItem = r.item || null; rvRender(); rvMsg(rvScans.length ? '' : 'مفيش سكانات مطابقة');
-  } catch (e) { rvMsg('فشل: ' + e.message); }
-}
-function rvRender() {
-  let h = '';
-  if (rvItem) {
-    const it = rvItem;
-    h += '<div class="rule" style="cursor:default"><span>' + esc(it.d) + '</span><b>السيستم ' + it.sys + ' · اتعد ' + it.act + '</b>' +
-      '<span class="note">' + esc(it.i) + (it.hs ? ' · بسيريال' : '') + ' · ' + it.scans + ' سكان' + (it.rc ? ' · ⏳ إعادة جرد مطلوبة' : '') + '</span>' +
-      '<div class="row" style="margin:6px 0 0;flex-wrap:wrap"><button data-ra="add">' + ic('plus') + 'إضافة عدد يدوي</button><button class="danger" data-ra="recount">' + ic('refresh') + 'إعادة جرد للكود</button></div></div>';
-  } else h += '<div class="row"><button data-ra="add">' + ic('plus') + 'إضافة عدد يدوي لصنف</button></div>';
-  h += rvScans.map(s => {
-    const dead = s.q <= 0, label = RV_ST[s.st] || (STATUS[s.st] ? STATUS[s.st][0] : s.st);
-    let b = '';
-    if (!dead) b = '<button class="danger" data-ra="ignore" data-id="' + esc(s.id) + '">' + ic('ban') + 'تجاهل</button>' + (!s.s && s.i ? '<button data-ra="correct" data-id="' + esc(s.id) + '">' + ic('edit') + 'تصحيح</button>' : '');
-    else if (s.st === 'Excess') b = '<button data-ra="approve" data-id="' + esc(s.id) + '">' + ic('plus') + 'اعتماد الزيادة</button><button class="danger" data-ra="ignore" data-id="' + esc(s.id) + '">' + ic('ban') + 'استبعاد</button>';
-    else if (s.st === 'Dismissed' && s.h > 0) b = '<button data-ra="approve" data-id="' + esc(s.id) + '">' + ic('plus') + 'اعتماد الزيادة</button>';
-    else if (s.st === 'Ignored' || s.st === 'Recount') b = '<button data-ra="restore" data-id="' + esc(s.id) + '">' + ic('undo') + 'استرجاع</button>';
-    return '<div class="rule" style="cursor:default' + (dead ? ';opacity:.65' : '') + '"><span>' + esc(s.d || s.v) + '</span><b>' + (s.st === 'Excess' ? 'زائد × ' + s.h : s.st === 'Dismissed' && s.h ? 'مستبعد × ' + s.h : dead ? 'متجاهل' : 'الكمية ' + s.q) + '</b>' +
-      '<span class="note">' + esc(s.t) + ' · ' + esc(s.e) + ' · ' + esc(s.v) + (s.s ? ' · سيريال ' + esc(s.s) : '') + ' · ' + esc(label) + (s.ty === 'Check' ? ' · بالتشيك' : '') + '</span>' +
-      (b ? '<div class="row" style="margin:6px 0 0;flex-wrap:wrap">' + b + '</div>' : '') + '</div>';
-  }).join('');
-  $('rvList').innerHTML = h;
-}
-function raOpen(kind, id) {
-  const s = rvScans.find(x => x.id === id) || null;
-  rvAct = { kind: kind, id: id, reason: '' };
-  const code = kind === 'correct' ? (s ? s.i : '') : (rvItem ? rvItem.i : (s ? s.i : ''));
-  $('raTitle').textContent = kind === 'ignore' && s && s.st === 'Excess' ? 'استبعاد الزيادة' : { ignore: 'تجاهل السكان', correct: 'تصحيح السكان', add: 'إضافة عدد يدوي', recount: 'إعادة جرد للكود' }[kind];
-  $('raInfo').textContent = kind === 'ignore' && s.st === 'Excess' ? (s.d || s.v) + ' · زيادة ' + s.h + ' · ' + s.e + '. هتفضل برة العدد، وتقدر تعتمدها بعدين لو اتضح إنها صح.'
-    : kind === 'ignore' ? (s.d || s.v) + ' · الكمية ' + s.q + ' · ' + s.e + '. هيتشال من الحساب ويفضل في السجل وتقدر تسترجعه.'
-    : kind === 'correct' ? 'غيّر الكمية أو كود الصنف. السكان الأصلي بيتسجل في تقرير المراجعة.'
-    : kind === 'recount' ? 'هيتجاهل كل سكانات الكود ده' + (rvItem ? ' (' + rvItem.scans + ' سكان · ' + rvItem.act + ' قطعة)' : '') + ' ويرجع للمتبقي من الصفر.'
-    : 'ضيف عدد لصنف من غير سكان. لو الصنف بسيريال اكتب السيريال بس.';
-  $('raItemRow').classList.toggle('hide', kind === 'ignore');
-  $('raItem').value = code; $('raItem').disabled = kind === 'recount';
-  $('raQtyRow').classList.toggle('hide', kind === 'ignore' || kind === 'recount'); $('raQty').value = kind === 'correct' && s ? s.q : '';
-  $('raSerRow').classList.toggle('hide', kind !== 'add'); $('raSer').value = '';
-  $('raNote').value = ''; $('raMsg').textContent = '';
-  $('raReasons').innerHTML = RV_REASONS.map(r => '<span class="chip" data-rr="' + esc(r) + '">' + esc(r) + '</span>').join('');
-  $('raGo').className = kind === 'ignore' || kind === 'recount' ? 'danger' : 'pri';
-  $('rvAct').classList.remove('hide');
-}
-$('raReasons').addEventListener('click', e => {
-  const c = e.target.closest('[data-rr]'); if (!c || !rvAct) return;
-  rvAct.reason = rvAct.reason === c.dataset.rr ? '' : c.dataset.rr;
-  $('raReasons').querySelectorAll('[data-rr]').forEach(x => x.classList.toggle('on', x.dataset.rr === rvAct.reason));
-});
-$('raCancel').onclick = () => $('rvAct').classList.add('hide');
-$('raGo').onclick = async () => {
-  const a = rvAct; if (!a) return;
-  const base = { reason: a.reason, note: $('raNote').value.trim() };
-  let body;
-  if (a.kind === 'ignore') body = { action: 'scanIgnore', ids: [a.id] };
-  else if (a.kind === 'correct') body = { action: 'scanCorrect', id: a.id, qty: $('raQty').value, item: $('raItem').value.trim() };
-  else if (a.kind === 'add') body = { action: 'scanAdd', item: $('raItem').value.trim(), qty: $('raQty').value, serial: $('raSer').value.trim() };
-  else body = { action: 'itemRecount', item: $('raItem').value.trim() };
-  $('raGo').disabled = true; $('raMsg').textContent = 'جاري التنفيذ...';
-  try {
-    const r = await rvApi(Object.assign(body, base));
-    $('rvAct').classList.add('hide'); toast('اتنفذ ✓ (' + (r.changed || 0) + ')');
-    if (!$('px').classList.contains('hide')) pxReload(); else if (rvTabNow === 'log') rvLoadLog(); else rvSearch();
-  } catch (e) { $('raMsg').textContent = 'فشل: ' + e.message; } finally { $('raGo').disabled = false; }
-};
-async function rvLoadLog() {
-  rvMsg('جاري التحميل...');
-  try {
-    let since = '';
-    if (rvPeriod === 'today') since = todayTxt(); else if (rvPeriod === 'week') { const d = new Date(); d.setDate(d.getDate() - 6); since = d.toLocaleDateString('en-CA'); }
-    rvLog = await rvApi({ action: 'revReport', since: since }); rvRenderLog(); rvMsg('');
-  } catch (e) { rvMsg('فشل: ' + e.message); }
-}
-const rvRows = () => !rvLog ? [] : (rvType === 'all' ? rvLog.rows : rvLog.rows.filter(r => r.a === rvType));
-function rvRenderLog() {
-  const L = rvLog; if (!L) return;
-  $('rvPeriod').innerHTML = [['today', 'اليوم'], ['week', 'آخر 7 أيام'], ['all', 'الكل']].map(p => '<span class="chip' + (p[0] === rvPeriod ? ' on' : '') + '" data-rpd="' + p[0] + '">' + p[1] + '</span>').join('');
-  $('rvType').innerHTML = ['all', 'ignore', 'correct', 'add', 'recount', 'restore', 'approve', 'link'].map(t => '<span class="chip' + (t === rvType ? ' on' : '') + '" data-rtp="' + t + '">' + (t === 'all' ? 'الكل' : RV_ACT[t] + (L.sum[t] ? ' (' + L.sum[t].n + ')' : '')) + '</span>').join('');
-  const rows = rvRows(), net = rows.reduce((a, r) => a + ((Number(r.qa) || 0) - (Number(r.qb) || 0)), 0);
-  $('rvSum').innerHTML = '<p class="note">' + rows.length + ' تعديل · الأثر الصافي على العدد: ' + (net > 0 ? '+' : '') + net + ' قطعة' + (L.rows.length >= 400 ? ' · ظاهر آخر 400' : '') + '</p>';
-  $('rvLogList').innerHTML = rows.length ? rows.map(r => '<div class="it"><div class="v"><span class="tag">' + esc(RV_ACT[r.a] || r.a) + '</span> ' + esc(r.i || '—') + (r.ib ? ' (كان ' + esc(r.ib) + ')' : '') + '</div><div class="m">' + esc(r.t) + ' · ' + esc(r.by) + (r.sc ? ' · السكان من ' + esc(r.sc) : '') +
-    ' · كمية ' + (r.qb === '' ? '—' : r.qb) + ' ← ' + (r.qa === '' ? '—' : r.qa) + (r.s ? ' · سيريال ' + esc(r.s) : '') + (r.rs ? ' · السبب: ' + esc(r.rs) : '') + (r.nt ? ' · ' + esc(r.nt) : '') + '</div></div>').join('') : '<p class="note">مفيش تعديلات.</p>';
-}
-function rvText() {
-  const rows = rvRows();
-  return ['📝 تقرير مراجعة الجرد · ' + todayTxt(), rows.length + ' تعديل', ''].concat(rows.map(r => '• ' + r.t + ' · ' + r.by + ': ' + (RV_ACT[r.a] || r.a) + ' ' + (r.i || '') + (r.ib ? ' (كان ' + r.ib + ')' : '') + (r.s ? ' سيريال ' + r.s : '') + ' ' + (r.qb === '' ? '—' : r.qb) + '←' + (r.qa === '' ? '—' : r.qa) + (r.rs ? ' · ' + r.rs : '') + (r.nt ? ' · ' + r.nt : ''))).join('\n');
-}
-$('repRv').onclick = () => { rvScans = []; rvItem = null; rvRender(); rvMsg(''); $('rv').classList.remove('hide'); rvTab('scans'); };
-$('rvBack').onclick = () => $('rv').classList.add('hide');
-$('rvTabs').addEventListener('click', e => { const c = e.target.closest('[data-rt]'); if (c) rvTab(c.dataset.rt); });
-$('rvGo').onclick = rvSearch;
-$('rvQ').addEventListener('keydown', e => { if (e.key === 'Enter') rvSearch(); });
-$('rvList').addEventListener('click', async e => {
-  const b = e.target.closest('[data-ra]'); if (!b) return;
-  if (b.dataset.ra === 'restore' || b.dataset.ra === 'approve') {
-    if (!confirm(b.dataset.ra === 'approve' ? 'تعتمد الزيادة دي وتتحسب في العدد؟' : 'تسترجع السكان ده؟')) return;
-    try { const r = await rvApi({ action: 'scanRestore', ids: [b.dataset.id] }); toast((b.dataset.ra === 'approve' ? 'اتعتمدت الزيادة ✓ (' : 'اتسترجع ✓ (') + (r.changed || 0) + ')'); rvSearch(); } catch (err) { rvMsg('فشل: ' + err.message); }
-  } else raOpen(b.dataset.ra, b.dataset.id);
-});
-$('rvPeriod').addEventListener('click', e => { const c = e.target.closest('[data-rpd]'); if (c) { rvPeriod = c.dataset.rpd; rvLoadLog(); } });
-$('rvType').addEventListener('click', e => { const c = e.target.closest('[data-rtp]'); if (c) { rvType = c.dataset.rtp; rvRenderLog(); } });
-$('rvCopy').onclick = async () => toast((await copyText(rvText())) ? 'اتنسخ التقرير ✓' : 'مقدرتش أنسخ');
-$('rvWa').onclick = () => { window.open('https://wa.me/?text=' + encodeURIComponent(rvText()), '_blank'); };
-
-
-/* ====== إصلاح المشاكل من التقرير: واحدة واحدة ====== */
-const PX = { held: 'زائد محجوز للمراجعة', nis: 'مش في السيستم', short: 'الناقص', over: 'الزيادة' };
-let pxKind = '';
-function pxRender() {
-  const R = lastRep, k = pxKind;
-  const btn = (a, label, attrs, cls) => '<button class="' + (cls || '') + '" data-pa="' + a + '" ' + attrs + '>' + label + '</button>';
-  const card = (title, sub, b) => '<div class="it warn"><div class="v">' + esc(title) + '</div><div class="m">' + sub + '</div><div class="row" style="flex-wrap:wrap">' + b + '</div></div>';
-  let list = [], total = 0, html = '';
-  if (k === 'held') {
-    list = R.heldList || []; total = R.held ? R.held.n : 0;
-    html = list.map(x => { const at = 'data-id="' + esc(x.id) + '" data-i="' + esc(x.i) + '"'; return card(x.d || x.i, esc(x.i) + ' · زيادة ' + x.q + ' · ' + esc(x.e) + ' · ' + esc(x.t), btn('approve', 'اعتماد', at, 'pri') + btn('ignore', 'استبعاد', at, 'danger') + btn('recount', 'إعادة جرد', at)); }).join('');
-  } else if (k === 'nis') {
-    list = R.nisList || []; total = R.nisScans || 0;
-    html = list.map((x, n) => card(x.v, 'الكمية ' + x.q + ' · ' + esc(x.e) + ' · ' + esc(x.t), btn('ignore', 'تجاهل', 'data-id="' + esc(x.id) + '"', 'danger') + btn('linkbox', 'ربط بسيريال', 'data-n="' + n + '"')) +
-      '<div class="row hide" id="pxL' + n + '"><input type="text" dir="ltr" autocomplete="off" placeholder="السيريال المسجل على السيستم">' + btn('link', 'ربط', 'data-n="' + n + '" style="flex:0 0 auto"', 'pri') + '</div>').join('');
-  } else {
-    const over = k === 'over';
-    R.groups.forEach(g => { list = list.concat(over ? g.overs : g.miss); total += over ? g.over : g.short; });
-    list = list.slice(0, 100);
-    html = list.map(x => { const at = 'data-i="' + esc(x.i) + '" data-s="' + esc(x.s) + '"'; return card(x.d, esc(x.i) + (x.s ? ' · ' + esc(x.s) : '') + ' · مطلوب ' + x.sys + ' · اتعد ' + x.act, btn('recount', 'إعادة جرد', at, 'danger') + (over ? btn('scans', 'سكاناته', at) : btn('add', 'إضافة يدوي', at))); }).join('');
-  }
-  $('pxTitle').textContent = PX[k] + ' (' + total + ')';
-  $('pxList').innerHTML = (html || '<p class="note">مفيش مشاكل هنا ✅</p>') + (total > list.length ? '<p class="note">ظاهر ' + list.length + ' من ' + total + '. الباقي بيظهر لما تعالج دول.</p>' : '');
-}
-async function pxReload() {
-  $('pxMsg').textContent = 'جاري تحديث الأرقام...';
-  try {
-    const r = await apiRead({ action: 'report', day: lastRep.day });
-    if (!r || !r.ok) throw new Error((r && r.error) || 'فشل');
-    lastRep = r.report; renderRep(); pxRender(); $('pxMsg').textContent = '';
-  } catch (e) { $('pxMsg').textContent = 'فشل التحديث: ' + e.message; }
-}
-$('repBody').addEventListener('click', e => {
-  const c = e.target.closest('[data-px]'); if (!c) return;
-  pxKind = c.dataset.px; $('pxMsg').textContent = ''; pxRender(); $('px').classList.remove('hide'); $('px').scrollTop = 0;
-});
-$('pxBack').onclick = () => $('px').classList.add('hide');
-$('pxList').addEventListener('click', async e => {
-  const b = e.target.closest('[data-pa]'); if (!b) return;
-  const a = b.dataset.pa, d = b.dataset;
-  if (a === 'linkbox') { $('pxL' + d.n).classList.toggle('hide'); return; }
-  if (a === 'add') { rvItem = null; raOpen('add', ''); $('raItem').value = d.i; $('raSer').value = d.s || ''; return; }
-  if (a === 'scans') { $('rvQ').value = d.i; $('px').classList.add('hide'); $('rv').classList.remove('hide'); rvTab('scans'); rvSearch(); return; }
-  let body, ask;
-  if (a === 'approve') { body = { action: 'scanRestore', ids: [d.id] }; ask = 'تعتمد الزيادة وتتحسب في العدد؟'; }
-  else if (a === 'ignore') { body = { action: 'scanIgnore', ids: [d.id] }; ask = 'تشيله من الحساب؟'; }
-  else if (a === 'recount') { body = { action: 'itemRecount', item: d.i }; ask = 'إعادة جرد الكود ' + d.i + '؟ كل سكاناته هتتلغي ويتعد من الأول.'; }
-  else {
-    const x = lastRep.nisList[d.n], serial = $('pxL' + d.n).querySelector('input').value.trim();
-    if (!serial) { toast('اكتب السيريال'); return; }
-    body = { action: 'scanLink', alias: x.v, serial }; ask = 'تربط ' + x.v + ' بالسيريال ' + serial + '؟';
-  }
-  if (!confirm(ask)) return;
-  b.disabled = true; $('pxMsg').textContent = 'جاري التنفيذ...';
-  try { await rvApi(body); toast('اتنفذ ✓'); await pxReload(); }
-  catch (err) { $('pxMsg').textContent = 'فشل: ' + err.message; toast('فشل: ' + err.message); b.disabled = false; }
-});
-
-/* ====== private control sheet (super admin) ====== */
-async function loadCtl() {
-  try {
-    const r = await apiPost({ action: 'ctlStatus', pin: adminPin, branch: adminBranch });
-    if (!r.ok) throw new Error(r.error);
-    const s = r.result;
-    $('ctlMove').classList.toggle('hide', s.moved);
-    $('ctlClean').classList.toggle('hide', !(s.moved && s.leftInHome.length));
-    $('ctlNote').textContent = !s.moved ? '✗ الموظفين وملخص الفروع لسه في شيت السيوف' : s.leftInHome.length ? '✓ اتنقلوا لشيت خاص، فاضل نسخ قديمة في شيت السيوف: ' + s.leftInHome.join('، ') : '✓ الموظفين وملخص الفروع في شيت خاص، وشيت السيوف فيه بيانات السيوف بس';
-  } catch (e) { $('admMsg').textContent = 'فشل تحميل حالة الشيت الخاص: ' + e.message; }
-}
-$('ctlMoveBtn').onclick = async () => {
-  if (!confirm('هيتنسخ الموظفين وملخص الفروع وسجل العمليات للشيت الجديد، وبعدها التطبيق يشتغل منه. النسخ القديمة بتفضل لحد ما تمسحها بنفسك. متأكد؟')) return;
-  $('ctlMoveBtn').disabled = true;
-  try { if (await adm({ action: 'ctlMove', url: $('ctlUrl').value }, r => 'اتنقل ✓ موظفين: ' + (r.result.Employees || 0))) { $('ctlUrl').value = ''; loadCtl(); } } finally { $('ctlMoveBtn').disabled = false; }
-};
-$('ctlCleanBtn').onclick = async () => {
-  if (!confirm('هيتمسح تاب الموظفين وملخص الفروع وسجل العمليات من شيت السيوف (النسخة الجديدة في الشيت الخاص). متأكد إنك راجعت الشيت الجديد؟')) return;
-  if (await adm({ action: 'ctlClean' }, r => 'اتمسح من شيت السيوف: ' + (r.result.join('، ') || 'مفيش حاجة'))) loadCtl();
-};
-
-/* ====== stock upload from the staff UI (any staff, before the count page) ====== */
-$('stkBtn').onclick = () => {
-  $('stkMsg').textContent = '';
-  $('stkNote').textContent = 'آخر استوك: ' + ((cat && cat.stockAt) || 'مفيش') + (cat && cat.stockBy ? ' (رفعه ' + cat.stockBy + ')' : '') + '. ارفع تقرير Inventory Balance الجديد (xlsx). بيستبدل القديم.';
-  $('stkUp').classList.remove('hide');
-};
-$('stkClose').onclick = () => $('stkUp').classList.add('hide');
-$('stkGo').onclick = () => {
-  const f = $('stkFile').files[0];
-  if (!f) { $('stkMsg').textContent = 'اختار الملف الأول'; return; }
-  if (!confirm('هيتم استبدال استوك فرعك بالملف ده. متأكد؟')) return;
-  $('stkGo').disabled = true; $('stkMsg').textContent = 'جاري الرفع... (ممكن ياخد نص دقيقة)';
-  const fr = new FileReader();
-  fr.onload = async () => {
-    try {
-      const r = await apiPost({ action: 'import', name: f.name, b64: String(fr.result).split(',')[1] });
-      if (!r.ok) throw new Error(r.error);
-      $('stkMsg').textContent = 'تم ✓ ' + r.summary.items + ' صنف، منهم ' + r.summary.serialItems + ' بسيريال' + (r.summary.supplies ? ' · ' + r.summary.supplies + ' كود IT مستبعد من الجرد' : '');
-      $('stkFile').value = '';
-      await loadCatalog();
-      if (isValidCat(cat)) { showPick(); loadProgress(); $('stkNote').textContent = 'آخر استوك: ' + (cat.stockAt || ''); }
-    } catch (e) { $('stkMsg').textContent = 'فشل: ' + e.message; }
-    finally { $('stkGo').disabled = false; }
-  };
-  fr.readAsDataURL(f);
-};
-
-/* ====== supervisor: read-only overview + report for all branches ====== */
-let supData = [];
-function openSup() {
-  $('login').classList.add('hide'); $('sup').classList.remove('hide');
-  supBranch = ''; supData = []; $('supBody').innerHTML = ''; $('mgrPerfOut').innerHTML = '';
-  $('supTitle').textContent = role === 'manager' ? 'مدير الفرع · ' + branchName : role === 'area' ? 'Area Manager' : 'Supervisor';
-  $('mgrPerf').classList.toggle('hide', role !== 'manager');
-  $('mgrCountRow').classList.toggle('hide', role !== 'manager');
-  $('mgrAdmRow').classList.toggle('hide', role !== 'manager' && role !== 'area');
-  $('mgrWeek').innerHTML = $('perfWeek').innerHTML;
-  $('supDay').innerHTML = '<option value="">اليوم الحالي</option><option value="Week">الأسبوع كله</option>' + ADM_DAYS.map(d => '<option value="' + d + '">' + DAY_AR[d] + '</option>').join('');
-  loadOverview();
-}
-async function loadOverview(force) {
-  $('supMsg').textContent = force === true ? 'جاري تحديث كل الفروع الآن... (ممكن ياخد شوية)' : 'جاري تحميل ملخص الفروع...';
-  try {
-    const r = await apiRead({ action: 'overview', force: force === true });
-    if (!r || !r.ok) throw new Error((r && r.error) || 'error');
-    supData = r.list; renderSup();
-    const t = r.at ? new Date(r.at) : null, hh = t ? String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0') : '';
-    $('supMsg').textContent = t ? 'آخر تحديث للملخص: ' + hh + (r.cached ? ' (من الشيت الرئيسي). اضغط تحديث الآن لو عايز أحدث أرقام' : ' (لحظي)') : '';
-  } catch (e) { $('supMsg').textContent = 'فشل: ' + e.message; }
-}
-const SUP_SORTS = { name: 'الاسم', prog: 'الأقل إنجازًا', short: 'أعلى عجز فعلي', over: 'أعلى زيادة' };
-let supSort = LS.get('supSort', 'name'); if (!SUP_SORTS[supSort]) supSort = 'name';
-// عجز فعلي = الناقص من اللي اتعد فعلًا (من غير الأصناف اللي لسه ما اتعدتش). لو الملخص قديم ومفيهوش الرقم ده نرجع للناقص الكلي
-const realShort = T => T.uncountedQty === undefined ? null : Math.max(0, (T.shortQty || 0) - (T.uncountedQty || 0));
-const supVal = x => ({ prog: -pct(x.totals.done, x.totals.units), short: realShort(x.totals) === null ? x.totals.shortQty : realShort(x.totals), over: x.totals.overQty })[supSort];
-const SUP_START_H = 13;   // a branch with scheduled items and 0 counted after this hour is flagged "not started"
-const DAY_ORD = ['Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
-function supAlerts() {
-  const h = new Date().getHours(), out = [];
-  supData.forEach(x => {
-    if (x.err) { out.push({ c: x.c, n: x.n, why: 'خطأ في قراءة الفرع: ' + x.err }); return; }
-    const D = x.daily;
-    if (D && D.on) {   // تقرير جرد الاسكرين اليومي: ما اتأكدش بعد الساعة، أو متأكد وفيه فرق
-      if (!D.conf && h >= SUP_START_H) out.push({ c: x.c, n: x.n, why: D.n ? 'ما أكّدش تقرير جرد الاسكرين اليومي (سجّل ' + D.done + ' من ' + D.n + ')' : 'ما رفعش ملف تقرير جرد الاسكرين اليومي' });
-      else if (D.conf && D.bad > 0) out.push({ c: x.c, n: x.n, why: 'تقرير جرد الاسكرين اليومي فيه فرق في ' + D.bad + ' صنف (إجمالي ' + (D.diff > 0 ? '+' : '') + D.diff + ')' });
-    }
-    if (D && D.m && D.m.st === 'bad') {
-      out.push({ c: x.c, n: x.n, why: 'نسبة هالك الاسكرين ' + D.m.pct + '% (فوق 10%): هالك ' + D.m.waste + ' من مبيعات ' + D.m.sales });
-    }
-    const T = x.totals;
-    if (!T || !(T.units > 0)) return;
-    if (!(T.done > 0) && h >= SUP_START_H) out.push({ c: x.c, n: x.n, why: 'ما بدأش الجرد (لسه 0 من ' + T.units + ')' });
-    if (x.held && x.held.n > 0) out.push({ c: x.c, n: x.n, why: 'زائد محجوز للمراجعة: ' + x.held.q + ' قطعة في ' + x.held.n + ' سكان' });
-  });
-  return out;
-}
-function weekStrip(x) {   // per-day progress of the week (Sat..Fri): green >= 95%, amber = a past day still behind, outlined = today
-  const ds = (x.days || []).filter(d => d.total > 0);
-  if (!ds.length) return '';
-  const ti = DAY_ORD.indexOf(x.day);
-  return '<div class="wk">' + ds.map(d => {
-    const p = pct(d.done, d.total), di = DAY_ORD.indexOf(d.d), behind = ti >= 0 && di >= 0 && di < ti && p < 95;
-    return '<span class="' + (p >= 95 ? 'ok' : behind ? 'no' : '') + (d.d === x.day ? ' now' : '') + '">' + (DAY_AR[d.d] || esc(d.d)) + ' ' + p + '%</span>';
-  }).join('') + '</div>';
-}
-function renderSup() {
-  const live = supData.filter(x => !x.err && x.totals && x.totals.units > 0), idle = supData.filter(x => x.err || !x.totals || !(x.totals.units > 0));
-  const sd = live.reduce((a, x) => a + x.totals.done, 0), su = live.reduce((a, x) => a + x.totals.units, 0);
-  const sShort = live.reduce((a, x) => a + (supVal0(x)), 0), sOver = live.reduce((a, x) => a + (x.totals.overQty || 0), 0);
-  function supVal0(x) { const r = realShort(x.totals); return r === null ? (x.totals.shortQty || 0) : r; }
-  $('supKpi').innerHTML = live.length || idle.length
-    ? '<div class="kpi"><div class="g"><b>' + pct(sd, su) + '%</b><span>متوسط الإنجاز</span></div><div class="r"><b>' + sShort + '</b><span>عجز فعلي</span></div><div class="w"><b>' + sOver + '</b><span>زيادة</span></div></div>' +
-      '<p class="note">' + live.length + ' فرع فيه جرد · ' + idle.length + ' من غير جرد اليوم أو فيه خطأ</p>'
-    : '';
-  const al = supAlerts();
-  $('supAlert').innerHTML = al.length
-    ? '<div class="rule top" style="display:block;cursor:default"><b>⚠ فروع محتاجة متابعة (' + al.length + ')</b>' + al.map(a => '<div class="note" data-sb="' + esc(a.c) + '" style="cursor:pointer;margin-top:6px"><b>' + esc(a.n) + '</b> · ' + esc(a.why) + '</div>').join('') + '</div>'
-    : (live.length ? '<p class="note">✅ مفيش فروع محتاجة متابعة دلوقتي</p>' : '');
-  $('supSort').innerHTML = Object.keys(SUP_SORTS).map(k => '<span class="chip' + (k === supSort ? ' on' : '') + '" data-ss="' + k + '">' + SUP_SORTS[k] + '</span>').join('');
-  const sorted = live.slice().sort((a, b) => supSort === 'name' ? String(a.n).localeCompare(String(b.n), 'ar') : (supSort === 'prog' ? 0 : supVal(b) - supVal(a)));
-  if (supSort === 'prog') sorted.sort((a, b) => pct(a.totals.done, a.totals.units) - pct(b.totals.done, b.totals.units));
-  const row = (x, i) => {
-    const T = x.totals, p = pct(T.done, T.units), rs = realShort(T), top = supSort !== 'name' && i < 3;
-    const main = supSort === 'short' ? 'عجز فعلي ' + (rs === null ? T.shortQty : rs) : supSort === 'over' ? 'زيادة ' + T.overQty : T.done + ' / ' + T.units + ' (' + p + '%)';
-    return '<div class="rule' + (top ? ' top' : '') + '" data-sb="' + esc(x.c) + '"><span>' + (supSort !== 'name' ? '<span class="tag' + (top ? ' warn' : '') + '">#' + (i + 1) + '</span> ' : '') + esc(x.n) + '</span><b>' + main + '</b>' +
-      '<div class="pbar"><i style="width:' + p + '%"></i></div>' +
-      '<span class="note">' + T.done + '/' + T.units + ' (' + p + '%) · عجز فعلي ' + (rs === null ? '—' : rs) + ' · لسه ما اتعدش ' + (T.uncounted || 0) + ' · زيادة ' + T.overQty + ' · ' + (x.held && x.held.q ? 'زائد محجوز ' + x.held.q + ' · ' : '') + x.emps + ' موظف · استوك: ' + esc(x.stockAt || '—') + '</span>' + weekStrip(x) + '</div>';
-  };
-  const idleRow = x => x.err
-    ? '<div class="rule" data-sb="' + esc(x.c) + '"><span>' + esc(x.n) + '</span><b>خطأ: ' + esc(x.err) + '</b></div>'
-    : '<div class="rule" data-sb="' + esc(x.c) + '"><span>' + esc(x.n) + '</span><b>مفيش جرد النهاردة</b></div>';
-  $('supBody').innerHTML = (sorted.map(row).join('') + idle.map(idleRow).join('')) || '<p class="note">مفيش فروع.</p>';
-  if (!$('supSendBox').classList.contains('hide')) renderSend();
-}
-/* ---- one-tap WhatsApp reports (free: opens WhatsApp with the text ready; the supervisor presses Send) ---- */
-const todayTxt = () => new Date().toLocaleDateString('en-CA');
-function waTextBranch(x) {
-  const T = x.totals, rs = realShort(T);
-  return ['📋 تقرير جرد Dream 2000', 'فرع ' + x.n + ' · ' + todayTxt(), 'الإنجاز: ' + pct(T.done, T.units) + '% (' + T.done + '/' + T.units + ')', 'مطابق: ' + (T.match || 0) + ' صنف',
-    'عجز فعلي: ' + (rs === null ? T.shortQty : rs) + ' قطعة', 'زيادة: ' + (T.overQty || 0) + ' قطعة'].concat(x.held && x.held.q ? ['زائد محجوز للمراجعة: ' + x.held.q + ' قطعة'] : []).concat([ 'لم يُجرد بعد: ' + (T.uncounted || 0) + ' صنف', 'آخر استوك: ' + (x.stockAt || '—')]).join('\n');
-}
-function waTextAll(live) {
-  let sd = 0, su = 0, ss = 0, so = 0;
-  live.forEach(x => { sd += x.totals.done; su += x.totals.units; const r = realShort(x.totals); ss += r === null ? (x.totals.shortQty || 0) : r; so += x.totals.overQty || 0; });
-  return ['📊 ملخص جرد Dream 2000 · ' + todayTxt(), 'متوسط الإنجاز: ' + pct(sd, su) + '% · عجز فعلي: ' + ss + ' · زيادة: ' + so, ''].concat(live.map(x => {
-    const r = realShort(x.totals);
-    return '• ' + x.n + ': ' + pct(x.totals.done, x.totals.units) + '% · عجز فعلي ' + (r === null ? x.totals.shortQty : r) + ' · زيادة ' + (x.totals.overQty || 0);
-  })).join('\n');
-}
-const supLive = () => supData.filter(x => !x.err && x.totals && x.totals.units > 0).sort((a, b) => String(a.n).localeCompare(String(b.n), 'ar'));
-function renderSend() {
-  const live = supLive();
-  if (!live.length) { $('supSendBox').innerHTML = '<p class="note">مفيش فروع فيها جرد النهاردة.</p>'; return; }
-  $('supSendBox').innerHTML = '<p class="note">دوس على زرار الفرع هيفتح واتساب والتقرير جاهز، وإنت بتختار المدير وتدوس إرسال.</p>' +
-    live.map(x => {
-      const btns = '<button class="pri" data-sw="' + esc(x.c) + '"><i data-ic="send"></i>فتح واتساب</button>';
-      return '<div class="rule" style="cursor:default"><span>' + esc(x.n) + '</span><b>' + pct(x.totals.done, x.totals.units) + '%</b><div class="row" style="margin:6px 0 0;flex-wrap:wrap">' + btns + '</div></div>';
-    }).join('') +
-    '<div class="rule" style="cursor:default"><span>ملخص كل الفروع</span><div class="row" style="margin:6px 0 0"><button id="swAll"><i data-ic="send"></i>فتح واتساب</button><button id="swCopy"><i data-ic="copy"></i>نسخ</button></div></div>';
-  $('supSendBox').querySelectorAll('i[data-ic]').forEach(e => { e.outerHTML = ic(e.dataset.ic); });
-}
-$('supSendBtn').onclick = () => { const b = $('supSendBox'); b.classList.toggle('hide'); if (!b.classList.contains('hide')) renderSend(); };
-$('supSendBox').addEventListener('click', async e => {
-  const t = e.target.closest('button'); if (!t) return;
-  if (t.dataset.sw) {
-    const x = supData.find(v => v.c === t.dataset.sw);
-    if (x) window.open('https://wa.me/?text=' + encodeURIComponent(waTextBranch(x)), '_blank');
-  } else if (t.id === 'swAll') window.open('https://wa.me/?text=' + encodeURIComponent(waTextAll(supLive())), '_blank');
-  else if (t.id === 'swCopy') toast((await copyText(waTextAll(supLive()))) ? 'اتنسخ الملخص ✓' : 'مقدرتش أنسخ');
-});
-$('supSort').addEventListener('click', e => { const c = e.target.closest('[data-ss]'); if (!c) return; supSort = c.dataset.ss; LS.set('supSort', supSort); renderSup(); });
-$('supAlert').addEventListener('click', e => { const el = e.target.closest('[data-sb]'); if (!el) return; const t = $('supBody').querySelector('[data-sb="' + el.dataset.sb + '"]'); if (t) t.click(); });
-$('supBody').addEventListener('click', async e => {
-  const el = e.target.closest('[data-sb]'); if (!el) return;
-  supBranch = el.dataset.sb; $('supMsg').textContent = 'جاري تحميل التقرير...';
-  try {
-    const r = await apiRead({ action: 'report', day: $('supDay').value });
-    if (!r || !r.ok) throw new Error((r && r.error) || 'error');
-    lastRep = r.report; renderRep(); $('rep').classList.remove('hide'); $('supMsg').textContent = '';
-  } catch (e2) { $('supMsg').textContent = 'فشل: ' + e2.message; }
-});
-/* المدير يجرد من غير ما يخرج من حسابه */
-const counting = () => !isView() || (role === 'manager' && $('sup').classList.contains('hide'));
-$('mgrCount').onclick = () => {
-  supBranch = ''; cat = null; LS.set('cat', null);
-  $('sup').classList.add('hide'); toast('جاري تحميل بيانات الجرد...');
-  enter();
-};
-$('supRefresh').onclick = () => loadOverview(true);
-$('supOut').onclick = () => { aiHide(); areaPin = ''; pushStop(); forgetPhone(); supBranch = ''; token = ''; emp = ''; role = ''; $('sup').classList.add('hide'); $('login').classList.remove('hide'); };
-
-
-/* ====== تقرير جرد الاسكرين اليومي: entry + confirm + WhatsApp image + admin list + supervisor table ====== */
-const DLY_NAME = 'تقرير جرد الاسكرين اليومي';
-const localDay = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
-let dlyRows = [], dlyDel = [], dlyDirty = false, dlyD = null, dlyBlob = null, dlyUrl = '', dlyStat = null;
-const dlyNum = v => (v === '' || v == null) ? '' : Number(v);
-const dlyDiff = r => (r.a === '' || r.a == null) ? null : Number(r.a) - ((Number(r.q) || 0) - (Number(r.w) || 0));   // الفعلي − (الكمية − الهالك)
-const dlyFmt = d => d === null ? '—' : (d > 0 ? '+' + d : String(d));
-const dlyCls = d => 'df ' + (d === null ? '' : d === 0 ? 'ok' : 'bad');
-const dlyDir = s => /[\u0600-\u06FF]/.test(String(s)) ? 'rtl' : 'ltr';
-const dlyTime = c => c ? String(c.at).slice(11) : '';
-function dlyStats(rows) {   // مطابق (أصناف) / عجز (قطع) / زيادة (قطع)
-  const o = { m: 0, s: 0, o: 0 };
-  rows.forEach(r => { const df = dlyDiff(r); if (df === null) return; if (df === 0) o.m++; else if (df < 0) o.s -= df; else o.o += df; });
-  return o;
-}
-function dlyRender() {
-  $('dlyList').innerHTML = dlyRows.length ? dlyRows.map((r, i) => {
-    if (r.x) {
-      return '<div class="dli" data-i="' + i + '" style="border-color:rgba(245,158,11,.7)"><div class="t">صنف زيادة <span class="tag warn">خارج السيستم</span></div>' +
-        '<div class="g" style="grid-template-columns:1fr 1fr"><div><label>الكود</label><input type="text" dir="ltr" autocomplete="off" data-f="id" value="' + esc(r.id || '') + '"></div>' +
-        '<div><label>العدد</label><input type="number" inputmode="numeric" min="1" data-f="a" value="' + (r.a === '' || r.a == null ? '' : r.a) + '"></div></div>' +
-        '<div class="row"><input type="text" autocomplete="off" data-f="d" placeholder="الاسم (اختياري)" value="' + esc(r.d || '') + '"><button class="danger remBtn" data-delx="' + i + '">حذف</button></div></div>';
-    }
-    const d = dlyDiff(r);
-    return '<div class="dli" data-i="' + i + '"><div class="t">' + esc(r.d || '—') + '</div><div class="c">' + esc(r.id) + ' · الكمية بالسيستم: <b>' + r.q + '</b></div>' +
-      '<div class="g"><div><label>هالك (من أول الشهر)</label><input type="number" inputmode="numeric" min="0" data-f="w" value="' + (r.w === '' || r.w == null ? '' : r.w) + '"></div>' +
-      '<div><label>فعلي</label><input type="number" inputmode="numeric" min="0" data-f="a" value="' + (r.a === '' || r.a == null ? '' : r.a) + '"></div>' +
-      '<div><label>الفرق</label><div class="' + dlyCls(d) + '">' + dlyFmt(d) + '</div></div></div></div>';
-  }).join('') : '<p class="note">' + (dlyD && dlyD.stockAt ? 'مفيش أصناف من القايمة في استوك النهارده. راجع قايمة الأصناف (قسم 9).' : 'مفيش أصناف النهارده. ارفع ملف Inventory Balance بتاع النهارده.') + '</p>';
-}
-const WST = { ok: ['#4ade80', '🟢 تمام'], bad: ['#f87171', '🔴 مشكلة (فوق 10%)'], na: ['#8fa3b8', ''] };
-function dlyMonthRender(m, day) {
-  const el = $('dlyMonth');
-  if (!m) { el.classList.add('hide'); return; }
-  el.classList.remove('hide');
-  const c = WST[m.st] || WST.na;
-  let h = '<b>هالك الشهر · ' + esc(m.ym) + '</b><div style="margin-top:6px;line-height:1.9">';
-  if (m.hasSales) {
-    h += 'مبيعات الاسكرين: <b>' + m.sales + '</b> · الهالك: <b>' + m.waste + '</b> · النسبة: <b style="color:' + c[0] + '">' + (m.pct === null ? '—' : m.pct + '%') + '</b> ' + c[1] +
-      '<div class="note">الفترة: ' + esc(m.from) + ' ← ' + esc(m.to) + ' · أيام متأكدة ' + m.days.rec + ' من ' + m.days.tot + (day && m.to < day ? ' · ⚠ تقرير المبيعات قديم، ارفع الأحدث' : '') + '</div>' +
-      '<details class="grp"><summary>المبيعات حسب البائع (' + m.by.length + ')</summary>' + m.by.map(p => '<div class="note">' + esc(p.n) + ' · ' + p.q + '</div>').join('') + '</details>';
-  } else h += 'تقرير مبيعات الاسكرين لسه ما اترفعش. الهالك لحد دلوقتي: <b>' + m.waste + '</b>. ارفع التقرير (من أول الشهر) عشان تظهر النسبة.';
-  el.innerHTML = h + '</div>';
-}
-function dlySet(d) {
-  dlyD = d; dlyRows = (d.rows || []).map(r => Object.assign({}, r)); dlyDel = []; dlyDirty = false;
-  const empty = d.cfg && !d.cfg.kw.length && !d.cfg.ids.length;
-  $('dlyNote').textContent = 'تقرير يوم ' + d.day + (empty ? ' · قايمة الأصناف فاضية: مدير الفرع يحددها من شاشة الأدمن (قسم 9).' : (d.stockAt ? '. الكميات من استوك النهارده (الساعة ' + d.stockAt.slice(11) + ')، دخّل الهالك والفعلي.' : '. آخر رفع للاستوك قبل النهارده: ارفع ملف Inventory Balance بتاع النهارده، وبعدين دخّل الهالك والفعلي.') + ' الهالك تراكمي من أول الشهر (بيتكمل من آخر تسجيل): زوّد عليه لو زاد، وصفّره لو اتحوّل في السيستم. الفرق = الفعلي − (الكمية − الهالك).');
-  $('dlyConf').innerHTML = d.conf ? '✅ اتأكد بواسطة ' + esc(d.conf.by) + ' الساعة ' + esc(dlyTime(d.conf)) + (d.conf.n > 1 ? ' (تأكيد رقم ' + d.conf.n + ')' : '') : '';
-  $('dlyConfirm').textContent = d.conf ? 'تأكيد تاني بعد التعديل' : 'إنهاء وتأكيد التقرير';
-  $('dlyMakeRow').classList.toggle('hide', !d.conf);
-  $('dlyRepBox').classList.add('hide');
-  $('dlyFile').classList.toggle('hide', !!d.stockAt);   // استوك النهارده مرفوع: مفيش داعي لملف تاني
-  $('dlyGo').parentElement.classList.toggle('hide', !!d.stockAt);
-  dlyMonthRender(d.m, d.day);
-  dlyRender();
-}
-const dlyPayload = () => dlyRows.map(x => x.x ? { x: 1, rid: x.rid, id: String(x.id || '').trim(), d: String(x.d || '').trim(), a: x.a } : { id: x.id, w: x.w, a: x.a })
-  .concat(dlyDel.map(rid => ({ x: 1, rid: rid, del: 1 })));
-async function dlyOpen() {
-  $('dly').classList.remove('hide'); $('dlyMsg').textContent = 'جاري التحميل...';
-  try { const r = await apiPost({ action: 'dailyGet' }); if (!r.ok) throw new Error(r.error); dlySet(r.daily); $('dlyMsg').textContent = ''; }
-  catch (e) { $('dlyMsg').textContent = 'فشل: ' + e.message; }
-}
-$('dlyBtn').onclick = async () => { if (await canStep('daily')) dlyOpen(); };
-$('dlyClose').onclick = () => {
-  if (dlyDirty && !confirm('فيه أرقام ما اتحفظتش. تقفل من غير حفظ؟')) return;
-  $('dly').classList.add('hide'); loadDlyStat();
-};
-$('dlyList').addEventListener('input', e => {
-  const inp = e.target.closest('input[data-f]'); if (!inp) return;
-  const card = inp.closest('.dli'), r = dlyRows[Number(card.dataset.i)]; if (!r) return;
-  const f = inp.dataset.f;
-  r[f] = (f === 'id' || f === 'd') ? inp.value : dlyNum(inp.value); dlyDirty = true;
-  if (!r.x) { const d = dlyDiff(r), el = card.querySelector('.df'); el.textContent = dlyFmt(d); el.className = dlyCls(d); }
-});
-$('dlyList').addEventListener('click', e => {
-  const b = e.target.closest('[data-delx]'); if (!b) return;
-  const i = Number(b.dataset.delx), r = dlyRows[i]; if (!r) return;
-  if (r.rid && r.rid.charAt(0) === 'x') dlyDel.push(r.rid);   // صف اتحفظ على السيرفر قبل كده: لازم نبلّغه بالحذف
-  dlyRows.splice(i, 1); dlyDirty = true; dlyRender();
-});
-$('dlyAddX').onclick = () => {
-  dlyRows.push({ x: true, rid: 'n' + Date.now(), id: '', d: '', q: 0, w: '', a: '' }); dlyDirty = true; dlyRender();
-  const cards = $('dlyList').querySelectorAll('.dli'), last = cards[cards.length - 1];
-  if (last) { last.scrollIntoView({ block: 'center' }); const inp = last.querySelector('input'); if (inp) inp.focus(); }
-};
-$('dlyGo').onclick = () => {
-  const f = $('dlyFile').files[0];
-  if (!f) { $('dlyMsg').textContent = 'اختار الملف الأول'; return; }
-  if (dlyDirty) { $('dlyMsg').textContent = 'احفظ الأرقام الأول وبعدين ارفع الملف'; return; }
-  $('dlyGo').disabled = true; $('dlyMsg').textContent = 'جاري الرفع... (ممكن ياخد نص دقيقة)';
-  const fr = new FileReader();
-  fr.onload = async () => {
-    try {
-      const r = await apiPost({ action: 'dailyUpload', name: f.name, b64: String(fr.result).split(',')[1] });
-      if (!r.ok) throw new Error(r.error);
-      dlySet(r.daily); $('dlyFile').value = '';
-      $('dlyMsg').textContent = 'تم ✓ ' + r.daily.rows.length + ' صنف (جديد ' + r.daily.added + '، اتحدّث ' + r.daily.updated + ')';
-    } catch (e) { $('dlyMsg').textContent = 'فشل: ' + e.message; }
-    finally { $('dlyGo').disabled = false; }
-  };
-  fr.onerror = () => { $('dlyMsg').textContent = 'ماقدرتش أقرا الملف'; $('dlyGo').disabled = false; };
-  fr.readAsDataURL(f);
-};
-$('dsGo').onclick = () => {
-  const f = $('dsFile').files[0];
-  if (!f) { $('dlyMsg').textContent = 'اختار ملف تقرير المبيعات الأول'; return; }
-  if (dlyDirty) { $('dlyMsg').textContent = 'احفظ الأرقام الأول وبعدين ارفع التقرير'; return; }
-  $('dsGo').disabled = true; $('dlyMsg').textContent = 'جاري قراءة التقرير... (ممكن ياخد نص دقيقة)';
-  const fr = new FileReader();
-  fr.onload = async () => {
-    try {
-      const r = await apiPost({ action: 'salesUpload', name: f.name, b64: String(fr.result).split(',')[1] });
-      if (!r.ok) throw new Error(r.error);
-      const si = r.daily.salesInfo || {};
-      dlySet(r.daily); $('dsFile').value = '';
-      $('dlyMsg').textContent = 'تم ✓ مبيعات الاسكرين ' + si.sales + ' قطعة' + (si.other ? ' (اتستبعد ' + si.other + ' من مخزن تاني)' : '');
-    } catch (e) { $('dlyMsg').textContent = 'فشل: ' + e.message; }
-    finally { $('dsGo').disabled = false; }
-  };
-  fr.onerror = () => { $('dlyMsg').textContent = 'ماقدرتش أقرا الملف'; $('dsGo').disabled = false; };
-  fr.readAsDataURL(f);
-};
-$('dlySave').onclick = async () => {
-  if (!dlyRows.length) { $('dlyMsg').textContent = 'مفيش أصناف'; return; }
-  $('dlySave').disabled = true; $('dlyMsg').textContent = 'جاري الحفظ...';
-  try {
-    const r = await apiPost({ action: 'dailySave', items: dlyPayload() });
-    if (!r.ok) throw new Error(r.error);
-    dlySet(r.daily); $('dlyMsg').textContent = 'اتحفظ ✓';
-  } catch (e) { $('dlyMsg').textContent = 'فشل: ' + e.message; }
-  finally { $('dlySave').disabled = false; }
-};
-
-/* ---- الصورة: بتترسم على موبايل الموظف (canvas) وبتتبعت من قايمة المشاركة ---- */
-function dlyDraw(d) {
-  const rows = d.rows || [], W = 1080, PAD = 40, RH = 92, HH = 176, TH = 168, THR = 66, FH = 96, BH = d.m ? 320 : 0;
-  const H = HH + TH + BH + THR + rows.length * RH + FH;
-  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-  const g = cv.getContext('2d'), FONT = '"Segoe UI",Tahoma,Arial,sans-serif';
-  const T = (s, x, y, size, color, weight, align, dir) => { g.font = (weight || 400) + ' ' + size + 'px ' + FONT; g.fillStyle = color; g.textAlign = align || 'right'; g.direction = dir || 'rtl'; g.textBaseline = 'middle'; g.fillText(String(s), x, y); };
-  const RR = (x, y, w, h, r, c) => { g.fillStyle = c; g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); g.fill(); };
-  const fit = (s, maxW, size, weight) => { g.font = (weight || 400) + ' ' + size + 'px ' + FONT; s = String(s); if (g.measureText(s).width <= maxW) return s; while (s.length > 1 && g.measureText(s + '…').width > maxW) s = s.slice(0, -1); return s + '…'; };
-  const C = { red: ['#FCEBEB', '#791F1F'], green: ['#EAF3DE', '#27500A'], amber: ['#FAEEDA', '#633806'], gray: ['#EFEFEF', '#444444'] };
-  g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H);
-  g.fillStyle = '#185FA5'; g.fillRect(0, 0, W, HH);
-  T(DLY_NAME, W - PAD, 66, 52, '#ffffff', 700);
-  T('فرع ' + (d.bn || '') + ' · ' + d.day, W - PAD, 126, 32, '#B5D4F4', 400);
-  T('Dream 2000', PAD, 66, 32, '#B5D4F4', 700, 'left', 'ltr');
-  const st = dlyStats(rows), gap = 20, tw = (W - 2 * PAD - 2 * gap) / 3;
-  [['مطابق (أصناف)', st.m, C.green], ['عجز (قطعة)', st.s, C.red], ['زيادة (قطعة)', st.o, C.amber]].forEach((t, k) => {
-    const x = W - PAD - (k + 1) * tw - k * gap;
-    RR(x, HH + 24, tw, 120, 18, t[2][0]);
-    T(t[0], x + tw / 2, HH + 56, 26, t[2][1], 600, 'center');
-    T(t[1], x + tw / 2, HH + 108, 54, t[2][1], 800, 'center', 'ltr');
-  });
-  const mm = d.m;
-  if (mm) {   // مبيعات الاسكرين + نسبة هالك الشهر (لحد 10% تمام، أكتر مشكلة)
-    const yB = HH + TH, tw2 = (W - 2 * PAD - gap) / 2, cm = mm.st === 'bad' ? C.red : mm.st === 'ok' ? C.green : C.gray, bl = ['#E6F1FB', '#0C447C'];
-    RR(W - PAD - tw2, yB, tw2, 166, 18, bl[0]);
-    T('مبيعات الاسكرين', W - PAD - tw2 / 2, yB + 34, 26, bl[1], 600, 'center');
-    T(mm.hasSales ? mm.sales : '—', W - PAD - tw2 / 2, yB + 88, 56, bl[1], 800, 'center', 'ltr');
-    T('قطعة', W - PAD - tw2 / 2, yB + 140, 22, bl[1], 400, 'center');
-    RR(PAD, yB, tw2, 166, 18, cm[0]);
-    T('نسبة هالك الشهر', PAD + tw2 / 2, yB + 34, 26, cm[1], 600, 'center');
-    T(mm.pct === null ? '—' : mm.pct + '%', PAD + tw2 / 2, yB + 88, 56, cm[1], 800, 'center', 'ltr');
-    T('الهالك ' + mm.waste + (mm.hasSales ? ' من ' + mm.sales : ''), PAD + tw2 / 2, yB + 140, 22, cm[1], 400, 'center');
-    const by = yB + 202, bw = W - 2 * PAD, mx = 15, pc = mm.pct === null ? 0 : Math.min(mm.pct, mx), tx = PAD + bw * 10 / mx;
-    RR(PAD, by, bw, 18, 9, '#E4E4E4');
-    if (pc > 0) RR(PAD, by, Math.max(18, bw * pc / mx), 18, 9, mm.st === 'bad' ? '#A32D2D' : '#3B6D11');
-    g.fillStyle = '#A32D2D'; g.fillRect(tx - 2, by - 8, 4, 34);
-    T('0%', PAD, by + 46, 22, '#5E5E5E', 400, 'left', 'ltr');
-    T('10%', tx, by + 46, 24, '#A32D2D', 700, 'center', 'ltr');
-    T('15%', W - PAD, by + 46, 22, '#5E5E5E', 400, 'right', 'ltr');
-    T(mm.hasSales ? 'الفترة: ' + mm.from + ' ← ' + mm.to + ' · أيام متأكدة ' + mm.days.rec + ' من ' + mm.days.tot : 'تقرير مبيعات الاسكرين لسه ما اترفعش: النسبة هتظهر بعد رفعه', W - PAD, yB + 292, 24, '#5E5E5E', 400, 'right');
-  }
-  const NC = [503, 373, 243, 113], yh = HH + TH + BH + THR / 2;   // مراكز الأعمدة الرقمية: سيستم، هالك، فعلي، الفرق
-  T('الصنف', W - PAD - 18, yh, 26, '#5E5E5E', 600, 'right');
-  ['سيستم', 'هالك', 'فعلي', 'الفرق'].forEach((l, k) => T(l, NC[k], yh, 26, '#5E5E5E', 600, 'center'));
-  rows.forEach((r, i) => {
-    const y = HH + TH + BH + THR + i * RH, df = dlyDiff(r), col = df === null ? C.gray : df === 0 ? C.green : df < 0 ? C.red : C.amber;
-    RR(PAD, y + 5, W - 2 * PAD, RH - 10, 16, col[0]);
-    const nm = r.d || r.id;
-    T(fit(nm, 450, 28, 600), W - PAD - 18, y + 34, 28, col[1], 600, 'right', dlyDir(nm));
-    T(r.x ? 'خارج السيستم · ' + r.id : r.id, W - PAD - 18, y + 69, 22, col[1], 400, 'right', r.x ? 'rtl' : 'ltr');
-    T(r.q, NC[0], y + 46, 32, col[1], 600, 'center', 'ltr');
-    T(r.w === '' || r.w == null ? 0 : r.w, NC[1], y + 46, 32, col[1], 600, 'center', 'ltr');
-    T(r.a === '' || r.a == null ? '—' : r.a, NC[2], y + 46, 32, col[1], 600, 'center', 'ltr');
-    T(dlyFmt(df), NC[3], y + 46, 38, col[1], 800, 'center', 'ltr');
-  });
-  g.fillStyle = '#D1D1D1'; g.fillRect(PAD, H - FH, W - 2 * PAD, 2);
-  T(d.conf ? 'أكّده الموظف ' + d.conf.by + ' · ' + dlyTime(d.conf) : '', W - PAD, H - FH / 2 + 2, 26, '#5E5E5E', 400);
-  T('Dream 2000 · Inventory', PAD, H - FH / 2 + 2, 24, '#878787', 400, 'left', 'ltr');
-  return cv;
-}
-function dlyText(d, full) {
-  const rows = d.rows || [], st = dlyStats(rows);
-  const L = ['📋 ' + DLY_NAME, 'فرع ' + (d.bn || '') + ' · ' + d.day + (d.conf ? ' · اتأكد ' + dlyTime(d.conf) + ' (' + d.conf.by + ')' : ''), '🟢 مطابق ' + st.m + ' · 🔴 عجز ' + st.s + ' · 🟡 زيادة ' + st.o];
-  if (d.m) L.push('📦 مبيعات الاسكرين: ' + (d.m.hasSales ? d.m.sales : '—') + ' · 🗑 هالك الشهر: ' + d.m.waste + (d.m.pct === null ? '' : ' (' + d.m.pct + '% ' + (d.m.st === 'ok' ? '🟢' : '🔴') + ')'));
-  if (full) {
-    L.push('');
-    rows.forEach(r => { const df = dlyDiff(r); L.push((df === null ? '⚪' : df === 0 ? '🟢' : df < 0 ? '🔴' : '🟡') + ' ' + (r.d || r.id) + ' [' + r.id + ']' + (r.x ? ' (خارج السيستم)' : '') + ': كمية ' + r.q + ' · هالك ' + (r.w === '' || r.w == null ? 0 : r.w) + ' · فعلي ' + (r.a === '' || r.a == null ? '—' : r.a) + ' · فرق ' + dlyFmt(df)); });
-  }
-  return L.join('\n');
-}
-async function dlyBuild() {
-  if (!dlyD) return;
-  const cv = dlyDraw(dlyD);
-  dlyBlob = await new Promise(ok => cv.toBlob(ok, 'image/png'));
-  if (dlyUrl) { URL.revokeObjectURL(dlyUrl); dlyUrl = ''; }
-  if (!dlyBlob) { $('dlyMsg').textContent = 'مقدرتش أجهّز الصورة. استخدم "نسخ النص".'; }
-  else { dlyUrl = URL.createObjectURL(dlyBlob); $('dlyImg').src = dlyUrl; }
-  $('dlyRepBox').classList.remove('hide');
-  $('dlyRepBox').scrollIntoView({ block: 'start' });
-}
-function dlyDownload() {
-  if (!dlyUrl || !dlyD) return;
-  const a = document.createElement('a'); a.href = dlyUrl; a.download = 'screens-' + dlyD.day + '.png';
-  document.body.appendChild(a); a.click(); a.remove();
-}
-async function dlyShareImg(auto) {
-  if (!dlyBlob || !dlyD) return;
-  const file = new File([dlyBlob], 'screens-' + dlyD.day + '.png', { type: 'image/png' });
-  const can = !!(navigator.canShare && navigator.canShare({ files: [file] }));
-  if (auto && !can) return;
-  if (can) {
-    try { await navigator.share({ files: [file], title: DLY_NAME, text: dlyText(dlyD, false) }); return; }
-    catch (e) {
-      if (e && e.name === 'AbortError') return;
-      if (auto) { $('dlyMsg').textContent = 'اتأكد ✓ دوس "إرسال على واتساب" عشان تبعت الصورة'; return; }
-    }
-  }
-  dlyDownload();
-  window.open('https://wa.me/?text=' + encodeURIComponent(dlyText(dlyD, false)), '_blank');
-  $('dlyMsg').textContent = 'الصورة اتحمّلت على الموبايل. ابعتها في واتساب من المعرض (المتصفح ده مش بيدعم مشاركة الصور مباشرة).';
-}
-$('dlyConfirm').onclick = async () => {
-  if (!dlyRows.length) { $('dlyMsg').textContent = 'مفيش أصناف'; return; }
-  const miss = dlyRows.filter(r => !r.x && (r.a === '' || r.a == null));
-  if (miss.length) { $('dlyMsg').textContent = 'لسه ما دخلتش "الفعلي" لـ ' + miss.length + ' صنف: ' + miss.slice(0, 3).map(r => cut(r.d || r.id, 28)).join('، ') + (miss.length > 3 ? ' ...' : ''); return; }
-  if (dlyRows.some(r => r.x && (!String(r.id || '').trim() || !(Number(r.a) >= 1)))) { $('dlyMsg').textContent = 'صنف الزيادة لازم له كود وعدد (1 أو أكتر)، أو احذفه'; return; }
-  if (!confirm('تأكيد ' + DLY_NAME + '؟ الأرقام هتتحفظ وتتجهز صورة التقرير للنشر على واتساب.')) return;
-  $('dlyConfirm').disabled = true; $('dlyMsg').textContent = 'جاري التأكيد...';
-  try {
-    const r = await apiPost({ action: 'dailyConfirm', items: dlyPayload() });
-    if (!r.ok) throw new Error(r.error);
-    dlySet(r.daily);
-    await dlyBuild();
-    $('dlyMsg').textContent = 'اتأكد ✓ ابعت الصورة على جروب الفرع';
-    dlyShareImg(true);
-  } catch (e) {
-    $('dlyMsg').textContent = 'فشل: ' + e.message;
-    try { const g = await apiPost({ action: 'dailyGet' }); if (g && g.ok) dlySet(g.daily); } catch (e2) { /* keep what is on screen */ }
-  } finally { $('dlyConfirm').disabled = false; }
-};
-$('dlyMake').onclick = async () => {
-  if (dlyDirty) { $('dlyMsg').textContent = 'فيه أرقام ما اتحفظتش. اضغط حفظ أو تأكيد الأول'; return; }
-  await dlyBuild(); $('dlyMsg').textContent = '';
-};
-$('dlyShare').onclick = () => dlyShareImg(false);
-$('dlySaveImg').onclick = dlyDownload;
-$('dlyCopyTxt').onclick = async () => { $('dlyMsg').textContent = (dlyD && await copyText(dlyText(dlyD, true))) ? 'اتنسخ النص ✓' : 'النسخ فشل'; };
-/* شاشة الفئات: حالة تقرير النهارده (تنبيه بس، والموظف يقدر يتخطاه) */
-async function loadDlyStat() {
-  dlyStat = null;
-  try { const r = await apiPost({ action: 'dailyStatus' }); if (r && r.ok) dlyStat = r.daily; } catch (e) { /* offline: no warning */ }
-  renderTasks();
-}
-/* admin: which items are "daily" (keywords + extra IDs) */
-async function loadDailyCfg() {
-  const r = await adm({ action: 'dailyCfg' }, () => '');
-  if (r && r.cfg) { $('dKw').value = r.cfg.kw.join(', '); $('dIds').value = r.cfg.ids.join(', '); }
-}
-$('dCfgSave').onclick = () => adm({ action: 'dailyCfg', set: true, kw: $('dKw').value, ids: $('dIds').value }, () => 'اتحفظت قايمة الأصناف اليومية ✓');
-/* supervisor: all branches, one day */
-let sdData = [], sdDay = '';
-const sdSum = rows => { let done = 0, bad = 0; rows.forEach(r => { if (r.a !== '' && r.a != null) { done++; if (r.df) bad++; } }); return { n: rows.length, done, bad }; };
-const supMonthTxt = m => !m ? '' : ' · هالك الشهر ' + (m.pct === null ? m.waste + (m.hasSales ? '' : ' (من غير تقرير مبيعات)') : '<b style="color:' + (m.st === 'bad' ? '#f87171' : '#4ade80') + '">' + m.pct + '%</b> (' + m.waste + ' من ' + m.sales + ')');
-function renderSupDaily() {
-  $('sdList').innerHTML = sdData.map(b => {
-    if (b.err) return '<div class="sdb"><b>' + esc(b.n) + '</b> <span class="note">خطأ: ' + esc(b.err) + '</span></div>';
-    const s = sdSum(b.rows);
-    const head = '<b>' + esc(b.n) + '</b> <span class="note">' + (!b.on ? 'القايمة مش متحددة' : !s.n ? 'لسه ما رفعش ملف اليوم' : s.done + ' من ' + s.n + ' اتسجل' + (s.bad ? ' · فرق في ' + s.bad : '') + (b.conf ? ' · ✅ اتأكد ' + esc(dlyTime(b.conf)) + ' (' + esc(b.conf.by) + ')' : ' · لسه ما اتأكدش')) + supMonthTxt(b.m) + '</span>';
-    if (!b.rows.length) return '<div class="sdb">' + head + '</div>';
-    return '<div class="sdb">' + head + '<div class="sdw"><table class="dt"><tr><th>الكود</th><th>الصنف</th><th>كمية</th><th>هالك</th><th>فعلي</th><th>فرق</th></tr>' +
-      b.rows.map(r => { const pend = r.a === '' || r.a == null; return '<tr class="' + (pend ? 'pend' : r.df ? 'bad' : '') + '"><td>' + esc(r.id) + '</td><td>' + esc(r.d) + (r.x ? ' <span class="tag warn">خارج السيستم</span>' : '') + '</td><td>' + r.q + '</td><td>' + (r.w === '' ? 0 : r.w) + '</td><td>' + (pend ? '—' : r.a) + '</td><td>' + (pend ? '—' : dlyFmt(r.df)) + '</td></tr>'; }).join('') + '</table></div></div>';
-  }).join('') || '<p class="note">مفيش فروع.</p>';
-}
-async function loadSupDaily() {
-  $('sdMsg').textContent = 'جاري التحميل...';
-  try {
-    const r = await apiPost({ action: 'dailyOverview', day: sdDay });
-    if (!r.ok) throw new Error(r.error);
-    sdData = r.daily.list; sdDay = r.daily.day; $('sdDay').value = sdDay; renderSupDaily(); $('sdMsg').textContent = '';
-  } catch (e) { $('sdMsg').textContent = 'فشل: ' + e.message; }
-}
-function waDailyText() {
-  const L = ['📋 ' + DLY_NAME + ' - ' + sdDay];
-  sdData.forEach(b => {
-    if (b.err || !b.on) return;
-    const s = sdSum(b.rows);
-    L.push('', '🏬 ' + b.n + (s.n ? ' (' + s.done + '/' + s.n + ')' : ' — لسه ما رفعش') + (s.n ? (b.conf ? ' ✅ مؤكد ' + dlyTime(b.conf) : ' ⏳ لسه ما اتأكدش') : ''));
-    if (b.m && b.m.hasSales) L.push('📦 مبيعات الاسكرين ' + b.m.sales + ' · هالك الشهر ' + b.m.waste + ' (' + (b.m.pct === null ? '—' : b.m.pct + '%') + ' ' + (b.m.st === 'bad' ? '🔴' : '🟢') + ')');
-    b.rows.forEach(r => { const pend = r.a === '' || r.a == null; L.push('• ' + (r.d || r.id) + ' [' + r.id + ']' + (r.x ? ' (خارج السيستم)' : '') + ': كمية ' + r.q + ' · هالك ' + (r.w === '' ? 0 : r.w) + ' · فعلي ' + (pend ? '—' : r.a) + ' · فرق ' + (pend ? '—' : dlyFmt(r.df))); });
-  });
-  return L.join('\n');
-}
-$('supDlyBtn').onclick = () => { $('supDly').classList.remove('hide'); sdDay = sdDay || localDay(); loadSupDaily(); };
-$('sdRefresh').onclick = () => { sdDay = $('sdDay').value || localDay(); loadSupDaily(); };
-$('sdClose').onclick = () => $('supDly').classList.add('hide');
-$('sdWa').onclick = () => window.open('https://wa.me/?text=' + encodeURIComponent(waDailyText()), '_blank');
-
-/* ====== الإشعارات (OneSignal) ====== */
-let OSig = null, pushLoading = false;
-async function pushStart() {
-  if (OSig) { OSig.login(emp); return; }
-  if (pushLoading) return;
-  pushLoading = true;
-  try {
-    const c = await apiPost({ action: 'pushCfg' });
-    if (!c.ok || !c.appId) { pushLoading = false; return; }
-    const base = location.pathname.replace(/[^/]*$/, '');
-    window.OneSignalDeferred = window.OneSignalDeferred || [];
-    window.OneSignalDeferred.push(async O => {
-      await O.init({ appId: c.appId, serviceWorkerPath: base.slice(1) + 'sw.js', serviceWorkerParam: { scope: base } });
-      OSig = O;
-      if (emp) await O.login(emp);
-      document.querySelectorAll('.pushBtns').forEach(x => x.classList.remove('hide'));
-    });
-    const s = document.createElement('script');
-    s.src = 'https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js'; s.defer = true;
-    s.onerror = () => { pushLoading = false; s.remove(); };
-    document.head.appendChild(s);
-  } catch (e) { pushLoading = false; }
-}
-function pushStop() { if (OSig) OSig.logout(); }
-document.querySelectorAll('.pushOn').forEach(b => {
-  b.onclick = async () => {
-    if (!OSig) return;
-    await OSig.Notifications.requestPermission();
-    toast(OSig.Notifications.permission ? 'الإشعارات اتفعّلت ✓' : 'الإشعارات مقفولة: اسمح بيها من إعدادات المتصفح');
-  };
-});
-document.querySelectorAll('.pushTry').forEach(b => {
-  b.onclick = async () => {
-    try { const r = await apiPost({ action: 'pushTest' }); toast(r.ok ? 'اتبعت، استنى ثواني' : r.error); } catch (e) { toast('مفيش نت'); }
-  };
-});
-
-/* ====== المساعد (ردود جاهزة، مجاني ومن غير API) ====== */
-let aiName = 'نجم';
-const shown = id => !$(id).classList.contains('hide');
-function aiAdd(text, me) {
-  const d = document.createElement('div'); d.className = 'it' + (me ? ' warn' : '');
-  d.style.whiteSpace = 'pre-wrap'; d.textContent = text; $('aiLog').appendChild(d); d.scrollIntoView({ block: 'end' });
-}
-function aiOpen(label, k) {
-  const b = document.createElement('button'); b.className = 'pri'; b.textContent = 'افتح ' + label; b.onclick = () => aiGo(k);
-  $('aiLog').appendChild(b); b.scrollIntoView({ block: 'end' });
-}
-function aiReset(name) {
-  aiName = name === 'Area Manager' ? 'ريس' : String(name || '').split(' ')[0] || 'نجم'; $('aiLog').innerHTML = ''; $('aiBtn').classList.remove('hide');
-  aiAdd('أهلاً يا ' + aiName + ' 😄 أنا معاك. دوس على سؤال من تحت أو اكتبه.');
-}
-function aiHide() { $('aiBtn').classList.add('hide'); $('aiBox').classList.add('hide'); }
-function aiGo(k) {
-  $('aiBox').classList.add('hide');
-  if (k === 'stock') $('stkBtn').click();
-  else if (k === 'daily') $('dlyBtn').click();
-  else if (k === 'count') { if (shown('pick')) $('pickGo').click(); else if (role === 'manager' && shown('sup')) $('mgrCount').click(); }
-  else if (k === 'remaining' && isValidCat(cat)) openRem(selRules().map(ruleKey));
-  else if (k === 'search') openSearch();
-  else if (k === 'dailyall') $('supDlyBtn').click();
-}
-const watching = () => isView() && shown('sup');
-function aiLeft() {
-  if (watching()) {
-    const l = supLive();
-    if (!l.length) return aiAdd('لسه مفيش أرقام قدامي يا ' + aiName + '. استنى الملخص يحمّل واسألني تاني.');
-    return aiAdd('بص يا ' + aiName + ' 👀\n' + l.map(x => '• ' + x.n + ': ' + pct(x.totals.done, x.totals.units) + '% (' + x.totals.done + ' من ' + x.totals.units + ')' + (x.held && x.held.q ? ' · زائد محجوز ' + x.held.q : '')).join('\n'));
-  }
-  if (!isValidCat(cat)) return aiAdd('البيانات لسه بتحمّل، ثانية وتعالى تاني ⏳');
-  const st = statsOf(allUnits(selRules()));
-  if (!st.total) return aiAdd('مفيش جرد متحدد النهارده يا ' + aiName + '. يوم المنى 😄 بس اتأكد من المدير.');
-  if (st.done >= st.total) return aiAdd('خلصت الأكواد كلها يا ' + aiName + ' 👏' + (st.left ? ' بس فاضل ' + st.left + ' قطعة، بص عليهم.' : ' تسلم إيدك!'));
-  aiAdd('عدّيت ' + st.done + ' من ' + st.total + '، فاضل ' + (st.total - st.done) + ' كود (' + st.left + ' قطعة). ' + (st.done * 2 >= st.total ? 'عدّيت النص، شد حيلك 💪' : 'يلا بينا، الأصناف مش هتعد نفسها 😄'));
-  aiOpen('قايمة المتبقي', 'remaining');
-}
-function aiNext() {
-  if (watching()) { aiAdd('ابدأ بالفروع اللي في بانر "محتاجة متابعة"، وبعدها تقرير الاسكرين.'); return aiOpen('تقرير الاسكرين للفروع', 'dailyall'); }
-  if (!isValidCat(cat)) return aiLeft();
-  if (stepBlock('daily')) { aiAdd('أول حاجة يا ' + aiName + ': استوك النهارده. من غيره بنعد على الهوا 🙃'); return aiOpen('رفع الاستوك', 'stock'); }
-  if (dlyStat && dlyStat.on && !dlyStat.conf) { aiAdd('الاستوك تمام ✅ دلوقتي تقرير جرد الاسكرين.'); return aiOpen('تقرير الاسكرين', 'daily'); }
-  aiAdd('كله جاهز، على الجرد يا بطل 🚀'); if (shown('pick') || shown('sup')) aiOpen('الجرد', 'count');
-}
-const AI_QA = [
-  { t: 'أعمل إيه دلوقتي؟', k: /دلوقت|ابدأ|ابدا|أبدأ/, f: aiNext },
-  { t: 'فاضلي إيه؟', k: /فاضل|باقي|متبقي|خلصت|وصلت/, f: aiLeft },
-  { t: 'الباركود مش بيقرا', k: /باركود|بيقرا|يقرا|كاميرا|سكان/, f: () => { aiAdd('حصلت مع أجدعها ناس 😅\n1. قرّب أو بعّد شوية وثبّت إيدك\n2. زوّد النور، ولو الباركود بيلمع طفّي الكشاف\n3. دوس "الباركود مش بيقرا؟" واقرا الرقم المطبوع أو ابحث بالاسم'); if (shown('main')) aiOpen('البحث بالاسم', 'search'); } },
-  { t: 'منتج زائد يعني إيه؟', k: /زائد|زايد|زياد/, f: () => aiAdd('يعني العدد زاد عن السيستم، فما اتعدش. حطّه على جنب لحد ما المدير يراجعه. مش هدية يا ' + aiName + ' 😄') },
-  { t: 'مش في السيستم', k: /سيستم|مش موجود/, f: () => aiAdd('الرقم ده مش في استوك الفرع. لو هو سيريال تاني لنفس الجهاز اربطه من تحت نتيجة السكان، غير كده سيبه وبلّغ المدير.') },
-  { t: 'سكنت غلط', k: /غلط|رجوع|الغي|ألغي|امسح/, f: () => aiAdd('بسيطة 😌 دوس زرار "رجوع" جنب الكاميرا، بيلغي آخر سكان.') },
-  { t: 'الاستوك', k: /استوك|ستوك/, f: () => { aiAdd('طلّع تقرير Inventory Balance من السيستم (xlsx) وارفعه. بيستبدل القديم، فاتأكد إنه بتاع فرعك.'); if (!watching()) aiOpen('رفع الاستوك', 'stock'); } },
-  { t: 'تقرير الاسكرين', k: /اسكرين|سكرين|هالك/, f: () => { aiAdd('دخّل الهالك (من أول الشهر) والفعلي، ودوس تأكيد وابعت الصورة على الجروب.\nالفرق = الفعلي − (الكمية − الهالك)'); aiOpen('تقرير الاسكرين', watching() ? 'dailyall' : 'daily'); } },
-  { t: 'ازيك', k: /ازيك|إزيك|عامل|صباح|مساء|هاي|هلا|السلام/, f: () => aiAdd('فل الفل يا ' + aiName + ' 😎 بعد الأصناف وأنا مبسوط. تحب تعرف فاضلك إيه؟') },
-  { t: 'شكرا', k: /شكر|تسلم|ميرسي/, f: () => aiAdd('تحت أمرك يا ' + aiName + ' 🙌') }
-];
-function aiAsk(q) {
-  q = q.trim(); if (!q) return;
-  aiAdd(q, true);
-  const hit = AI_QA.find(x => x.t === q) || AI_QA.find(x => x.k.test(q));
-  if (hit) hit.f(); else aiAdd('دي مش في دماغي لسه يا ' + aiName + ' 😅 جرّب سؤال من الأزرار، أو اسأل مدير الفرع.');
-}
-$('aiChips').innerHTML = AI_QA.slice(0, 6).map(x => '<span class="chip">' + x.t + '</span>').join('');
-$('aiChips').addEventListener('click', e => { const c = e.target.closest('.chip'); if (c) aiAsk(c.textContent); });
-const aiSend = () => { const q = $('aiIn').value; $('aiIn').value = ''; aiAsk(q); };
-$('aiBtn').onclick = () => { disarm(); $('aiBox').classList.remove('hide'); };
-$('aiClose').onclick = () => $('aiBox').classList.add('hide');
-$('aiSend').onclick = aiSend;
-$('aiIn').addEventListener('keydown', e => { if (e.key === 'Enter') aiSend(); });
-
-/* ====== PWA: install + service worker ====== */
-let deferredInstall = null;
-window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; $('installBtn').classList.remove('hide'); });
-window.addEventListener('appinstalled', () => { deferredInstall = null; $('installBtn').classList.add('hide'); });
-$('installBtn').onclick = async () => {
-  if (!deferredInstall) return;
-  deferredInstall.prompt();
-  try { await deferredInstall.userChoice; } catch (e) {}
-  deferredInstall = null; $('installBtn').classList.add('hide');
-};
-if (/iphone|ipad|ipod/i.test(navigator.userAgent) && !(window.matchMedia('(display-mode: standalone)').matches || navigator.standalone)) $('iosHint').classList.remove('hide');
-if ('serviceWorker' in navigator) window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
-
-/* ====== boot ====== */
-document.querySelectorAll('.logoImg').forEach(i => {
-  i.onerror = () => { const d = document.createElement('div'); d.className = 'logoTxt'; d.textContent = 'DREAM 2000'; i.replaceWith(d); };
-  i.src = 'logo.png';
-});
-
-document.querySelectorAll('i[data-ic]').forEach(e => { e.outerHTML = ic(e.dataset.ic); });
-applyTheme();
-cat = null; LS.set('cat', null); // مفيش كتالوج متخزن على الجهاز قبل تسجيل الدخول
-autoLogin();   // الموبايل المحفوظ بيدخل لوحده
-</script>
-</body>
-</html>
+  admTiles.forEach((t, i) => t.classList.toggle('hide
