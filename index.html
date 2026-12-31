@@ -1,14 +1,15 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" class="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0d141c">
+<meta name="theme-color" content="#f1f6f9">
+<meta name="color-scheme" content="light">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="جرد Dream">
 
 <title>Dream 2000 | جرد المخزون</title>
@@ -77,7 +78,7 @@ button.danger{background:linear-gradient(135deg,#ef4444,#b91c1c);border-color:tr
 .kpi div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}
 .kpi b{display:block;font-size:22px}
 .kpi span{font-size:12px;color:var(--mut)}
-.kpi .g b{color:#4ade80}.kpi .w b{color:#fbbf24}.kpi .r b{color:#f87171}
+.kpi .g b{color:#15803d}.kpi .w b{color:#b45309}.kpi .r b{color:#b91c1c}
 details.grp{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:8px 0;padding:10px}
 details.grp summary{cursor:pointer;font-size:15px;line-height:1.7}
 details.grp .pbar{margin:6px 0}
@@ -161,9 +162,15 @@ html.light .pc.ok{color:#14532d;background:rgba(124,184,47,.3)}
 .rule.top{border-color:rgba(245,158,11,.75);box-shadow:0 0 0 1px rgba(245,158,11,.3),var(--gshadow)}
 body{padding-bottom:calc(env(safe-area-inset-bottom) + 76px)}
 .modal{padding-bottom:84px}
-#admGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}
-#admGrid button{min-height:86px;flex-direction:column;gap:8px}
-#admGrid .ic{width:28px;height:28px;margin:0;color:var(--brand)}
+.admHead{width:100%;justify-content:flex-start;min-height:60px;margin-top:8px;padding:12px 16px;text-align:start}
+.admHead .ic{width:24px;height:24px;margin-inline-end:12px;color:var(--brand)}
+.admHead span{flex:1}
+.admHead::after{content:"";width:9px;height:9px;border:solid var(--mut);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}
+.admHead[aria-expanded=true]{border-color:var(--pri);border-radius:14px 14px 0 0}
+.admHead[aria-expanded=true]::after{transform:rotate(225deg)}
+.admBody{border:1px solid var(--pri);border-top:0;border-radius:0 0 14px 14px;padding:4px 12px 12px}
+#admBox .admBody>h3{display:none}
+#admClose{margin-top:12px}
 #askBox{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;padding:12px}
 #askBox>div{width:100%;max-width:536px;background:var(--card);border:1px solid var(--gline);border-radius:20px;padding:16px;margin-bottom:env(safe-area-inset-bottom)}
 #askTxt{white-space:pre-line;font-size:17px;line-height:1.7;margin:0 0 8px}
@@ -203,7 +210,7 @@ body{padding-bottom:calc(env(safe-area-inset-bottom) + 76px)}
   <div class="row"><button class="pri" id="goBtn">دخول</button></div>
   <div class="row"><button id="installBtn" class="pri hide"><i data-ic="download"></i>تثبيت التطبيق على الموبايل</button></div>
   <p id="iosHint" class="note hide">للتثبيت على الآيفون: افتح الرابط في Safari، اضغط زرار المشاركة (Share) ثم "إضافة إلى الشاشة الرئيسية" (Add to Home Screen).</p>
-  <div class="row"><button id="adminBtn0">أدمن</button><button id="themeBtn0"></button></div>
+  <div class="row"><button id="adminBtn0">أدمن</button></div>
   <p id="loginMsg" class="note"></p>
   <div class="credit">نظام جرد المخزون · Dream 2000<br>تصميم وتطوير: <b>Abdallah Mohamed</b></div>
 </section>
@@ -228,7 +235,7 @@ body{padding-bottom:calc(env(safe-area-inset-bottom) + 76px)}
 <!-- Main -->
 <section id="main" class="hide">
   <div class="bar">
-    <span>الموظف: <b id="empLbl"></b> · <a href="#" id="outBtn" style="color:var(--mut)">خروج</a> · <a href="#" id="themeBtn" style="color:var(--mut)"></a></span>
+    <span>الموظف: <b id="empLbl"></b> · <a href="#" id="outBtn" style="color:var(--mut)">خروج</a></span>
     <span id="syncLbl"></span>
   </div>
   <div class="note"><span id="scopeLbl"></span> · <a href="#" id="chgCat" style="color:#6cc7ec">غيّر</a></div>
@@ -441,7 +448,8 @@ body{padding-bottom:calc(env(safe-area-inset-bottom) + 76px)}
     <h3>9) أصناف تقرير جرد الاسكرين اليومي</h3>
     <p class="note">أصناف سريعة الحركة (زي خامات الشاشات) بتتعد كل يوم في "تقرير جرد الاسكرين اليومي": كمية السيستم + هالك + فعلي = فرق. حدّدها بكلمات في وصف الصنف، وبأكواد إضافية (الكود اللي مش في ملف اليوم بيظهر بكمية 0، وممكن تكتب اسمه بعد علامة =).</p>
     <input id="dKw" type="text" autocomplete="off" dir="ltr" placeholder="كلمات بفاصلة: PROTECTION MATERIAL, ANTIBACTERIAL, SKIN BACK">
-    <input id="dIds" type="text" autocomplete="off" dir="ltr" placeholder="أكواد إضافية بفاصلة: 104D5872=SCREEN DEVIA SOFT, 104D5787">
+    <p class="note">أكواد إضافية (بفاصلة):</p>
+    <input id="dIds" type="text" autocomplete="off" dir="ltr" placeholder="104D5872=SCREEN DEVIA SOFT, 104D5787" aria-label="أكواد إضافية">
     <div class="row"><button class="pri" id="dCfgSave">حفظ قايمة الأصناف اليومية</button></div>
     <div class="row"><button id="admClose">رجوع</button></div>
   </div>
@@ -547,6 +555,11 @@ const ICONS = {
   chart: '<line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>',
   alert: '<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>'
 };
+Object.assign(ICONS, {
+  users: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  lock: '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>'
+});
 const ic = n => '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[n] || '') + '</svg>';
 const LS = {
   get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
@@ -902,15 +915,6 @@ function checkComplete() {
   fresh.forEach(k => { announced[k] = 1; });
   if (fresh.length) celebrate(all && any ? 'all' : fin[fresh[0]]);
 }
-/* ====== theme ====== */
-function applyTheme() {
-  const l = LS.get('light', false), t = l ? ic('moon') + 'وضع داكن' : ic('sun') + 'وضع فاتح';
-  document.documentElement.classList.toggle('light', l);
-  $('themeBtn').innerHTML = t; $('themeBtn0').innerHTML = t;
-  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = l ? '#f1f6f9' : '#0d141c';
-}
-function flipTheme(e) { if (e) e.preventDefault(); LS.set('light', !LS.get('light', false)); applyTheme(); }
-$('themeBtn').onclick = flipTheme; $('themeBtn0').onclick = flipTheme;
 /* ====== remaining grouped by brand ====== */
 let remByBrand = LS.get('remByBrand', false);
 const brandOf = it => (it.b && String(it.b).trim()) || 'بدون براند';
@@ -1576,7 +1580,6 @@ async function areaLogin() {
 }
 function applyScope() {
   const sup = adminScope === 'super', o = branchesList.map(b => '<option value="' + esc(b.c) + '">' + esc(b.n) + '</option>').join('');
-  admTiles.forEach((t, i) => t.classList.toggle('hide', !sup && $('superBox').contains(admSecs[i])));
   $('superBox').classList.toggle('hide', !sup); $('eBr').classList.toggle('hide', !sup);
   $('eBr').innerHTML = o; $('bPinBr').innerHTML = o; $('eBr').value = adminBranch;
   ['supervisor', 'manager'].forEach(v => { const op = $('eRole').querySelector('option[value=' + v + ']'); op.hidden = !sup; op.disabled = !sup; });
@@ -1587,7 +1590,7 @@ function closeAdmin() {
   if (was && token && counting() && isValidCat(cat)) loadCatalog().then(() => { renderProgAll(); loadProgress(); });
 }
 $('adminBtn').onclick = openAdmin; $('adminBtn0').onclick = openAdmin; $('mgrAdm').onclick = openAdmin;
-$('admClose').onclick = closeAdmin; $('admClose0').onclick = closeAdmin;
+$('admClose').onclick = () => admOpen >= 0 ? admShow(-1) : closeAdmin(); $('admClose0').onclick = closeAdmin;
 
 async function adm(body, ok) {
   $('admMsg').textContent = 'جاري التنفيذ...';
@@ -1771,7 +1774,7 @@ function renderSerList() {
 }
 function srAfter() {
   const r = recent[0];
-  if (r) { $('srMsg').textContent = (r.desc ? r.desc.slice(0, 40) + ' × ' : '') + r.qty + ' · ' + STATUS[r.status][0]; $('srMsg').style.color = r.kind === 'bad' ? '#f87171' : r.kind === 'warn' ? '#fbbf24' : '#4ade80'; }
+  if (r) { $('srMsg').textContent = (r.desc ? r.desc.slice(0, 40) + ' × ' : '') + r.qty + ' · ' + STATUS[r.status][0]; $('srMsg').style.color = r.kind === 'bad' ? '#b91c1c' : r.kind === 'warn' ? '#b45309' : '#15803d'; }
 }
 $('srBtn').onclick = openSearch;
 $('srClose').onclick = closeSearch;
@@ -1955,7 +1958,7 @@ function renderRep() {
   h += '<p class="note">دوس على مربع الناقص أو الزيادة أو المحجوز أو مش في السيستم عشان تعالجه.</p><div class="sub">حسب التصنيف</div>';
   h += R.groups.length ? R.groups.map(g =>
     '<details class="grp"><summary>' + esc(g.name) + ' · ' + g.done + '/' + g.units + ' (' + pct(g.done, g.units) + '%)' +
-    (g.shortQty ? ' · <span style="color:#f87171">ناقص ' + g.shortQty + '</span>' : ' · ✅') + (g.overQty ? ' · <span style="color:#fbbf24">زيادة ' + g.overQty + '</span>' : '') +
+    (g.shortQty ? ' · <span style="color:#b91c1c">ناقص ' + g.shortQty + '</span>' : ' · ✅') + (g.overQty ? ' · <span style="color:#b45309">زيادة ' + g.overQty + '</span>' : '') +
     '</summary><div class="pbar"><i style="width:' + pct(g.done, g.units) + '%"></i></div>' +
     (g.miss.length ? '<div class="sub">العجز / لم يُجرد</div>' + g.miss.map(x => '<div class="it bad"><div class="v">' + esc(x.d) + '</div><div class="m">' + esc(x.i) + (x.s ? ' · ' + esc(x.s) : '') + ' · مطلوب ' + x.sys + ' · اتعد ' + x.act + '</div></div>').join('') + (g.missMore ? '<p class="note">+ ' + g.missMore + ' صنف تاني مش ظاهرين</p>' : '') : '') +
     (g.overs.length ? '<div class="sub">الزيادة</div>' + g.overs.map(x => '<div class="it warn"><div class="v">' + esc(x.d) + '</div><div class="m">' + esc(x.i) + (x.s ? ' · ' + esc(x.s) : '') + ' · مطلوب ' + x.sys + ' · اتعد ' + x.act + '</div></div>').join('') : '') +
@@ -2501,7 +2504,7 @@ function dlyRender() {
       '<div><label>الفرق</label><div class="' + dlyCls(d) + '">' + dlyFmt(d) + '</div></div></div></div>';
   }).join('') : '<p class="note">' + (dlyD && dlyD.stockAt ? 'مفيش أصناف من القايمة في استوك النهارده. راجع قايمة الأصناف (قسم 9).' : 'مفيش أصناف النهارده. ارفع ملف Inventory Balance بتاع النهارده.') + '</p>';
 }
-const WST = { ok: ['#4ade80', '🟢 تمام'], bad: ['#f87171', '🔴 مشكلة (فوق 10%)'], na: ['#8fa3b8', ''] };
+const WST = { ok: ['#15803d', '🟢 تمام'], bad: ['#b91c1c', '🔴 مشكلة (فوق 10%)'], na: ['#8fa3b8', ''] };
 function dlyMonthRender(m, day) {
   const el = $('dlyMonth');
   if (!m) { el.classList.add('hide'); return; }
@@ -2749,7 +2752,7 @@ $('dCfgSave').onclick = () => adm({ action: 'dailyCfg', set: true, kw: $('dKw').
 /* supervisor: all branches, one day */
 let sdData = [], sdDay = '';
 const sdSum = rows => { let done = 0, bad = 0; rows.forEach(r => { if (r.a !== '' && r.a != null) { done++; if (r.df) bad++; } }); return { n: rows.length, done, bad }; };
-const supMonthTxt = m => !m ? '' : ' · هالك الشهر ' + (m.pct === null ? m.waste + (m.hasSales ? '' : ' (من غير تقرير مبيعات)') : '<b style="color:' + (m.st === 'bad' ? '#f87171' : '#4ade80') + '">' + m.pct + '%</b> (' + m.waste + ' من ' + m.sales + ')');
+const supMonthTxt = m => !m ? '' : ' · هالك الشهر ' + (m.pct === null ? m.waste + (m.hasSales ? '' : ' (من غير تقرير مبيعات)') : '<b style="color:' + (m.st === 'bad' ? '#b91c1c' : '#15803d') + '">' + m.pct + '%</b> (' + m.waste + ' من ' + m.sales + ')');
 function renderSupDaily() {
   $('sdList').innerHTML = sdData.map(b => {
     if (b.err) return '<div class="sdb"><b>' + esc(b.n) + '</b> <span class="note">خطأ: ' + esc(b.err) + '</span></div>';
@@ -2913,26 +2916,28 @@ document.querySelectorAll('.logoImg').forEach(i => {
 });
 
 document.querySelectorAll('i[data-ic]').forEach(e => { e.outerHTML = ic(e.dataset.ic); });
-applyTheme();
 const admSecs = [], admTiles = [];
-const ADM_NAMES = ['تقرير الجرد', 'أداء الموظفين', 'جرد شامل طارئ', 'رفع الاستوك', 'الجدول الأسبوعي', 'اليوم المستخدم', 'أدوات', 'الموظفين', 'PIN الأدمن', 'الفروع', 'شيت التحكم', 'أصناف الاسكرين'];
-const admGrid = document.createElement('div'), admBack = document.createElement('button');
-function admShow(n) {
-  admGrid.classList.toggle('hide', n >= 0); admBack.classList.toggle('hide', n < 0);
-  admSecs.forEach((x, i) => x.classList.toggle('hide', i !== n));
-  $('admMsg').textContent = ''; $('admin').scrollTop = 0;
+const ADM_HEADS = [['تقرير الجرد', 'chart'], ['أداء الموظفين', 'users'], ['جرد شامل طارئ', 'alert'], ['رفع الاستوك', 'upload'], ['الجدول الأسبوعي', 'calendar'], ['اليوم المستخدم', 'sun'], ['أدوات', 'refresh'], ['الموظفين', 'users'], ['PIN الأدمن', 'lock'], ['الفروع', 'package'], ['شيت التحكم', 'lock'], ['أصناف تقرير الاسكرين', 'hash']];
+let admOpen = -1;
+function admShow(n) {   // قسم واحد مفتوح تحت عنوانه
+  admOpen = n;
+  admSecs.forEach((x, i) => { x.classList.toggle('hide', i !== n); admTiles[i].setAttribute('aria-expanded', i === n); });
+  $('admMsg').textContent = '';
+  $('admClose').textContent = n < 0 ? 'خروج من الأدمن' : 'قفل القسم';
+  if (n >= 0) { admSecs[n].appendChild($('admMsg')); admTiles[n].scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+  else $('admBox').after($('admMsg'));
 }
 $('admBox').querySelectorAll('h3').forEach((h, i) => {
-  const sec = document.createElement('div'); h.before(sec);
+  const sec = document.createElement('div'), head = document.createElement('button');
+  sec.className = 'admBody'; head.className = 'admHead';
+  h.before(head, sec);
   let el = h;
-  while (el && (el === h || (el.tagName !== 'H3' && el.id !== 'superBox' && !el.querySelector('#admClose')))) { const next = el.nextElementSibling; sec.appendChild(el); el = next; }
-  const tile = document.createElement('button'), icon = h.querySelector('svg');
-  tile.innerHTML = (icon ? icon.outerHTML : ic('edit')) + '<span>' + ADM_NAMES[i] + '</span>';
-  tile.onclick = () => admShow(i);
-  admSecs.push(sec); admTiles.push(tile); admGrid.appendChild(tile);
+  while (el && (el === h || (el.tagName !== 'H3' && el.tagName !== 'BUTTON' && el.id !== 'superBox' && !el.querySelector('#admClose')))) { const next = el.nextElementSibling; sec.appendChild(el); el = next; }
+  head.innerHTML = ic(ADM_HEADS[i][1]) + '<span>' + ADM_HEADS[i][0] + '</span>';
+  head.onclick = () => admShow(admOpen === i ? -1 : i);
+  admSecs.push(sec); admTiles.push(head);
 });
-admGrid.id = 'admGrid'; admBack.textContent = 'كل الأقسام'; admBack.style.width = '100%';
-$('admBox').prepend(admBack, admGrid); admShow(-1);
+admShow(-1);
 cat = null; LS.set('cat', null); // مفيش كتالوج متخزن على الجهاز قبل تسجيل الدخول
 autoLogin();   // الموبايل المحفوظ بيدخل لوحده
 </script>
